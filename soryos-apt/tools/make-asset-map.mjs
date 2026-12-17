@@ -38,7 +38,10 @@ for (const pkg of inventory.packages) {
     const previous = digestByPath.get(filename);
     if (previous && previous !== artifact.sha256) throw new Error(`conflicting package data for ${filename}`);
     digestByPath.set(filename, artifact.sha256);
-    const assetName = path.posix.basename(filename);
+    // GitHub Release uploads normalize '~' to '.' in stored asset names.
+    // Preserve APT's signed Filename as the map key, but link to the actual
+    // release asset name verified by the publisher.
+    const assetName = path.posix.basename(filename).replaceAll('~', '.');
     const sameName = digestByAssetName.get(assetName);
     if (sameName && sameName !== artifact.sha256) throw new Error(`GitHub Release asset name collision: ${assetName}`);
     digestByAssetName.set(assetName, artifact.sha256);

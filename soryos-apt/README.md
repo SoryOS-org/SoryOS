@@ -86,13 +86,22 @@ fixture tests validate the local index format; the Worker tests validate both
 routes and metadata forwarding. A real `apt update` / `apt install` test still
 requires a deployed Pages site, Worker and GitHub Release.
 
-## Publication status
+## GitHub Pages metadata
 
-No GitHub repository, Pages site, Worker or package release has been published
-by this workspace yet. The checked-in inventory currently has
-`signatureVerified: false`, so it is not suitable for production asset maps or
-trusted package metadata. Do not change the ISO's existing APT source until the
-new endpoint is live and passes a real APT client test.
+The package payloads are published in the immutable release
+`apt-mirror-2026.12.17-1` in `SoryOS-org/soryos-apt`. The separate public
+`SoryOS-org/soryos-apt-pages` repository deploys the signed upstream
+`InRelease` and `Packages.gz` indexes, the public LordOS archive keyring, and
+an asset map after verifying every published Release asset against the signed
+package SHA256 values. Run the **Publish SoryOS APT metadata to GitHub Pages**
+workflow in that Pages repository and select the published release tag.
+
+The indexes retain LordOS's valid archive signature and package metadata. The
+checked-in inventory is planning data (`signatureVerified: false`); publishing
+always refreshes it and verifies the signature in GitHub Actions. GitHub Pages
+serves the metadata but cannot route package downloads by `Filename`. The
+Cloudflare Worker gateway still needs deployment and a real `apt update` /
+`apt install` test before changing `packaging/apt/lordos.sources`.
 
 The root `apt/` directory remains the existing third-party application
 catalog. This `soryos-apt/` directory is the planned Debian package repository

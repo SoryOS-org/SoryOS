@@ -34,6 +34,12 @@ function safePoolName(filename) {
     throw new Error(`unsafe or unsupported package path: ${filename}`);
   }
 }
+// GitHub's release upload endpoint normalizes '~' to '.' in asset names.
+// APT keeps the original Filename; the gateway map translates it to this
+// storage name. SHA256 is always checked against the signed index.
+function releaseAssetName(filename) {
+  return path.posix.basename(filename).replaceAll('~', '.');
+}
 function sha256(file) {
   return new Promise((resolve, reject) => {
     const h = crypto.createHash('sha256');
@@ -61,7 +67,7 @@ for (const pkg of inventory.packages) {
     if (!Number.isSafeInteger(artifact.size) || artifact.size <= 0 || artifact.size >= 2 * 1024 ** 3) {
       throw new Error(`${artifact.filename}: unsupported size ${artifact.size}; GitHub Release assets must be below 2 GiB`);
     }
-    const name = path.posix.basename(artifact.filename);
+    const name = releaseAssetName(artifact.filename);
     const previous = files.get(name);
     if (previous && (previous.sha256 !== artifact.sha256 || previous.filename !== artifact.filename)) {
       throw new Error(`Release asset name collision: ${name}`);
@@ -89,6 +95,7 @@ console.log(`Already uploaded and verified: ${present.size - missing.length}/${e
 
 const temp = fs.mkdtempSync(path.join(os.tmpdir(), 'soryos-apt-release-'));
 let uploaded = present.size - missing.length;
+if (uploaded < 0) uploaded = 0;
 try {
   for (let start = 0; start < missing.length; start += batchSize) {
     const batch = missing.slice(start, start + batchSize);
