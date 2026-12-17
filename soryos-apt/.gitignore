@@ -4,6 +4,7 @@
 /.work/
 *.deb
 *.gpg
+!keys/lordos-archive-keyring.gpg
 *.key
 *.asc
 *.private

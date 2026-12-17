@@ -1,0 +1,55 @@
+name: Publish verified LordOS package mirror
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Immutable SoryOS Release tag for this package snapshot
+        required: true
+        type: string
+        default: apt-mirror-2026.12.17-1
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soryos-apt-mirror-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  mirror-and-publish:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      UPLOAD_BATCH_SIZE: 8
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - name: Install signature verification tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends gnupg gpgv curl
+
+      - name: Fetch and verify LordOS signed package indexes
+        run: |
+          node tools/import-lordos-inventory.mjs --keyring keys/lordos-archive-keyring.gpg
+          node -e "const x=require('./metadata/lordos-upstream-inventory.json'); if(x.signatureVerified!==true) process.exit(1)"
+
+      - name: Create or resume immutable draft release
+        env:
+          GH_REPO: ${{ github.repository }}
+        run: |
+          if gh release view "$RELEASE_TAG" --repo "$GH_REPO" --json isDraft --jq '.isDraft' >/tmp/release-draft; then
+            test "$(cat /tmp/release-draft)" = true || { echo 'Refusing to modify an already published release.' >&2; exit 1; }
+          else
+            gh release create "$RELEASE_TAG" --repo "$GH_REPO" --draft \
+              --title "SoryOS package mirror $RELEASE_TAG" \
+              --notes 'Authenticated mirror of LordOS stable APT package files. The two Qwen model packages remain at LordOS. Source signature and package SHA256 values are verified before upload.'
+          fi
+
+      - name: Download, verify and upload package assets
+        run: node tools/publish-release.mjs

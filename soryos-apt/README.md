@@ -60,6 +60,15 @@ GitHub's 2 GiB per-asset limit. The tag must identify an immutable release.
 Future package versions should be uploaded to a new immutable release and the
 asset map updated to point each `Filename` to the release containing it.
 
+To publish the current verified package mirror, run the manual workflow
+**Publish verified LordOS package mirror** in this repository and supply a new
+release tag. It verifies the LordOS `InRelease` signature using
+`keys/lordos-archive-keyring.gpg`, mirrors every non-Qwen package file into a
+draft release, checks each size and SHA256, and publishes the release only when
+all assets match. A failed run leaves the release as a draft so the workflow
+can resume without overwriting already verified assets. The transfer is about
+13.8 GiB for the current captured package set and can take several hours.
+
 ## Local repository prototype
 
 ```sh
