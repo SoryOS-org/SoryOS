@@ -65,7 +65,7 @@ jobs:
           DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
             build-essential clang cmake curl debootstrap dosfstools dpkg-dev file g++-mingw-w64-x86-64-posix \
             git glslc grub-common grub-efi-amd64-bin grub-pc-bin libarchive-dev libavcodec-dev \
-            libavformat-dev libavutil-dev libegl-dev libfreerdp3-dev libgbm-dev libgles-dev libpipewire-0.3-dev \
+            libavformat-dev libavutil-dev libegl-dev freerdp3-dev libgbm-dev libgles-dev libpipewire-0.3-dev \
             libpoppler-glib-dev libssl-dev libswresample-dev libswscale-dev libsystemd-dev libtesseract-dev \
             libusrsctp-dev libva-dev libvulkan-dev libsrtp2-dev lintian make mtools nodejs npm \
             pkg-config python3 spirv-headers squashfs-tools unzip xorriso
