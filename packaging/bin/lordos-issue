@@ -236,7 +236,7 @@ if [ "$gpu" = 1 ]; then
         echo "lordos-issue: this LordOS can't make the graphics report: its lordos-sysreport has no 'gpu' command yet" >&2
         exit 1
     fi
-    printf '\nRead it first, then paste it in a new graphics report: https://github.com/lordbasex/LordOS/issues/new?template=gpu-report.yml\n' >&2
+    printf '\nRead it first, then paste it in a new graphics report: https://github.com/SoryOS-org/SoryOS/issues/new?template=gpu-report.yml\n' >&2
     exit 0
 fi
 
@@ -504,4 +504,4 @@ chmod 600 "$out" 2>/dev/null
 
 [ "$print" = 1 ] && cat "$out"
 printf '\nSaved to %s\n' "$out" >&2
-printf 'Read it first, then paste it in the Logs box of a new issue: https://github.com/lordbasex/LordOS/issues/new?template=bug_report.yml\n' >&2
+printf 'Read it first, then paste it in the Logs box of a new issue: https://github.com/SoryOS-org/SoryOS/issues/new?template=bug_report.yml\n' >&2

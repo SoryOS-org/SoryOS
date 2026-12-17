@@ -572,7 +572,7 @@ install -m 644 third_party/studio-models/README.md "$D/studio-models/README.md"
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: LordOS
-Source: https://github.com/lordbasex/LordOS
+Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
 Copyright: 2026 iPERFEX and the LordOS contributors
@@ -652,7 +652,7 @@ if [ -x "$L/bin/lord-upscale" ]; then
     install -m 644 third_party/ncnn/glslang/LICENSE.txt "$D/ncnn/glslang-LICENSE.txt"
 fi
 install -m 644 server/src/bench/fonts/OFL.txt "$D/OFL-Noto.txt"
-printf 'lordos (%s) trixie; urgency=medium\n\n  * Package built by tools/iso/mkdeb.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+printf 'lordos (%s) trixie; urgency=medium\n\n  * Package built by tools/iso/mkdeb.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
     "$VERSION" "$(date -R)" | gzip -9n > "$D/changelog.gz"
 chmod 644 "$D/changelog.gz"
 
@@ -745,7 +745,7 @@ cat > "$PKG/DEBIAN/control" <<C
 Package: lordos
 Version: $VERSION
 Architecture: ${DEB_ARCH:-$(dpkg --print-architecture)}
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec$OPENDEPS$ZRAMDEPS$HWDATADEPS$RCLONEDEPS$GPUDEPS$DOCDEPS$OCRDEPS$TTSDEPS$MEDIADEPS$CASTDEPS$RTCDEPS
 Breaks: lordos-web (<< $VERSION), lordos-themes (<< $VERSION), lordos-machines (<< $VERSION), lordos-databases (<< $VERSION)
@@ -753,7 +753,7 @@ Recommends: lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, 
 Section: x11
 Priority: optional
 Protected: yes
-Homepage: https://github.com/lordbasex/LordOS
+Homepage: https://github.com/SoryOS-org/SoryOS
 Description: desktop environment for Debian GNU/Linux, built from scratch
  LordOS is a desktop environment for Debian GNU/Linux with its own display
  server and Wayland compositor written in C (DRM/KMS, evdev) and the

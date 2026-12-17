@@ -101,7 +101,7 @@ tail -1 "$PKG/code-check.log" >&2; rm -f "$PKG/code-check.log"
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: LordOS
-Source: https://github.com/lordbasex/LordOS
+Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
 Copyright: 2026 iPERFEX and the LordOS contributors
@@ -129,7 +129,7 @@ Comment: The themes' sources come from https://github.com/lordbasex/LordOS-theme
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
 C
-printf 'lordos-themes (%s) trixie; urgency=medium\n\n  * The official desktops Classic, Workspaces and Luna for LordOS %s, built by tools/iso/mkdeb-themes.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+printf 'lordos-themes (%s) trixie; urgency=medium\n\n  * The official desktops Classic, Workspaces and Luna for LordOS %s, built by tools/iso/mkdeb-themes.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
     "$VERSION" "$LV" "$RFC" | gzip -9n > "$D/changelog.gz"
 find "$PKG/usr" -type d -exec chmod 755 {} +
 find "$PKG/usr" -type f -exec chmod 644 {} +
@@ -139,14 +139,14 @@ cat > "$PKG/DEBIAN/control" <<C
 Package: lordos-themes
 Version: $VERSION
 Architecture: all
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: lordos (= $LV)
 Replaces: lordos (<< $LV)
 Breaks: lordos (<< $LV)
 Section: x11
 Priority: optional
-Homepage: https://github.com/lordbasex/LordOS
+Homepage: https://github.com/SoryOS-org/SoryOS
 Description: official LordOS desktops: Classic, Workspaces and Luna
  The LordOS desktops besides Flow: Classic (a centered taskbar with a start
  menu), Workspaces (activities with their own apps, tiling per display) and

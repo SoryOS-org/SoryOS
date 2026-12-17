@@ -52,7 +52,7 @@ Create the Pages-side release asset map only after refreshing a verified
 inventory and creating the GitHub Release containing the listed assets:
 
 ```sh
-node tools/make-asset-map.mjs --owner SoryOS-621 --repo soryos-apt --tag mirror-2026-12
+node tools/make-asset-map.mjs --owner SoryOS-org --repo soryos-apt --tag mirror-2026-12
 ```
 
 The map generator excludes both Qwen packages and rejects files at or above

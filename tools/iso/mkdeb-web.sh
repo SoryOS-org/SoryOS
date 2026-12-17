@@ -52,7 +52,7 @@ cat > "$T/DEBIAN/control" <<C
 Package: lordos-web
 Version: $V
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Section: web
 Priority: optional
 Depends: lordos (= $V), $DEPS

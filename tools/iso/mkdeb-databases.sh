@@ -46,7 +46,7 @@ install -m 755 server/build/lord-sql "$L/bin/lord-sql"
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: LordOS
-Source: https://github.com/lordbasex/LordOS
+Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
 Copyright: 2026 iPERFEX and the LordOS contributors
@@ -69,7 +69,7 @@ License: Expat
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
 C
-printf 'lordos-databases (%s) trixie; urgency=medium\n\n  * Databases for LordOS %s, built by tools/iso/mkdeb-databases.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+printf 'lordos-databases (%s) trixie; urgency=medium\n\n  * Databases for LordOS %s, built by tools/iso/mkdeb-databases.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
     "$VERSION" "$VERSION" "$RFC" | gzip -9n > "$D/changelog.gz"
 find "$PKG/usr" -type d -exec chmod 755 {} +
 find "$PKG/usr/share" -type f -exec chmod 644 {} +
@@ -79,14 +79,14 @@ cat > "$PKG/DEBIAN/control" <<C
 Package: lordos-databases
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: lordos (= $VERSION), libc6 (>= 2.38), libssl3t64 | libssl3
 Replaces: lordos (<< $VERSION)
 Breaks: lordos (<< $VERSION)
 Section: database
 Priority: optional
-Homepage: https://github.com/lordbasex/LordOS
+Homepage: https://github.com/SoryOS-org/SoryOS
 Description: Databases for LordOS: a MySQL and MariaDB client
  lord-sql, the program behind LordOS's Databases app: each connection to a
  MySQL or MariaDB server runs in its own sandboxed process, with TLS and the

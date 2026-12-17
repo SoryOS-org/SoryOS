@@ -20,11 +20,11 @@ test('routes other package payloads to their mapped GitHub Release asset', async
   let requestedMap = false;
   const response = await handleRequest(new Request('https://apt.example/pool/main/l/librice0/librice0_1.0_amd64.deb'), env, async (url) => {
     requestedMap = String(url) === env.ASSET_MAP_URL;
-    return Response.json({ assets: { 'pool/main/l/librice0/librice0_1.0_amd64.deb': 'https://github.com/SoryOS-621/soryos-apt/releases/download/mirror-1/librice0_1.0_amd64.deb' } });
+    return Response.json({ assets: { 'pool/main/l/librice0/librice0_1.0_amd64.deb': 'https://github.com/SoryOS-org/soryos-apt/releases/download/mirror-1/librice0_1.0_amd64.deb' } });
   });
   assert.equal(requestedMap, true);
   assert.equal(response.status, 302);
-  assert.equal(response.headers.get('location'), 'https://github.com/SoryOS-621/soryos-apt/releases/download/mirror-1/librice0_1.0_amd64.deb');
+  assert.equal(response.headers.get('location'), 'https://github.com/SoryOS-org/soryos-apt/releases/download/mirror-1/librice0_1.0_amd64.deb');
 });
 
 test('serves APT metadata through Pages and rejects traversal and unknown files', async () => {

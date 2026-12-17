@@ -111,7 +111,7 @@ install -D -m 644 packaging/systemd/tmpfiles-lordos-thp.conf "$PKG/usr/lib/tmpfi
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: LordOS
-Source: https://github.com/lordbasex/LordOS
+Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
 Copyright: 2026 iPERFEX and the LordOS contributors
@@ -136,7 +136,7 @@ License: Expat
 Comment: usr/lib/lordos/assets/machines/keys holds the public OpenPGP keys the
  systems' makers publish (packaging/keys/machines), as they publish them.
 C
-printf 'lordos-machines (%s) trixie; urgency=medium\n\n  * Machines for LordOS %s, built by tools/iso/mkdeb-machines.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+printf 'lordos-machines (%s) trixie; urgency=medium\n\n  * Machines for LordOS %s, built by tools/iso/mkdeb-machines.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
     "$VERSION" "$VERSION" "$RFC" | gzip -9n > "$D/changelog.gz"
 
 cat > "$PKG/DEBIAN/postinst" <<'C'
@@ -197,14 +197,14 @@ cat > "$PKG/DEBIAN/control" <<C
 Package: lordos-machines
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: lordos (= $VERSION), libc6 (>= 2.38), libsystemd0, $ENGINE
 Replaces: lordos (<< $VERSION)
 Breaks: lordos (<< $VERSION)
 Section: admin
 Priority: optional
-Homepage: https://github.com/lordbasex/LordOS
+Homepage: https://github.com/SoryOS-org/SoryOS
 Description: Machines for LordOS: other operating systems in windows
  The programs of LordOS's Machines app: lord-vm, which supervises each virtual
  machine in its own sandbox, lord-vmdisplay, which carries its picture, sound

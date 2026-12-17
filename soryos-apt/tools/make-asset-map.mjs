@@ -15,7 +15,7 @@ function option(name, fallback = '') {
   const i = process.argv.indexOf(name);
   return i < 0 ? fallback : process.argv[i + 1] || '';
 }
-const owner = option('--owner', 'SoryOS-621');
+const owner = option('--owner', 'SoryOS-org');
 const repo = option('--repo', 'soryos-apt');
 const tag = option('--tag');
 const output = path.resolve(option('--output', path.join(workspace, 'site/asset-map.json')));

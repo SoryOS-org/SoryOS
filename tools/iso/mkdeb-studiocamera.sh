@@ -90,7 +90,7 @@ cat > "$T/DEBIAN/control" <<C
 Package: lordos-studio-camera
 Version: $V
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Section: video
 Priority: optional
 Depends: $DEPS

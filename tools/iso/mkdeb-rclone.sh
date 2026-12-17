@@ -92,7 +92,7 @@ Comment: rclone's official release binary v$RCLONE_VERSION, unmodified, repackag
 C
         cat "$LIC"
     } > "$D/copyright"
-    printf 'lordos-rclone (%s) trixie; urgency=medium\n\n  * rclone v%s, the official release binary for linux-%s, repackaged by tools/iso/mkdeb-rclone.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+    printf 'lordos-rclone (%s) trixie; urgency=medium\n\n  * rclone v%s, the official release binary for linux-%s, repackaged by tools/iso/mkdeb-rclone.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
         "$VERSION" "$RCLONE_VERSION" "$ARCH" "$RFC" | gzip -9n > "$D/changelog.gz"
     chmod 644 "$D/copyright" "$D/changelog.gz"
     (cd "$PKG" && find usr -type f | LC_ALL=C sort | xargs md5sum) > "$PKG/DEBIAN/md5sums"
@@ -101,7 +101,7 @@ C
 Package: lordos-rclone
 Version: $VERSION
 Architecture: $ARCH
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: fuse3
 Section: net

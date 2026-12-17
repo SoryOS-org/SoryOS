@@ -77,7 +77,7 @@ install -m 644 "$SNAP" "$H/snapshot.json"
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
 Upstream-Name: LordOS
-Source: https://github.com/lordbasex/LordOS
+Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
 Copyright: 2026 iPERFEX and the LordOS contributors
@@ -104,7 +104,7 @@ License: Expat
  OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
  SOFTWARE.
 C
-printf 'lordos-hwdata (%s) trixie; urgency=medium\n\n  * The tested-hardware snapshot of %s, built by tools/iso/mkdeb-hwdata.sh.\n\n -- LordOS <lord.basex@gmail.com>  %s\n' \
+printf 'lordos-hwdata (%s) trixie; urgency=medium\n\n  * The tested-hardware snapshot of %s, built by tools/iso/mkdeb-hwdata.sh.\n\n -- SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>  %s\n' \
     "$VERSION" "$GEN" "$RFC" | gzip -9n > "$D/changelog.gz"
 chmod 644 "$D/copyright" "$D/changelog.gz"
 (cd "$PKG" && find usr -type f | LC_ALL=C sort | xargs md5sum) > "$PKG/DEBIAN/md5sums"
@@ -114,11 +114,11 @@ Package: lordos-hwdata
 Version: $VERSION
 Architecture: all
 Multi-Arch: foreign
-Maintainer: LordOS <lord.basex@gmail.com>
+Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Section: misc
 Priority: optional
-Homepage: https://github.com/lordbasex/LordOS
+Homepage: https://github.com/SoryOS-org/SoryOS
 Description: tested-hardware snapshot for LordOS System Information
  The signed snapshot of the hardware reports accepted for LordOS: for each
  device and LordOS version, how many reports say it works, works with limits
