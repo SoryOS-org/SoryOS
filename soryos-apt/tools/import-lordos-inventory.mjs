@@ -2,6 +2,7 @@
 // Imports names and control metadata from the published LordOS indexes for
 // planning only. This never creates a SoryOS Packages index or downloads .debs.
 import fs from 'node:fs/promises';
+import fsSync from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import crypto from 'node:crypto';
@@ -25,7 +26,7 @@ const indexes = [
   ['arm64', 'https://lordos.org/apt/dists/stable/main/binary-arm64/Packages.gz'],
 ];
 
-if (!allowUnverified && !fs.existsSync(keyring)) {
+if (!allowUnverified && !fsSync.existsSync(keyring)) {
   throw new Error(`public keyring not found: ${keyring}`);
 }
 if (!allowUnverified) {
