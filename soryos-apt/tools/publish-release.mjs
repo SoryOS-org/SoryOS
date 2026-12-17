@@ -44,8 +44,10 @@ function sha256(file) {
   });
 }
 function assetRecords() {
-  const json = gh(['api', `repos/${owner}/${repo}/releases/tags/${tag}?per_page=100`], { capture: true });
-  const release = JSON.parse(json);
+  const rows = gh(['api', '--paginate', `repos/${owner}/${repo}/releases?per_page=100`, '--jq', '.[] | @json'], { capture: true })
+    .trim().split('\n').filter(Boolean);
+  const release = rows.map((row) => JSON.parse(row)).find((item) => item.tag_name === tag);
+  if (!release) throw new Error(`draft release ${tag} was not found`);
   if (!release.draft) throw new Error(`release ${tag} already exists as published; refusing to mutate it`);
   return new Map((release.assets || []).map((a) => [a.name, a]));
 }
