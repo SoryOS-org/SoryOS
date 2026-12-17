@@ -1,5 +1,5 @@
 {
-  "about": "Giới thiệu LordOS",
+  "about": "Giới thiệu SoryOS",
   "appabout": "Giới thiệu ứng dụng",
   "backup": "Sao lưu",
   "calculator": "Máy tính",
@@ -15,8 +15,8 @@
   "fonts": "Phông chữ",
   "forcequit": "Buộc thoát",
   "help": "Trợ giúp",
-  "imager": "LordOS Imager",
-  "installer": "Cài đặt LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Cài đặt SoryOS",
   "logs": "Nhật ký",
   "machines": "Máy ảo",
   "mail": "Thư",
@@ -36,6 +36,6 @@
   "sysprobe": "Kiểm tra hộp cát",
   "terminal": "Terminal",
   "databases": "Cơ sở dữ liệu",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Ứng dụng Android"
 }

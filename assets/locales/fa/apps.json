@@ -1,5 +1,5 @@
 {
-  "about": "دربارهٔ LordOS",
+  "about": "دربارهٔ SoryOS",
   "appabout": "دربارهٔ برنامه",
   "backup": "پشتیبان‌ها",
   "calculator": "ماشین‌حساب",
@@ -15,8 +15,8 @@
   "fonts": "قلم‌ها",
   "forcequit": "خروج اجباری",
   "help": "راهنما",
-  "imager": "LordOS Imager",
-  "installer": "نصب LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "نصب SoryOS",
   "logs": "گزارش‌ها",
   "machines": "ماشین‌های مجازی",
   "mail": "ایمیل",
@@ -36,6 +36,6 @@
   "sysprobe": "آزمون جداسازی",
   "terminal": "پایانه",
   "databases": "پایگاه‌های داده",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "برنامه‌های Android"
 }

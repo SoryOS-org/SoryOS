@@ -129,7 +129,7 @@ function AboutBanner({ model }) {
         <View style={{ width: 60, height: 60, borderRadius: 30, backgroundColor: 'rgba(255,255,255,0.92)', alignItems: 'center', justifyContent: 'center' }}>
           {model.AppIcon ? <model.AppIcon size={40} /> : <StartMark size={44} />}</View>
         <View style={{ flex: 1, gap: 3 }}>
-          <Text style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', textAlign: 'start', ...f }}>{model.name || 'LordOS'}</Text>
+          <Text style={{ fontSize: 22, fontWeight: 700, color: '#ffffff', textAlign: 'start', ...f }}>{model.name || 'SoryOS'}</Text>
           <Text style={{ fontSize: 12, color: '#d8e4f8', textAlign: 'start', ...f }}>{[model.version, model.build].filter(Boolean).join(' · ')}</Text>
         </View>
       </View>

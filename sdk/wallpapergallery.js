@@ -193,7 +193,7 @@ export function builtinEntry(w, name, twin = null, index = null) {
   const own4k = (w.variants || []).some((v) => num(v.w) >= 3840);
   return {
     id: w.id, kind: 'builtin', col: w.category || 'other', name: name || w.name || w.id, thumb: w.thumb || w.src,
-    here: true, k4: own4k || !!extra, sizes: { hd: 0, k4: extra ? num(extra.size) : 0 }, item: w, author: 'LordOS', license: 'MIT',
+    here: true, k4: own4k || !!extra, sizes: { hd: 0, k4: extra ? num(extra.size) : 0 }, item: w, author: 'SoryOS', license: 'MIT',
     twin: extra ? twin : null, k4Here: own4k || (!!extra && onDisk(extra, index)),
   };
 }

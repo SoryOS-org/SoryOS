@@ -1,5 +1,5 @@
 {
-  "about": "Kuhusu LordOS",
+  "about": "Kuhusu SoryOS",
   "appabout": "Kuhusu Programu",
   "backup": "Hifadhi Rudufu",
   "calculator": "Kikokotoo",
@@ -15,8 +15,8 @@
   "fonts": "Fonti",
   "forcequit": "Lazimisha Kufunga",
   "help": "Usaidizi",
-  "imager": "LordOS Imager",
-  "installer": "Sakinisha LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Sakinisha SoryOS",
   "logs": "Kumbukumbu",
   "machines": "Mashine",
   "mail": "Barua",
@@ -36,6 +36,6 @@
   "sysprobe": "Jaribio la Sandbox",
   "terminal": "Terminal",
   "databases": "Hifadhidata",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Programu za Android"
 }

@@ -4,7 +4,7 @@
   "notFound": "Artikeln hittades inte.",
   "openApp": "Öppna {app}",
   "unavailable": "Hjälpen är inte tillgänglig.",
-  "tour.open": "Välkommen till LordOS",
+  "tour.open": "Välkommen till SoryOS",
   "tour.skip": "Hoppa över",
   "tour.back": "Tillbaka",
   "tour.next": "Nästa",
@@ -14,7 +14,7 @@
   "section.apps": "Appar",
   "section.system": "System",
   "section.settings": "Inställningar",
-  "tour.0.title": "Välkommen till LordOS",
+  "tour.0.title": "Välkommen till SoryOS",
   "tour.0.body": "Ett eget skrivbord: snabbt och lätt. På en minut visar vi grunderna; du kan hoppa över rundturen och se den igen från menyn Hjälp.",
   "tour.1.title": "Skrivbordet",
   "tour.1.body": "Högst upp finns menyraden, med menyerna för appen i förgrunden, Kontrollcenter och klockan. Längst ned finns Dock med dina appar; F4 öppnar Appar, startaren med alla appar.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Gör det till ditt",
   "tour.3.body": "I Inställningar väljer du mörkt läge, accentfärg, bakgrundsbild, nätverk, användare och mycket mer. De här knapparna öppnar några avsnitt.",
   "tour.4.title": "Systemappar",
-  "tour.4.body": "Filer, Terminal, Butik, Monitor, Klocka, Skivor, Säkerhetskopior och Loggar följer med. Linux-appar (GTK och Qt) öppnas också som LordOS-fönster.",
+  "tour.4.body": "Filer, Terminal, Butik, Monitor, Klocka, Skivor, Säkerhetskopior och Loggar följer med. Linux-appar (GTK och Qt) öppnas också som SoryOS-fönster.",
   "tour.5.title": "Alltid till hands",
   "tour.5.body": "Om du har frågor, öppna Hjälp från menyn Hjälp i menyraden eller sök med ❖Mellanslag. Lycka till!"
 }

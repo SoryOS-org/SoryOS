@@ -26,7 +26,7 @@
   "bytes": "{done} of {total}",
   "cancel": "Cancel",
   "dest": "Destination",
-  "destHelp": "An external disk (ext4 recommended) or a folder. Backups are stored in LordOS-Backups.",
+  "destHelp": "An external disk (ext4 recommended) or a folder. Backups are stored in SoryOS-Backups.",
   "volFree": "{free} free of {total} · {fs}",
   "noLinks": "no hard links: every backup takes full space",
   "noDisks": "No external disks mounted. Connect one or choose a folder.",

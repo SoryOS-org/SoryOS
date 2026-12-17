@@ -27,6 +27,6 @@
   "matrix": "Wayland-globals die elke toolkit heeft gebonden (versie; ! protocolfout; - niet gebonden):",
   "saved": "Opgeslagen voor lordos-issue: {path}",
   "notSaved": "Het resultaat kon niet worden opgeslagen in ~/.cache/lordos.",
-  "root": "De toolkit-controle draait niet als root: voer lordos-testbench --toolkits uit als jezelf, in de LordOS-terminal.",
+  "root": "De toolkit-controle draait niet als root: voer lordos-testbench --toolkits uit als jezelf, in de SoryOS-terminal.",
   "pressEnter": "Druk op Enter om te sluiten."
 }

@@ -56,7 +56,7 @@
   "settings.onHint": "监视各个进程，发现异常时提醒你。默认关闭。",
   "settings.footer": "它只使用本地模型：任何内容都不会离开这台电脑。",
   "settings.model": "本地模型",
-  "settings.modelFooter": "模型只在这台电脑上运行，不联网，通过只有 LordOS 能使用的私有套接字通信。没有模型时，Sentinela 仍会按规则提醒你。",
+  "settings.modelFooter": "模型只在这台电脑上运行，不联网，通过只有 SoryOS 能使用的私有套接字通信。没有模型时，Sentinela 仍会按规则提醒你。",
   "settings.ram": "约需 {size} 内存",
   "settings.recommended": "推荐",
   "settings.inUse": "使用中",

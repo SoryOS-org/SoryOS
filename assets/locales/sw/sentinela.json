@@ -56,7 +56,7 @@
   "settings.onHint": "Inafuatilia michakato na kukujulisha kitu kinapoonekana si sawa. Imezimwa kwa chaguomsingi.",
   "settings.footer": "Inatumia modeli ya ndani tu: hakuna kinachotoka kwenye kompyuta hii.",
   "settings.model": "Modeli ya ndani",
-  "settings.modelFooter": "Modeli inaendeshwa kwenye kompyuta hii tu, bila mtandao, kupitia soketi ya faragha ambayo LordOS pekee inaweza kutumia. Bila modeli, Sentinela bado inakuonya kwa kanuni zake.",
+  "settings.modelFooter": "Modeli inaendeshwa kwenye kompyuta hii tu, bila mtandao, kupitia soketi ya faragha ambayo SoryOS pekee inaweza kutumia. Bila modeli, Sentinela bado inakuonya kwa kanuni zake.",
   "settings.ram": "takriban {size} za kumbukumbu",
   "settings.recommended": "inapendekezwa",
   "settings.inUse": "inatumika",

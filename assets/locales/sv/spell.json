@@ -4,7 +4,7 @@
   "menu.add": "Lägg till ”{word}” i ordlistan",
   "menu.ignore": "Ignorera",
   "settings.title": "Stavning",
-  "settings.hint": "Felstavade ord får en röd vågig understrykning i LordOS textfält; högerklicka på ett för förslag. Kontrolleras på den här datorn, aldrig online. Lösenords-, sök- och adressfält kontrolleras inte.",
+  "settings.hint": "Felstavade ord får en röd vågig understrykning i SoryOS textfält; högerklicka på ett för förslag. Kontrolleras på den här datorn, aldrig online. Lösenords-, sök- och adressfält kontrolleras inte.",
   "settings.check": "Kontrollera stavningen medan du skriver",
   "settings.languages": "Stavning: språk",
   "settings.defaultHint": "Inget valt: ditt gränssnittsspråk och engelska, när deras ordlistor är installerade. Webbappar använder samma.",

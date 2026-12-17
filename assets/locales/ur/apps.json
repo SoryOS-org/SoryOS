@@ -1,5 +1,5 @@
 {
-  "about": "LordOS کے بارے میں",
+  "about": "SoryOS کے بارے میں",
   "appabout": "ایپ کے بارے میں",
   "backup": "بیک اپس",
   "calculator": "کیلکولیٹر",
@@ -15,8 +15,8 @@
   "fonts": "فونٹس",
   "forcequit": "زبردستی بند کریں",
   "help": "مدد",
-  "imager": "LordOS Imager",
-  "installer": "LordOS انسٹال کریں",
+  "imager": "SoryOS Imager",
+  "installer": "SoryOS انسٹال کریں",
   "logs": "لاگز",
   "machines": "ورچوئل مشینیں",
   "mail": "میل",
@@ -36,6 +36,6 @@
   "sysprobe": "سینڈ باکس جانچ",
   "terminal": "ٹرمینل",
   "databases": "ڈیٹا بیسز",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android ایپس"
 }

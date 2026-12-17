@@ -18,7 +18,7 @@
   "mouse.primary.left": "Esquerre",
   "mouse.primary.right": "Dret",
   "mouse.middlePaste": "El clic central enganxa",
-  "mouse.middlePasteHint": "Seleccionar text el copia, i un clic central l’enganxa on facis clic, a LordOS i a les apps de Linux.",
+  "mouse.middlePasteHint": "Seleccionar text el copia, i un clic central l’enganxa on facis clic, a SoryOS i a les apps de Linux.",
   "pad.title": "Ratolí tàctil",
   "noDevice": "No s’ha trobat cap ratolí tàctil en aquest ordinador. Aquesta configuració s’aplicarà quan en connectis un.",
   "device": "{name} · {w} × {h} mm",

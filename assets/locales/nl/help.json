@@ -4,7 +4,7 @@
   "notFound": "Dat artikel is niet gevonden.",
   "openApp": "Open {app}",
   "unavailable": "Help is niet beschikbaar.",
-  "tour.open": "Welkom bij LordOS",
+  "tour.open": "Welkom bij SoryOS",
   "tour.skip": "Sla over",
   "tour.back": "Terug",
   "tour.next": "Volgende",
@@ -14,7 +14,7 @@
   "section.apps": "Apps",
   "section.system": "Systeem",
   "section.settings": "Instellingen",
-  "tour.0.title": "Welkom bij LordOS",
+  "tour.0.title": "Welkom bij SoryOS",
   "tour.0.body": "Een eigen bureaublad: snel en licht. In een minuut laten we je de basis zien; je kunt deze rondleiding overslaan en hem later opnieuw bekijken via het menu Help.",
   "tour.1.title": "Het bureaublad",
   "tour.1.body": "Bovenaan staat de menubalk, met de menu's van de app vooraan, het bedieningspaneel en de klok. Onderaan het Dock met je apps; F4 opent Apps, de appstarter met al je apps.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Maak het helemaal van jou",
   "tour.3.body": "In Instellingen kies je de donkere modus, de accentkleur, de achtergrond, het netwerk, gebruikers en nog veel meer. Deze knoppen openen enkele onderdelen.",
   "tour.4.title": "Systeemapps",
-  "tour.4.body": "Bestanden, Terminal, Store, Monitor, Klok, Schijven, Reservekopieën en Logboeken zijn al geïnstalleerd. Linux-apps (GTK en Qt) openen ook als LordOS-vensters.",
+  "tour.4.body": "Bestanden, Terminal, Store, Monitor, Klok, Schijven, Reservekopieën en Logboeken zijn al geïnstalleerd. Linux-apps (GTK en Qt) openen ook als SoryOS-vensters.",
   "tour.5.title": "Altijd bij de hand",
   "tour.5.body": "Heb je vragen, open dan Help via het menu Help in de balk of zoek met ❖Spatie. Veel plezier!"
 }

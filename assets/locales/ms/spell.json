@@ -4,7 +4,7 @@
   "menu.add": "Tambah “{word}” ke kamus",
   "menu.ignore": "Abaikan",
   "settings.title": "Ejaan",
-  "settings.hint": "Perkataan yang salah eja diberi garis bawah merah berombak dalam medan teks LordOS; klik kanan pada satu untuk melihat cadangan. Disemak pada komputer ini, tidak pernah dalam talian. Medan kata laluan, carian dan alamat tidak disemak.",
+  "settings.hint": "Perkataan yang salah eja diberi garis bawah merah berombak dalam medan teks SoryOS; klik kanan pada satu untuk melihat cadangan. Disemak pada komputer ini, tidak pernah dalam talian. Medan kata laluan, carian dan alamat tidak disemak.",
   "settings.check": "Semak ejaan semasa menaip",
   "settings.languages": "Ejaan: bahasa",
   "settings.defaultHint": "Tiada yang dipilih: bahasa antara muka anda dan bahasa Inggeris, jika kamusnya dipasang. Apl web menggunakan yang sama.",

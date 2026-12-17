@@ -1,5 +1,5 @@
 {
-  "about": "Despre LordOS",
+  "about": "Despre SoryOS",
   "appabout": "Despre aplicație",
   "backup": "Copii de rezervă",
   "calculator": "Calculator",
@@ -15,8 +15,8 @@
   "fonts": "Fonturi",
   "forcequit": "Închidere forțată",
   "help": "Ajutor",
-  "imager": "LordOS Imager",
-  "installer": "Instalează LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Instalează SoryOS",
   "logs": "Jurnale",
   "machines": "Mașini",
   "mail": "Mail",
@@ -36,6 +36,6 @@
   "sysprobe": "Test de izolare",
   "terminal": "Terminal",
   "databases": "Baze de date",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Aplicații Android"
 }

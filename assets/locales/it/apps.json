@@ -1,5 +1,5 @@
 {
-  "about": "Informazioni su LordOS",
+  "about": "Informazioni su SoryOS",
   "appabout": "Informazioni sull’app",
   "backup": "Backup",
   "calculator": "Calcolatrice",
@@ -15,8 +15,8 @@
   "fonts": "Caratteri",
   "forcequit": "Uscita forzata",
   "help": "Aiuto",
-  "imager": "LordOS Imager",
-  "installer": "Installa LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Installa SoryOS",
   "logs": "Registri",
   "machines": "Macchine",
   "mail": "Posta",
@@ -36,6 +36,6 @@
   "sysprobe": "Test di isolamento",
   "terminal": "Terminale",
   "databases": "Database",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "App Android"
 }

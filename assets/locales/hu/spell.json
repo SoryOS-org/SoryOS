@@ -4,7 +4,7 @@
   "menu.add": "„{word}” hozzáadása a szótárhoz",
   "menu.ignore": "Kihagyás",
   "settings.title": "Helyesírás",
-  "settings.hint": "A hibásan írt szavakat piros hullámos aláhúzás jelöli a LordOS szövegmezőiben; kattints rájuk jobb gombbal a javaslatokért. Az ellenőrzés ezen a számítógépen történik, sosem online. A jelszó-, kereső- és címmezőket nem ellenőrzi.",
+  "settings.hint": "A hibásan írt szavakat piros hullámos aláhúzás jelöli a SoryOS szövegmezőiben; kattints rájuk jobb gombbal a javaslatokért. Az ellenőrzés ezen a számítógépen történik, sosem online. A jelszó-, kereső- és címmezőket nem ellenőrzi.",
   "settings.check": "Helyesírás ellenőrzése gépelés közben",
   "settings.languages": "Helyesírás: nyelvek",
   "settings.defaultHint": "Nincs kiválasztva: a felület nyelve és az angol, ha a szótáraik telepítve vannak. A webes alkalmazások ugyanezeket használják.",

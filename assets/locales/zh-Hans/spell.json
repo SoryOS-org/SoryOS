@@ -4,7 +4,7 @@
   "menu.add": "将“{word}”添加到词典",
   "menu.ignore": "忽略",
   "settings.title": "拼写检查",
-  "settings.hint": "在 LordOS 的文本框中，拼错的单词会带有红色波浪下划线；右键点击即可查看建议。检查在本机进行，从不联网。密码、搜索和地址框不做检查。",
+  "settings.hint": "在 SoryOS 的文本框中，拼错的单词会带有红色波浪下划线；右键点击即可查看建议。检查在本机进行，从不联网。密码、搜索和地址框不做检查。",
   "settings.check": "输入时检查拼写",
   "settings.languages": "拼写检查：语言",
   "settings.defaultHint": "未选择：使用界面语言和英语（已安装其词典时）。网页应用也使用相同的词典。",

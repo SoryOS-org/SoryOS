@@ -56,7 +56,7 @@
   "settings.onHint": "Stebi procesus ir praneša, kai kas nors atrodo negerai. Pagal numatytuosius nustatymus išjungta.",
   "settings.footer": "Naudoja tik vietinį modelį: niekas nepalieka šio kompiuterio.",
   "settings.model": "Vietinis modelis",
-  "settings.modelFooter": "Modelis veikia tik šiame kompiuteryje, be tinklo, per privatų lizdą, kurį gali naudoti tik LordOS. Be modelio Sentinela vis tiek įspėja pagal savo taisykles.",
+  "settings.modelFooter": "Modelis veikia tik šiame kompiuteryje, be tinklo, per privatų lizdą, kurį gali naudoti tik SoryOS. Be modelio Sentinela vis tiek įspėja pagal savo taisykles.",
   "settings.ram": "apie {size} atminties",
   "settings.recommended": "rekomenduojama",
   "settings.inUse": "naudojamas",

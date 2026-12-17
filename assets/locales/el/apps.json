@@ -1,5 +1,5 @@
 {
-  "about": "Σχετικά με το LordOS",
+  "about": "Σχετικά με το SoryOS",
   "appabout": "Σχετικά με την εφαρμογή",
   "backup": "Αντίγραφα ασφαλείας",
   "calculator": "Αριθμομηχανή",
@@ -15,8 +15,8 @@
   "fonts": "Γραμματοσειρές",
   "forcequit": "Αναγκαστικός τερματισμός",
   "help": "Βοήθεια",
-  "imager": "LordOS Imager",
-  "installer": "Εγκατάσταση LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Εγκατάσταση SoryOS",
   "logs": "Αρχεία καταγραφής",
   "machines": "Εικονικές μηχανές",
   "mail": "Αλληλογραφία",
@@ -36,6 +36,6 @@
   "sysprobe": "Έλεγχος απομόνωσης",
   "terminal": "Τερματικό",
   "databases": "Βάσεις δεδομένων",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Εφαρμογές Android"
 }

@@ -4,7 +4,7 @@
   "notFound": "Artikel itu tidak ditemui.",
   "openApp": "Buka {app}",
   "unavailable": "Bantuan tidak tersedia.",
-  "tour.open": "Selamat datang ke LordOS",
+  "tour.open": "Selamat datang ke SoryOS",
   "tour.skip": "Langkau",
   "tour.back": "Kembali",
   "tour.next": "Seterusnya",
@@ -14,7 +14,7 @@
   "section.apps": "Apl",
   "section.system": "Sistem",
   "section.settings": "Tetapan",
-  "tour.0.title": "Selamat datang ke LordOS",
+  "tour.0.title": "Selamat datang ke SoryOS",
   "tour.0.body": "Desktop tersendiri: pantas dan ringan. Dalam seminit kami akan tunjukkan asasnya; anda boleh melangkau lawatan ini dan melihatnya semula dari menu Bantuan.",
   "tour.1.title": "Desktop",
   "tour.1.body": "Di bahagian atas ialah bar menu, dengan menu apl yang di hadapan, Pusat Kawalan dan jam. Di bahagian bawah, Dock dengan apl anda; F4 membuka Apl, pelancar dengan semua apl.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Jadikan milik anda",
   "tour.3.body": "Dalam Tetapan anda memilih mod gelap, warna aksen, kertas dinding, rangkaian, pengguna dan banyak lagi. Butang ini membuka beberapa bahagian.",
   "tour.4.title": "Apl sistem",
-  "tour.4.body": "Fail, Terminal, Kedai, Monitor, Jam, Cakera, Sandaran dan Log sudah dipasang. Apl Linux (GTK dan Qt) juga dibuka sebagai tetingkap LordOS.",
+  "tour.4.body": "Fail, Terminal, Kedai, Monitor, Jam, Cakera, Sandaran dan Log sudah dipasang. Apl Linux (GTK dan Qt) juga dibuka sebagai tetingkap SoryOS.",
   "tour.5.title": "Sentiasa dekat",
   "tour.5.body": "Jika ada soalan, buka Bantuan dari menu Bantuan di bar atau cari dengan ❖Space. Selamat menikmati!"
 }

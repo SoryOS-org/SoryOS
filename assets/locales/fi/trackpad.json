@@ -18,7 +18,7 @@
   "mouse.primary.left": "Vasen",
   "mouse.primary.right": "Oikea",
   "mouse.middlePaste": "Keskipainike liittää",
-  "mouse.middlePasteHint": "Tekstin valitseminen kopioi sen, ja keskipainikkeen napsautus liittää sen napsautuskohtaan, LordOS:ssä ja Linux-sovelluksissa.",
+  "mouse.middlePasteHint": "Tekstin valitseminen kopioi sen, ja keskipainikkeen napsautus liittää sen napsautuskohtaan, SoryOS:ssä ja Linux-sovelluksissa.",
   "pad.title": "Kosketuslevy",
   "noDevice": "Tästä tietokoneesta ei löytynyt kosketuslevyä. Nämä asetukset tulevat voimaan, kun liität sellaisen.",
   "device": "{name} · {w} × {h} mm",

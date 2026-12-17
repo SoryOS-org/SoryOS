@@ -202,7 +202,7 @@ export function Alma({ pose = 'confused', size = 96, alt, style }) {
   });
 }
 export function LordOSLogo({ size = 64 }) {
-  return h(Image, { src: 'asset:icons/lordos-icon-128.png', alt: 'LordOS', style: { width: size, height: size, borderRadius: size * 0.22, boxShadow: '0 2px 6px rgba(0,0,0,0.3)' } });
+  return h(Image, { src: 'asset:icons/lordos-icon-128.png', alt: 'SoryOS', style: { width: size, height: size, borderRadius: size * 0.22, boxShadow: '0 2px 6px rgba(0,0,0,0.3)' } });
 }
 
 // ---- keyboard ----

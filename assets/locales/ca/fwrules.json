@@ -17,7 +17,7 @@
   "default.denyShort": "bloqueja tota la resta",
   "default.allowHint": "El que no cobreix cap regla segueix el mode del tallafoc.",
   "default.denyHint": "Només es pot connectar el que cobreix una regla Permet.",
-  "notEnforceable": "Aquesta app no té un àmbit propi (no s’ha obert des de LordOS), de manera que les seves regles es guarden però no s’apliquen.",
+  "notEnforceable": "Aquesta app no té un àmbit propi (no s’ha obert des de SoryOS), de manera que les seves regles es guarden però no s’apliquen.",
   "empty": "No hi ha regles per a aquesta app.",
   "add": "Afegeix una regla…",
   "edit": "Edita",

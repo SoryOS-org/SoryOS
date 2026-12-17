@@ -16,7 +16,7 @@
   "default.denyShort": "menyekat semua yang lain",
   "default.allowHint": "Apa yang tidak diliputi oleh sebarang peraturan mengikut mod tembok api.",
   "default.denyHint": "Hanya apa yang diliputi oleh peraturan Benarkan boleh bersambung.",
-  "notEnforceable": "Apl ini tiada skop sendiri (ia tidak dibuka dari LordOS), jadi peraturannya disimpan tetapi tidak dikuatkuasakan.",
+  "notEnforceable": "Apl ini tiada skop sendiri (ia tidak dibuka dari SoryOS), jadi peraturannya disimpan tetapi tidak dikuatkuasakan.",
   "empty": "Tiada peraturan untuk apl ini.",
   "add": "Tambah peraturan…",
   "edit": "Sunting",

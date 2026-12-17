@@ -1,0 +1,24 @@
+#!/bin/sh
+ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
+if [ -f /etc/slitaz-release ] && [ -x /usr/local/sbin/lordos-build-manager-enter ]; then
+	set -- "${@:-help}"
+	case "$#:$1" in
+		1:help|1:--help|1:-h|1:plan|1:doctor|1:run|1:resume|1:status|1:clean|1:qemu) ;;
+		2:logs) case "$2" in frontend|sources|native|iso) ;; *) echo 'Étape logs inconnue.' >&2; exit 2 ;; esac ;;
+		*) echo 'Usage Debian depuis SliTaz : ./build-manager {plan|doctor|run|resume|status|logs <étape>|qemu|clean}' >&2; exit 2 ;;
+	esac
+	STATUS=$(mktemp /tmp/lordos-build-manager.XXXXXX) || exit 1
+	chmod 600 "$STATUS"
+	CALLER_UID=$(id -u)
+	sudo /usr/local/sbin/lordos-build-manager-enter "$CALLER_UID" "$STATUS" "$@"
+	SUDO_RESULT=$?
+	if [ -r "$STATUS" ]; then
+		RESULT=$(cat "$STATUS")
+		rm -f "$STATUS"
+		case "$RESULT" in *[!0-9]*|'') exit 1 ;; esac
+		exit "$RESULT"
+	fi
+	rm -f "$STATUS"
+	exit "${SUDO_RESULT:-1}"
+fi
+exec node "$ROOT/tools/build-manager.mjs" "$@"

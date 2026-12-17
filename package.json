@@ -17,6 +17,6 @@
     "react-reconciler": "0.34.0"
   },
   "devDependencies": {
-    "esbuild": "0.24.2"
+    "esbuild": "^0.28.2"
   }
 }

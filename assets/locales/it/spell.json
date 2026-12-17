@@ -4,7 +4,7 @@
   "menu.add": "Aggiungi «{word}» al dizionario",
   "menu.ignore": "Ignora",
   "settings.title": "Ortografia",
-  "settings.hint": "Le parole scritte male vengono sottolineate in rosso ondulato nei campi di testo di LordOS; fai clic destro su una per vedere i suggerimenti. Il controllo avviene su questo computer, mai online. I campi di password, ricerca e indirizzo non vengono controllati.",
+  "settings.hint": "Le parole scritte male vengono sottolineate in rosso ondulato nei campi di testo di SoryOS; fai clic destro su una per vedere i suggerimenti. Il controllo avviene su questo computer, mai online. I campi di password, ricerca e indirizzo non vengono controllati.",
   "settings.check": "Controlla l’ortografia durante la digitazione",
   "settings.languages": "Ortografia: lingue",
   "settings.defaultHint": "Nessuna scelta: la lingua dell’interfaccia e l’inglese, se i loro dizionari sono installati. Le app web usano le stesse.",

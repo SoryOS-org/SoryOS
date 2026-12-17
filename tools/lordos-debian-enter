@@ -1,0 +1,36 @@
+#!/bin/sh
+set -eu
+ROOTFS=/opt/sory-runtime/rootfs
+HOST_HOME=/home/SoryOS
+TARGET="$ROOTFS$HOST_HOME"
+OLD_DESKTOP="$TARGET/Desktop"
+HOST_VIEW="$ROOTFS/host"
+TOKEN=${2-}
+[ "$(id -u)" -eq 0 ] || { echo "Run through SliTaz sudo." >&2; exit 1; }
+case "$TOKEN" in *[!A-Za-z0-9_-]*) TOKEN= ;; esac
+if ! mountpoint -q "$ROOTFS/proc"; then mount -t proc -o nosuid,nodev,noexec proc "$ROOTFS/proc"; fi
+if ! mountpoint -q "$ROOTFS/dev/pts"; then mount --bind /dev/pts "$ROOTFS/dev/pts"; fi
+if ! mountpoint -q "$ROOTFS/etc/resolv.conf"; then mount --bind /etc/resolv.conf "$ROOTFS/etc/resolv.conf"; fi
+if mountpoint -q "$OLD_DESKTOP"; then
+    umount "$OLD_DESKTOP" || umount -l "$OLD_DESKTOP"
+fi
+mkdir -p "$TARGET"
+if ! mountpoint -q "$TARGET"; then
+    mount --bind "$HOST_HOME" "$TARGET"
+fi
+mkdir -p "$HOST_VIEW"
+if ! mountpoint -q "$HOST_VIEW"; then
+    mount --bind / "$HOST_VIEW"
+    mount --make-private "$HOST_VIEW"
+    mount -o remount,bind,ro "$HOST_VIEW"
+fi
+cd "$TARGET"
+TERM_VALUE=$(printenv TERM 2>/dev/null || printf xterm-256color)
+DISPLAY_VALUE=$(printenv DISPLAY 2>/dev/null || true)
+exec chroot "$ROOTFS" /usr/sbin/runuser -u SoryOS -- /usr/bin/env \
+    HOME=/home/SoryOS USER=SoryOS LOGNAME=SoryOS SHELL=/bin/bash \
+    PWD=/home/SoryOS LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+    PATH=/home/SoryOS/.local/bin:/home/SoryOS/.opencode/bin:/opt/node-v26.13.1-linux-x64/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+    TERM="$TERM_VALUE" DISPLAY="$DISPLAY_VALUE" \
+    TAZTERM_MARK_TOKEN="$TOKEN" TAZTERM_BIN=/usr/local/bin/tazterm-osc7 \
+    /bin/bash --rcfile /home/SoryOS/.config/lordos/debian-bashrc -i

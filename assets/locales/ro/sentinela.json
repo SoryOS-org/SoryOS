@@ -56,7 +56,7 @@
   "settings.onHint": "Supraveghează procesele și vă anunță când ceva pare în neregulă. Dezactivat implicit.",
   "settings.footer": "Folosește doar modelul local: nimic nu pleacă de pe acest computer.",
   "settings.model": "Model local",
-  "settings.modelFooter": "Modelul rulează doar pe acest computer, fără rețea, pe un socket privat pe care doar LordOS îl poate folosi. Fără model, Sentinela vă avertizează totuși cu regulile sale.",
+  "settings.modelFooter": "Modelul rulează doar pe acest computer, fără rețea, pe un socket privat pe care doar SoryOS îl poate folosi. Fără model, Sentinela vă avertizează totuși cu regulile sale.",
   "settings.ram": "circa {size} de memorie",
   "settings.recommended": "recomandat",
   "settings.inUse": "în uz",

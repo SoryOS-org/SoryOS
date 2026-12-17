@@ -18,7 +18,7 @@
   "mouse.primary.left": "Kiri",
   "mouse.primary.right": "Kanan",
   "mouse.middlePaste": "Klik tengah menampal",
-  "mouse.middlePasteHint": "Memilih teks akan menyalinnya, dan klik tengah menampalnya di tempat anda klik, dalam LordOS dan dalam apl Linux.",
+  "mouse.middlePasteHint": "Memilih teks akan menyalinnya, dan klik tengah menampalnya di tempat anda klik, dalam SoryOS dan dalam apl Linux.",
   "pad.title": "Pad Jejak",
   "noDevice": "Tiada pad jejak ditemui pada komputer ini. Tetapan ini digunakan apabila anda menyambungkannya.",
   "device": "{name} · {w} × {h} mm",

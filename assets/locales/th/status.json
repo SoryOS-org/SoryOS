@@ -38,7 +38,7 @@
   "imager.verifiedImage": "อิมเมจตรงกับ SHA-256 ที่ลงนามไว้",
   "imager.written": "เขียนและตรวจสอบแล้ว",
   "install.chownWarning": "คำเตือน: ไม่สามารถเปลี่ยนเจ้าของไฟล์ได้",
-  "install.done": "ติดตั้ง LordOS บน {dev} แล้ว",
+  "install.done": "ติดตั้ง SoryOS บน {dev} แล้ว",
   "install.homedirsWarning": "คำเตือน: ไม่สามารถสร้างโฟลเดอร์ของผู้ใช้ได้",
   "install.installingTo": "กำลังติดตั้งบน {dev}",
   "install.rebooting": "กำลังรีสตาร์ท",
@@ -49,14 +49,14 @@
   "lang.installed": {
     "other": "ติดตั้ง {count} แพ็กเกจสำหรับ “{lang}” แล้ว"
   },
-  "lang.noDebianPackages": "ไม่มีแพ็กเกจ Debian สำหรับ “{lang}”: มีเพียงภูมิภาคและข้อความของ LordOS",
+  "lang.noDebianPackages": "ไม่มีแพ็กเกจ Debian สำหรับ “{lang}”: มีเพียงภูมิภาคและข้อความของ SoryOS",
   "lang.package": "แพ็กเกจ: {name}",
   "locale.generated": "ติดตั้งภูมิภาค {name} แล้ว",
   "locale.systemSet": "ภูมิภาคของระบบ: {name}",
-  "net.alreadyLordos": "{name} ได้รับการจัดการโดย LordOS อยู่แล้ว",
+  "net.alreadyLordos": "{name} ได้รับการจัดการโดย SoryOS อยู่แล้ว",
   "net.configured": "{name}: {method}",
   "net.down": "ปิด {name} แล้ว",
-  "net.managed": "ตอนนี้ {name} ได้รับการจัดการโดย LordOS",
+  "net.managed": "ตอนนี้ {name} ได้รับการจัดการโดย SoryOS",
   "net.otherSession": "เครือข่ายได้รับการจัดการโดยเซสชันอื่น",
   "net.restoreSystem": "เครือข่ายได้รับการจัดการโดยระบบ",
   "net.restored": {
@@ -146,7 +146,7 @@
   "vpn.imported": "นำเข้า VPN แล้ว",
   "vpn.saved": "บันทึกแล้ว",
   "wg.ignoredLines": {
-    "other": "ข้าม {count} บรรทัด (PostUp, PreDown, Table…): LordOS ไม่เรียกใช้คำสั่ง"
+    "other": "ข้าม {count} บรรทัด (PostUp, PreDown, Table…): SoryOS ไม่เรียกใช้คำสั่ง"
   },
   "wifi.connecting": "กำลังเชื่อมต่อกับ {ssid}…",
   "wifi.disconnected": "ตัดการเชื่อมต่อแล้ว",
@@ -156,7 +156,7 @@
   "install.free.rollingBack": "กำลังคืนค่าตารางพาร์ทิชัน",
   "install.free.rolledBack": "ตารางพาร์ทิชันกลับเป็นเหมือนเดิมแล้ว",
   "install.free.rollbackFailed": "ไม่สามารถคืนค่าตารางพาร์ทิชันได้: มีสำเนาอยู่ที่ {path} อย่ารีสตาร์ท: บันทึกสำเนาไว้ก่อน",
-  "install.manual.installing": "กำลังติดตั้ง LordOS บน {dev} ด้วยพาร์ทิชันที่คุณเลือก",
+  "install.manual.installing": "กำลังติดตั้ง SoryOS บน {dev} ด้วยพาร์ทิชันที่คุณเลือก",
   "install.manual.tableKept": "การติดตั้งหยุดลงหลังจากลบพาร์ทิชันแล้ว: ตารางใหม่จะยังคงอยู่ เนื่องจากพื้นที่ของพาร์ทิชันเหล่านั้นอาจถูกเขียนทับไปแล้ว พาร์ทิชันอื่นไม่ได้รับผลกระทบ",
   "install.creatingAccount": "กำลังสร้างบัญชี {user}",
   "install.accountDone": "บัญชีพร้อมใช้งานแล้ว",
@@ -181,7 +181,7 @@
   "vm.memlockSet": "ล็อกหน่วยความจำของเครื่องแล้ว",
   "dkms.mokState": "คีย์ Secure Boot: {state}",
   "dkms.mokPassword": "คีย์จะได้รับการลงทะเบียนในการรีสตาร์ทครั้งถัดไป",
-  "net.managedWifi": "ตอนนี้ LordOS จัดการ {name} แล้ว เลือกเครือข่าย Wi-Fi ของคุณและพิมพ์รหัสผ่าน",
+  "net.managedWifi": "ตอนนี้ SoryOS จัดการ {name} แล้ว เลือกเครือข่าย Wi-Fi ของคุณและพิมพ์รหัสผ่าน",
   "install.dryRun": "ทดลองรัน: ไม่ได้เขียนอะไรเลย จะมีการเขียน {count} ครั้ง",
   "install.bios.restoring": "กำลังคืนส่วนต้นของดิสก์และพาร์ติชัน BIOS boot",
   "install.bios.restored": "ส่วนต้นของดิสก์และพาร์ติชัน BIOS boot กลับเป็นเหมือนเดิมแล้ว",

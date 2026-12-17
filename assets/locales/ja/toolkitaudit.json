@@ -27,6 +27,6 @@
   "matrix": "各ツールキットがバインドした Wayland グローバル (バージョン; ! プロトコルエラー; - 未バインド):",
   "saved": "lordos-issue 用に保存しました: {path}",
   "notSaved": "結果を ~/.cache/lordos に保存できませんでした。",
-  "root": "ツールキット監査は root では実行されません。LordOS ターミナルで自分のユーザーとして lordos-testbench --toolkits を実行してください。",
+  "root": "ツールキット監査は root では実行されません。SoryOS ターミナルで自分のユーザーとして lordos-testbench --toolkits を実行してください。",
   "pressEnter": "Enter キーを押すと閉じます。"
 }

@@ -1,9 +1,9 @@
 {
   "isolated": "Läuft isoliert in einem eigenen Prozess",
   "linux": "Linux-App",
-  "lordos": "LordOS-App",
+  "lordos": "SoryOS-App",
   "package": "Installierte App (.lpk)",
-  "system": "System-App – Teil von LordOS und mit ihm überprüft",
+  "system": "System-App – Teil von SoryOS und mit ihm überprüft",
   "title": "Über {app}",
   "version": "Version {v}"
 }

@@ -18,7 +18,7 @@
   "mouse.primary.left": "左",
   "mouse.primary.right": "右",
   "mouse.middlePaste": "中クリックでペースト",
-  "mouse.middlePasteHint": "テキストを選択するとコピーされ、中クリックでクリックした場所にペーストされます。LordOS と Linux アプリで使えます。",
+  "mouse.middlePasteHint": "テキストを選択するとコピーされ、中クリックでクリックした場所にペーストされます。SoryOS と Linux アプリで使えます。",
   "pad.title": "トラックパッド",
   "noDevice": "このコンピュータにトラックパッドが見つかりません。これらの設定はトラックパッドを接続したときに適用されます。",
   "device": "{name} · {w} × {h} mm",

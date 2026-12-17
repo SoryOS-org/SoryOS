@@ -18,7 +18,7 @@
   "default.denyShort": "blochează restul",
   "default.allowHint": "Ce nu acoperă nicio regulă urmează modul firewallului.",
   "default.denyHint": "Se poate conecta doar ce acoperă o regulă Permite.",
-  "notEnforceable": "Această aplicație nu are un domeniu propriu (nu a fost deschisă din LordOS), așa că regulile ei sunt păstrate, dar nu se aplică.",
+  "notEnforceable": "Această aplicație nu are un domeniu propriu (nu a fost deschisă din SoryOS), așa că regulile ei sunt păstrate, dar nu se aplică.",
   "empty": "Nicio regulă pentru această aplicație.",
   "add": "Adaugă regulă…",
   "edit": "Editează",

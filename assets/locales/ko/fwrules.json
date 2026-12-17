@@ -16,7 +16,7 @@
   "default.denyShort": "그 외 모두 차단",
   "default.allowHint": "어떤 규칙에도 해당하지 않는 연결은 방화벽 모드를 따릅니다.",
   "default.denyHint": "허용 규칙에 해당하는 연결만 가능합니다.",
-  "notEnforceable": "이 앱에는 자체 범위가 없으므로(LordOS에서 실행되지 않음) 규칙은 보관되지만 적용되지 않습니다.",
+  "notEnforceable": "이 앱에는 자체 범위가 없으므로(SoryOS에서 실행되지 않음) 규칙은 보관되지만 적용되지 않습니다.",
   "empty": "이 앱에 대한 규칙이 없습니다.",
   "add": "규칙 추가…",
   "edit": "편집",

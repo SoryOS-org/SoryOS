@@ -1,19 +1,19 @@
 ---
-title: Acerca de LordOS
+title: Acerca de SoryOS
 app: about
 section: apps
 order: 39
 keywords: versión, información, sistema, equipo, hardware
 ---
-# Acerca de LordOS
+# Acerca de SoryOS
 
-Muestra la versión de LordOS, el equipo (procesador, memoria, placa de video), el núcleo de Linux
+Muestra la versión de SoryOS, el equipo (procesador, memoria, placa de video), el núcleo de Linux
 y cómo está dibujando el servidor gráfico (por GPU o por CPU).
 
 Es lo primero que conviene mirar —o copiar— si vas a informar un problema. Para más detalle del
 uso del equipo, abrí el [Monitor](help:monitor), y para ver qué pasó, los [Registros](help:logs).
 
-Para contarle al proyecto cómo corre LordOS en este equipo, abrí Información del sistema → Informe →
+Para contarle al proyecto cómo corre SoryOS en este equipo, abrí Información del sistema → Informe →
 **Compartir en GitHub**: guarda un reporte sin números de serie ni direcciones y abre el formulario. Lo
 que reportaron otros, máquina por máquina, está en `docs/HARDWARE-REPORT.md` en el repositorio de
-LordOS en GitHub.
+SoryOS en GitHub.

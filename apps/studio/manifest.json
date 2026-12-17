@@ -1,7 +1,7 @@
 {
   "id": "studio",
   "version": "0.8.9",
-  "name": "LordOS Studio",
+  "name": "SoryOS Studio",
   "description": "Camera effects and Mic Mode, with a live preview",
   "size": [860, 600],
   "minSize": [700, 480],

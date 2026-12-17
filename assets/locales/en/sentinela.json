@@ -56,7 +56,7 @@
   "settings.onHint": "Watches the processes and tells you when something looks wrong. Off by default.",
   "settings.footer": "It uses only the local model: nothing leaves this computer.",
   "settings.model": "Local model",
-  "settings.modelFooter": "The model runs only on this computer, without network, on a private socket only LordOS can use. Without a model, Sentinela still warns you with its rules.",
+  "settings.modelFooter": "The model runs only on this computer, without network, on a private socket only SoryOS can use. Without a model, Sentinela still warns you with its rules.",
   "settings.ram": "about {size} of memory",
   "settings.recommended": "recommended",
   "settings.inUse": "in use",

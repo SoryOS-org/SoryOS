@@ -18,7 +18,7 @@
   "mouse.primary.left": "Trái",
   "mouse.primary.right": "Phải",
   "mouse.middlePaste": "Nhấp chuột giữa để dán",
-  "mouse.middlePasteHint": "Chọn văn bản sẽ sao chép nó, và nhấp chuột giữa sẽ dán vào nơi bạn nhấp, trong LordOS và trong ứng dụng Linux.",
+  "mouse.middlePasteHint": "Chọn văn bản sẽ sao chép nó, và nhấp chuột giữa sẽ dán vào nơi bạn nhấp, trong SoryOS và trong ứng dụng Linux.",
   "pad.title": "Bàn di chuột",
   "noDevice": "Không tìm thấy bàn di chuột trên máy tính này. Các cài đặt này sẽ áp dụng khi bạn kết nối một bàn di chuột.",
   "device": "{name} · {w} × {h} mm",

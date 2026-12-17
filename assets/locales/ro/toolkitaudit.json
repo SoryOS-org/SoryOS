@@ -27,6 +27,6 @@
   "matrix": "Globalele Wayland folosite de fiecare toolkit (versiune; ! eroare de protocol; - nefolosit):",
   "saved": "Salvat pentru lordos-issue: {path}",
   "notSaved": "Rezultatul nu a putut fi salvat în ~/.cache/lordos.",
-  "root": "Auditul toolkit-urilor nu rulează ca root: rulați lordos-testbench --toolkits cu utilizatorul dumneavoastră, în Terminalul LordOS.",
+  "root": "Auditul toolkit-urilor nu rulează ca root: rulați lordos-testbench --toolkits cu utilizatorul dumneavoastră, în Terminalul SoryOS.",
   "pressEnter": "Apăsați Enter pentru a închide."
 }

@@ -18,7 +18,7 @@
   "mouse.primary.left": "左",
   "mouse.primary.right": "右",
   "mouse.middlePaste": "按中鍵貼上",
-  "mouse.middlePasteHint": "選取文字即會拷貝，按中鍵會將它貼到你按的位置，在 LordOS 和 Linux App 中皆適用。",
+  "mouse.middlePasteHint": "選取文字即會拷貝，按中鍵會將它貼到你按的位置，在 SoryOS 和 Linux App 中皆適用。",
   "pad.title": "觸控式軌跡板",
   "noDevice": "這台電腦上找不到觸控式軌跡板。連接後這些設定就會套用。",
   "device": "{name} · {w} × {h} mm",

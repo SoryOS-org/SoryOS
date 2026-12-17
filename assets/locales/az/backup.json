@@ -26,7 +26,7 @@
   "bytes": "{done} / {total}",
   "cancel": "Ləğv et",
   "dest": "Təyinat",
-  "destHelp": "Xarici disk (ext4 tövsiyə olunur) və ya qovluq. Ehtiyat nüsxələr LordOS-Backups qovluğunda saxlanılır.",
+  "destHelp": "Xarici disk (ext4 tövsiyə olunur) və ya qovluq. Ehtiyat nüsxələr SoryOS-Backups qovluğunda saxlanılır.",
   "volFree": "{total} həcmindən {free} boşdur · {fs}",
   "noLinks": "sərt keçidlər yoxdur: hər ehtiyat nüsxə tam yer tutur",
   "noDisks": "Qoşulmuş xarici disk yoxdur. Birini qoşun və ya qovluq seçin.",

@@ -17,7 +17,7 @@
   "default.denyShort": "minden mást blokkol",
   "default.allowHint": "Amire nincs szabály, az a tűzfal módját követi.",
   "default.denyHint": "Csak az kapcsolódhat, amire Engedélyező szabály vonatkozik.",
-  "notEnforceable": "Ennek az alkalmazásnak nincs saját hatóköre (nem a LordOS-ből nyitották meg), így a szabályai mentve vannak, de nem érvényesülnek.",
+  "notEnforceable": "Ennek az alkalmazásnak nincs saját hatóköre (nem a SoryOS-ből nyitották meg), így a szabályai mentve vannak, de nem érvényesülnek.",
   "empty": "Ehhez az alkalmazáshoz nincsenek szabályok.",
   "add": "Szabály hozzáadása…",
   "edit": "Szerkesztés",

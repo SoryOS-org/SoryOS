@@ -56,7 +56,7 @@
   "settings.onHint": "Houdt de processen in de gaten en waarschuwt je als iets niet klopt. Standaard uit.",
   "settings.footer": "Gebruikt alleen het lokale model: niets verlaat deze computer.",
   "settings.model": "Lokaal model",
-  "settings.modelFooter": "Het model draait alleen op deze computer, zonder netwerk, via een privésocket die alleen LordOS kan gebruiken. Zonder model waarschuwt Sentinela je toch met zijn regels.",
+  "settings.modelFooter": "Het model draait alleen op deze computer, zonder netwerk, via een privésocket die alleen SoryOS kan gebruiken. Zonder model waarschuwt Sentinela je toch met zijn regels.",
   "settings.ram": "ongeveer {size} geheugen",
   "settings.recommended": "aanbevolen",
   "settings.inUse": "in gebruik",

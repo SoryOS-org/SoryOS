@@ -38,7 +38,7 @@
   "imager.verifiedImage": "Imej sepadan dengan SHA-256 yang ditandatangani",
   "imager.written": "Ditulis dan disahkan",
   "install.chownWarning": "Amaran: tidak dapat menukar pemilik sesuatu fail",
-  "install.done": "LordOS telah dipasang pada {dev}",
+  "install.done": "SoryOS telah dipasang pada {dev}",
   "install.homedirsWarning": "Amaran: tidak dapat mencipta folder pengguna",
   "install.installingTo": "Memasang pada {dev}",
   "install.rebooting": "Memulakan semula",
@@ -49,14 +49,14 @@
   "lang.installed": {
     "other": "{count} pakej dipasang untuk “{lang}”"
   },
-  "lang.noDebianPackages": "Tiada pakej Debian untuk “{lang}”: hanya rantau dan teks LordOS",
+  "lang.noDebianPackages": "Tiada pakej Debian untuk “{lang}”: hanya rantau dan teks SoryOS",
   "lang.package": "Pakej: {name}",
   "locale.generated": "Rantau {name} dipasang",
   "locale.systemSet": "Rantau sistem: {name}",
-  "net.alreadyLordos": "{name} sudah pun diurus oleh LordOS",
+  "net.alreadyLordos": "{name} sudah pun diurus oleh SoryOS",
   "net.configured": "{name}: {method}",
   "net.down": "{name} dimatikan",
-  "net.managed": "{name} kini diurus oleh LordOS",
+  "net.managed": "{name} kini diurus oleh SoryOS",
   "net.otherSession": "Rangkaian diurus oleh sesi lain",
   "net.restoreSystem": "Rangkaian diurus oleh sistem",
   "net.restored": {
@@ -146,7 +146,7 @@
   "vpn.imported": "VPN diimport",
   "vpn.saved": "Disimpan",
   "wg.ignoredLines": {
-    "other": "{count} baris diabaikan (PostUp, PreDown, Table…): LordOS tidak menjalankan arahan"
+    "other": "{count} baris diabaikan (PostUp, PreDown, Table…): SoryOS tidak menjalankan arahan"
   },
   "wifi.connecting": "Menyambung ke {ssid}…",
   "wifi.disconnected": "Diputuskan",
@@ -156,7 +156,7 @@
   "install.free.rollingBack": "Memulihkan semula jadual partition",
   "install.free.rolledBack": "Jadual partition kembali seperti asal",
   "install.free.rollbackFailed": "Jadual partition tidak dapat dipulihkan: salinannya ada di {path}. Jangan mulakan semula: simpan salinan itu dahulu",
-  "install.manual.installing": "Memasang LordOS pada {dev} dengan partition yang anda pilih",
+  "install.manual.installing": "Memasang SoryOS pada {dev} dengan partition yang anda pilih",
   "install.manual.tableKept": "Pemasangan berhenti selepas partition dipadam: jadual baharu dikekalkan kerana ruangnya mungkin sudah ditulis. Partition lain tidak disentuh",
   "install.creatingAccount": "Mencipta akaun {user}",
   "install.accountDone": "Akaun sudah sedia",
@@ -181,7 +181,7 @@
   "vm.memlockSet": "Memori mesin dikunci",
   "dkms.mokState": "Kunci Secure Boot: {state}",
   "dkms.mokPassword": "Kunci akan didaftarkan pada mula semula seterusnya.",
-  "net.managedWifi": "{name} kini diurus oleh LordOS. Pilih rangkaian Wi-Fi anda dan taip kata laluannya.",
+  "net.managedWifi": "{name} kini diurus oleh SoryOS. Pilih rangkaian Wi-Fi anda dan taip kata laluannya.",
   "install.dryRun": "Larian cubaan: tiada apa-apa ditulis; {count} penulisan akan dibuat",
   "install.bios.restoring": "Memulihkan bahagian awal cakera dan partition BIOS boot",
   "install.bios.restored": "Bahagian awal cakera dan partition BIOS boot seperti sedia kala",

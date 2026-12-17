@@ -18,7 +18,7 @@
   "mouse.primary.left": "Sol",
   "mouse.primary.right": "Sağ",
   "mouse.middlePaste": "Orta klik yapışdırır",
-  "mouse.middlePasteHint": "Mətni seçmək onu kopyalayır, orta klik isə LordOS-da və Linux tətbiqlərində kliklədiyiniz yerə yapışdırır.",
+  "mouse.middlePasteHint": "Mətni seçmək onu kopyalayır, orta klik isə SoryOS-da və Linux tətbiqlərində kliklədiyiniz yerə yapışdırır.",
   "pad.title": "Trekpad",
   "noDevice": "Bu kompüterdə trekpad tapılmadı. Bu parametrlər onu qoşduğunuzda tətbiq edilir.",
   "device": "{name} · {w} × {h} mm",

@@ -27,6 +27,6 @@
   "matrix": "Global Wayland yang diikat oleh setiap kit alat (versi; ! ralat protokol; - tidak diikat):",
   "saved": "Disimpan untuk lordos-issue: {path}",
   "notSaved": "Keputusan tidak dapat disimpan dalam ~/.cache/lordos.",
-  "root": "Audit toolkit tidak berjalan sebagai root: jalankan lordos-testbench --toolkits sebagai diri anda, dalam Terminal LordOS.",
+  "root": "Audit toolkit tidak berjalan sebagai root: jalankan lordos-testbench --toolkits sebagai diri anda, dalam Terminal SoryOS.",
   "pressEnter": "Tekan Enter untuk menutup."
 }

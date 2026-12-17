@@ -27,7 +27,7 @@
   "bytes": "{done} z {total}",
   "cancel": "Anuluj",
   "dest": "Miejsce docelowe",
-  "destHelp": "Dysk zewnętrzny (zalecany ext4) lub folder. Kopie zapasowe są przechowywane w LordOS-Backups.",
+  "destHelp": "Dysk zewnętrzny (zalecany ext4) lub folder. Kopie zapasowe są przechowywane w SoryOS-Backups.",
   "volFree": "Wolne: {free} z {total} · {fs}",
   "noLinks": "brak twardych dowiązań: każda kopia zajmuje pełne miejsce",
   "noDisks": "Brak zamontowanych dysków zewnętrznych. Podłącz dysk lub wybierz folder.",

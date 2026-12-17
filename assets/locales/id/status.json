@@ -38,7 +38,7 @@
   "imager.verifiedImage": "Image cocok dengan SHA-256 yang ditandatangani",
   "imager.written": "Ditulis dan diverifikasi",
   "install.chownWarning": "Peringatan: tidak dapat mengubah pemilik sebuah file",
-  "install.done": "LordOS telah diinstal di {dev}",
+  "install.done": "SoryOS telah diinstal di {dev}",
   "install.homedirsWarning": "Peringatan: tidak dapat membuat folder pengguna",
   "install.installingTo": "Menginstal di {dev}",
   "install.rebooting": "Memulai ulang",
@@ -49,14 +49,14 @@
   "lang.installed": {
     "other": "{count} paket diinstal untuk “{lang}”"
   },
-  "lang.noDebianPackages": "Tidak ada paket Debian untuk “{lang}”: hanya wilayah dan teks LordOS",
+  "lang.noDebianPackages": "Tidak ada paket Debian untuk “{lang}”: hanya wilayah dan teks SoryOS",
   "lang.package": "Paket: {name}",
   "locale.generated": "Wilayah {name} diinstal",
   "locale.systemSet": "Wilayah sistem: {name}",
-  "net.alreadyLordos": "{name} sudah dikelola oleh LordOS",
+  "net.alreadyLordos": "{name} sudah dikelola oleh SoryOS",
   "net.configured": "{name}: {method}",
   "net.down": "{name} dimatikan",
-  "net.managed": "{name} sekarang dikelola oleh LordOS",
+  "net.managed": "{name} sekarang dikelola oleh SoryOS",
   "net.otherSession": "Jaringan dikelola oleh sesi lain",
   "net.restoreSystem": "Jaringan dikelola oleh sistem",
   "net.restored": {
@@ -146,7 +146,7 @@
   "vpn.imported": "VPN diimpor",
   "vpn.saved": "Disimpan",
   "wg.ignoredLines": {
-    "other": "{count} baris diabaikan (PostUp, PreDown, Table…): LordOS tidak menjalankan perintah"
+    "other": "{count} baris diabaikan (PostUp, PreDown, Table…): SoryOS tidak menjalankan perintah"
   },
   "wifi.connecting": "Menghubungkan ke {ssid}…",
   "wifi.disconnected": "Terputus",
@@ -156,7 +156,7 @@
   "install.free.rollingBack": "Mengembalikan tabel partisi",
   "install.free.rolledBack": "Tabel partisi kembali seperti semula",
   "install.free.rollbackFailed": "Tabel partisi tidak dapat dikembalikan: salinannya ada di {path}. Jangan mulai ulang: simpan dulu salinan itu",
-  "install.manual.installing": "Menginstal LordOS di {dev} dengan partisi yang Anda pilih",
+  "install.manual.installing": "Menginstal SoryOS di {dev} dengan partisi yang Anda pilih",
   "install.manual.tableKept": "Instalasi berhenti setelah partisi dihapus: tabel baru tetap dipakai, karena ruangnya mungkin sudah ditulisi. Partisi lain tidak tersentuh",
   "install.creatingAccount": "Membuat akun {user}",
   "install.accountDone": "Akun sudah siap",
@@ -181,7 +181,7 @@
   "vm.memlockSet": "Memori mesin dikunci",
   "dkms.mokState": "Kunci Secure Boot: {state}",
   "dkms.mokPassword": "Kunci akan didaftarkan pada mulai ulang berikutnya.",
-  "net.managedWifi": "{name} kini dikelola LordOS. Pilih jaringan Wi-Fi Anda dan ketik kata sandinya.",
+  "net.managedWifi": "{name} kini dikelola SoryOS. Pilih jaringan Wi-Fi Anda dan ketik kata sandinya.",
   "install.dryRun": "Uji coba: tidak ada yang ditulis; {count} penulisan akan dilakukan",
   "install.bios.restoring": "Mengembalikan bagian awal disk dan partisi BIOS boot",
   "install.bios.restored": "Bagian awal disk dan partisi BIOS boot sudah seperti semula",

@@ -1,5 +1,5 @@
 {
-  "about": "Om LordOS",
+  "about": "Om SoryOS",
   "appabout": "Om appen",
   "backup": "Säkerhetskopior",
   "calculator": "Kalkylator",
@@ -15,8 +15,8 @@
   "fonts": "Typsnitt",
   "forcequit": "Tvångsavsluta",
   "help": "Hjälp",
-  "imager": "LordOS Imager",
-  "installer": "Installera LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Installera SoryOS",
   "logs": "Loggar",
   "machines": "Maskiner",
   "mail": "E-post",
@@ -36,6 +36,6 @@
   "sysprobe": "Sandlådetest",
   "terminal": "Terminal",
   "databases": "Databaser",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android-appar"
 }

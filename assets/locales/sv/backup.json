@@ -26,7 +26,7 @@
   "bytes": "{done} av {total}",
   "cancel": "Avbryt",
   "dest": "Mål",
-  "destHelp": "En extern disk (ext4 rekommenderas) eller en mapp. Säkerhetskopiorna lagras i LordOS-Backups.",
+  "destHelp": "En extern disk (ext4 rekommenderas) eller en mapp. Säkerhetskopiorna lagras i SoryOS-Backups.",
   "volFree": "{free} ledigt av {total} · {fs}",
   "noLinks": "inga hårda länkar: varje säkerhetskopia tar fullt utrymme",
   "noDisks": "Inga externa diskar monterade. Anslut en eller välj en mapp.",

@@ -4,7 +4,7 @@
   "menu.add": "“{word}” toevoegen aan woordenboek",
   "menu.ignore": "Negeren",
   "settings.title": "Spelling",
-  "settings.hint": "Verkeerd gespelde woorden krijgen een rode golflijn in de tekstvelden van LordOS; klik er met rechts op voor suggesties. Gecontroleerd op deze computer, nooit online. Wachtwoord-, zoek- en adresvelden worden niet gecontroleerd.",
+  "settings.hint": "Verkeerd gespelde woorden krijgen een rode golflijn in de tekstvelden van SoryOS; klik er met rechts op voor suggesties. Gecontroleerd op deze computer, nooit online. Wachtwoord-, zoek- en adresvelden worden niet gecontroleerd.",
   "settings.check": "Spelling controleren tijdens het typen",
   "settings.languages": "Spelling: talen",
   "settings.defaultHint": "Niets gekozen: je interfacetaal en Engels, als hun woordenboeken zijn geïnstalleerd. Web-apps gebruiken dezelfde.",

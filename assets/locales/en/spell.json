@@ -4,7 +4,7 @@
   "menu.add": "Add “{word}” to dictionary",
   "menu.ignore": "Ignore",
   "settings.title": "Spelling",
-  "settings.hint": "Misspelled words get a wavy red underline in LordOS’s text fields; right-click one for suggestions. Checked on this computer, never online. Password, search and address fields aren’t checked.",
+  "settings.hint": "Misspelled words get a wavy red underline in SoryOS’s text fields; right-click one for suggestions. Checked on this computer, never online. Password, search and address fields aren’t checked.",
   "settings.check": "Check spelling while typing",
   "settings.languages": "Spelling: languages",
   "settings.defaultHint": "None chosen: your interface language and English, when their dictionaries are installed. Web apps use the same ones.",

@@ -4,7 +4,7 @@
   "notFound": "Không tìm thấy bài viết đó.",
   "openApp": "Mở {app}",
   "unavailable": "Trợ giúp không khả dụng.",
-  "tour.open": "Chào mừng đến với LordOS",
+  "tour.open": "Chào mừng đến với SoryOS",
   "tour.skip": "Bỏ qua",
   "tour.back": "Quay lại",
   "tour.next": "Tiếp",
@@ -14,7 +14,7 @@
   "section.apps": "Ứng dụng",
   "section.system": "Hệ thống",
   "section.settings": "Cài đặt",
-  "tour.0.title": "Chào mừng đến với LordOS",
+  "tour.0.title": "Chào mừng đến với SoryOS",
   "tour.0.body": "Một màn hình nền của riêng nó: nhanh và nhẹ. Trong một phút, chúng tôi sẽ giới thiệu những điều cơ bản; bạn có thể bỏ qua phần giới thiệu này và xem lại từ menu Trợ giúp.",
   "tour.1.title": "Màn hình nền",
   "tour.1.body": "Ở trên cùng là thanh menu, với menu của ứng dụng phía trước, Trung tâm điều khiển và đồng hồ. Ở dưới cùng là Dock với các ứng dụng của bạn; F4 mở Ứng dụng, trình khởi chạy chứa tất cả ứng dụng.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Biến nó thành của bạn",
   "tour.3.body": "Trong Cài đặt, bạn chọn chế độ tối, màu nhấn, hình nền, mạng, người dùng và nhiều thứ khác. Các nút này mở một số mục.",
   "tour.4.title": "Ứng dụng hệ thống",
-  "tour.4.body": "Tệp, Terminal, Cửa hàng, Giám sát, Đồng hồ, Ổ đĩa, Sao lưu và Nhật ký được cài sẵn. Ứng dụng Linux (GTK và Qt) cũng mở thành cửa sổ LordOS.",
+  "tour.4.body": "Tệp, Terminal, Cửa hàng, Giám sát, Đồng hồ, Ổ đĩa, Sao lưu và Nhật ký được cài sẵn. Ứng dụng Linux (GTK và Qt) cũng mở thành cửa sổ SoryOS.",
   "tour.5.title": "Luôn trong tầm tay",
   "tour.5.body": "Nếu có thắc mắc, hãy mở Trợ giúp từ menu Trợ giúp trên thanh hoặc tìm kiếm với ❖Space. Chúc bạn vui vẻ!"
 }

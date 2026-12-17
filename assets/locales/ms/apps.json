@@ -1,5 +1,5 @@
 {
-  "about": "Perihal LordOS",
+  "about": "Perihal SoryOS",
   "appabout": "Perihal Apl",
   "backup": "Sandaran",
   "calculator": "Kalkulator",
@@ -15,8 +15,8 @@
   "fonts": "Fon",
   "forcequit": "Paksa Keluar",
   "help": "Bantuan",
-  "imager": "LordOS Imager",
-  "installer": "Pasang LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Pasang SoryOS",
   "logs": "Log",
   "machines": "Mesin Maya",
   "mail": "Mel",
@@ -36,6 +36,6 @@
   "sysprobe": "Ujian Kotak Pasir",
   "terminal": "Terminal",
   "databases": "Pangkalan Data",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Apl Android"
 }

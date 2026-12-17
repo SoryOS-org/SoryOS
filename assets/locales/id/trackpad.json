@@ -18,7 +18,7 @@
   "mouse.primary.left": "Kiri",
   "mouse.primary.right": "Kanan",
   "mouse.middlePaste": "Klik tengah untuk menempel",
-  "mouse.middlePasteHint": "Memilih teks akan menyalinnya, dan klik tengah menempelkannya di tempat Anda mengeklik, di LordOS dan di aplikasi Linux.",
+  "mouse.middlePasteHint": "Memilih teks akan menyalinnya, dan klik tengah menempelkannya di tempat Anda mengeklik, di SoryOS dan di aplikasi Linux.",
   "pad.title": "Trackpad",
   "noDevice": "Tidak ditemukan trackpad di komputer ini. Pengaturan ini berlaku saat Anda menghubungkannya.",
   "device": "{name} · {w} × {h} mm",

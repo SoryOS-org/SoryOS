@@ -1,9 +1,9 @@
 {
   "isolated": "Berjalan terisolasi, dalam prosesnya sendiri",
   "linux": "Aplikasi Linux",
-  "lordos": "Aplikasi LordOS",
+  "lordos": "Aplikasi SoryOS",
   "package": "Aplikasi terinstal (.lpk)",
-  "system": "Aplikasi sistem — bagian dari LordOS, diverifikasi bersamanya",
+  "system": "Aplikasi sistem — bagian dari SoryOS, diverifikasi bersamanya",
   "title": "Tentang {app}",
   "version": "Versi {v}"
 }

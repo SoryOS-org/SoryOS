@@ -26,7 +26,7 @@
   "bytes": "{done}/{total}",
   "cancel": "Kumoa",
   "dest": "Kohde",
-  "destHelp": "Ulkoinen levy (ext4 suositeltu) tai kansio. Varmuuskopiot tallennetaan kansioon LordOS-Backups.",
+  "destHelp": "Ulkoinen levy (ext4 suositeltu) tai kansio. Varmuuskopiot tallennetaan kansioon SoryOS-Backups.",
   "volFree": "{free} vapaana / {total} · {fs}",
   "noLinks": "ei kovia linkkejä: jokainen varmuuskopio vie koko tilan",
   "noDisks": "Ulkoisia levyjä ei ole liitetty. Liitä levy tai valitse kansio.",

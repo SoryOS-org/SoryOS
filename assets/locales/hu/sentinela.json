@@ -56,7 +56,7 @@
   "settings.onHint": "Figyeli a folyamatokat, és szól, ha valami gyanúsnak tűnik. Alapból ki van kapcsolva.",
   "settings.footer": "Csak a helyi modellt használja: semmi sem hagyja el ezt a számítógépet.",
   "settings.model": "Helyi modell",
-  "settings.modelFooter": "A modell csak ezen a számítógépen fut, hálózat nélkül, egy privát socketen, amelyet csak a LordOS használhat. Modell nélkül a Sentinela a szabályaival akkor is figyelmeztet.",
+  "settings.modelFooter": "A modell csak ezen a számítógépen fut, hálózat nélkül, egy privát socketen, amelyet csak a SoryOS használhat. Modell nélkül a Sentinela a szabályaival akkor is figyelmeztet.",
   "settings.ram": "kb. {size} memória",
   "settings.recommended": "ajánlott",
   "settings.inUse": "használatban",

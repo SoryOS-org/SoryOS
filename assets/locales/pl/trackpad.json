@@ -18,7 +18,7 @@
   "mouse.primary.left": "Lewy",
   "mouse.primary.right": "Prawy",
   "mouse.middlePaste": "Środkowy przycisk wkleja",
-  "mouse.middlePasteHint": "Zaznaczenie tekstu go kopiuje, a kliknięcie środkowym przyciskiem wkleja go w miejscu kliknięcia, w LordOS i w aplikacjach Linuksa.",
+  "mouse.middlePasteHint": "Zaznaczenie tekstu go kopiuje, a kliknięcie środkowym przyciskiem wkleja go w miejscu kliknięcia, w SoryOS i w aplikacjach Linuksa.",
   "pad.title": "Gładzik",
   "noDevice": "Nie znaleziono gładzika w tym komputerze. Te ustawienia zadziałają po jego podłączeniu.",
   "device": "{name} · {w} × {h} mm",

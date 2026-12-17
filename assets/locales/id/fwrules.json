@@ -16,7 +16,7 @@
   "default.denyShort": "memblokir semua yang lain",
   "default.allowHint": "Yang tidak tercakup aturan mana pun mengikuti mode firewall.",
   "default.denyHint": "Hanya yang tercakup aturan Izinkan yang dapat terhubung.",
-  "notEnforceable": "Aplikasi ini tidak memiliki cakupannya sendiri (tidak dibuka dari LordOS), jadi aturannya disimpan tetapi tidak diterapkan.",
+  "notEnforceable": "Aplikasi ini tidak memiliki cakupannya sendiri (tidak dibuka dari SoryOS), jadi aturannya disimpan tetapi tidak diterapkan.",
   "empty": "Tidak ada aturan untuk aplikasi ini.",
   "add": "Tambah aturan…",
   "edit": "Edit",

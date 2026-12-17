@@ -17,7 +17,7 @@
   "default.denyShort": "estää kaiken muun",
   "default.allowHint": "Mikä ei kuulu minkään säännön piiriin, noudattaa palomuurin tilaa.",
   "default.denyHint": "Vain Salli-säännön kattamat voivat muodostaa yhteyden.",
-  "notEnforceable": "Tällä sovelluksella ei ole omaa rajausta (sitä ei avattu LordOS:stä), joten sen säännöt säilytetään, mutta niitä ei valvota.",
+  "notEnforceable": "Tällä sovelluksella ei ole omaa rajausta (sitä ei avattu SoryOS:stä), joten sen säännöt säilytetään, mutta niitä ei valvota.",
   "empty": "Tällä sovelluksella ei ole sääntöjä.",
   "add": "Lisää sääntö…",
   "edit": "Muokkaa",

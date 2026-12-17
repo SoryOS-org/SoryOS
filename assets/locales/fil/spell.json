@@ -4,7 +4,7 @@
   "menu.add": "Idagdag ang “{word}” sa diksyunaryo",
   "menu.ignore": "Huwag pansinin",
   "settings.title": "Pagbaybay",
-  "settings.hint": "Ang mga maling baybay na salita ay may pulang pakulot na salungguhit sa mga text field ng LordOS; i-right-click ang isa para sa mga mungkahi. Sinusuri sa computer na ito, hindi kailanman online. Hindi sinusuri ang mga field ng password, paghahanap at address.",
+  "settings.hint": "Ang mga maling baybay na salita ay may pulang pakulot na salungguhit sa mga text field ng SoryOS; i-right-click ang isa para sa mga mungkahi. Sinusuri sa computer na ito, hindi kailanman online. Hindi sinusuri ang mga field ng password, paghahanap at address.",
   "settings.check": "Suriin ang baybay habang nagta-type",
   "settings.languages": "Pagbaybay: mga wika",
   "settings.defaultHint": "Walang pinili: ang wika ng iyong interface at Ingles, kapag naka-install ang kanilang mga diksyunaryo. Ganoon din ang ginagamit ng mga web app.",

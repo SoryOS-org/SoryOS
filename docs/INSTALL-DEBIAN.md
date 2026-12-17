@@ -132,7 +132,7 @@ curl -fsSL https://lordos.org/install.sh | sh -s -- [options]
 
 ## Boot splash (optional)
 
-At the end the installer asks whether to show the LordOS boot splash (the crown and a progress bar,
+At the end the installer asks whether to show the SoryOS boot splash (the mark and a progress bar,
 `ISO.md`, "Boot splash and boot menu"). The default answer is no, and `--yes` skips it unless
 `--boot-splash` is given. If you accept:
 

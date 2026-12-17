@@ -25,7 +25,7 @@
   "bytes": "{done} dari {total}",
   "cancel": "Batal",
   "dest": "Tujuan",
-  "destHelp": "Disk eksternal (disarankan ext4) atau folder. Cadangan disimpan di LordOS-Backups.",
+  "destHelp": "Disk eksternal (disarankan ext4) atau folder. Cadangan disimpan di SoryOS-Backups.",
   "volFree": "{free} kosong dari {total} · {fs}",
   "noLinks": "tanpa hard link: setiap cadangan memakan ruang penuh",
   "noDisks": "Tidak ada disk eksternal yang terpasang. Hubungkan satu atau pilih folder.",

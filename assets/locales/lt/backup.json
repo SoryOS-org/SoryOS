@@ -27,7 +27,7 @@
   "bytes": "{done} iš {total}",
   "cancel": "Atšaukti",
   "dest": "Paskirties vieta",
-  "destHelp": "Išorinis diskas (rekomenduojama ext4) arba aplankas. Atsarginės kopijos saugomos aplanke LordOS-Backups.",
+  "destHelp": "Išorinis diskas (rekomenduojama ext4) arba aplankas. Atsarginės kopijos saugomos aplanke SoryOS-Backups.",
   "volFree": "Laisva {free} iš {total} · {fs}",
   "noLinks": "nėra kietųjų nuorodų: kiekviena atsarginė kopija užima visą vietą",
   "noDisks": "Neprijungtas joks išorinis diskas. Prijunkite diską arba pasirinkite aplanką.",

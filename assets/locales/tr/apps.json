@@ -1,5 +1,5 @@
 {
-  "about": "LordOS Hakkında",
+  "about": "SoryOS Hakkında",
   "appabout": "Uygulama Hakkında",
   "backup": "Yedekler",
   "calculator": "Hesap Makinesi",
@@ -15,8 +15,8 @@
   "fonts": "Yazı Tipleri",
   "forcequit": "Zorla Çık",
   "help": "Yardım",
-  "imager": "LordOS Imager",
-  "installer": "LordOS’u Yükle",
+  "imager": "SoryOS Imager",
+  "installer": "SoryOS’u Yükle",
   "logs": "Günlükler",
   "machines": "Sanal Makineler",
   "mail": "Posta",
@@ -36,6 +36,6 @@
   "sysprobe": "Yalıtım Testi",
   "terminal": "Terminal",
   "databases": "Veritabanları",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android uygulamaları"
 }

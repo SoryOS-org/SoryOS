@@ -56,7 +56,7 @@
   "settings.onHint": "İşlemleri izler ve bir şey yolunda görünmediğinde size haber verir. Varsayılan olarak kapalıdır.",
   "settings.footer": "Yalnızca yerel modeli kullanır: hiçbir şey bu bilgisayardan dışarı çıkmaz.",
   "settings.model": "Yerel model",
-  "settings.modelFooter": "Model yalnızca bu bilgisayarda, ağ olmadan, yalnızca LordOS’un kullanabildiği özel bir soket üzerinden çalışır. Model olmadan da Sentinela kurallarıyla sizi uyarır.",
+  "settings.modelFooter": "Model yalnızca bu bilgisayarda, ağ olmadan, yalnızca SoryOS’un kullanabildiği özel bir soket üzerinden çalışır. Model olmadan da Sentinela kurallarıyla sizi uyarır.",
   "settings.ram": "yaklaşık {size} bellek",
   "settings.recommended": "önerilen",
   "settings.inUse": "kullanımda",

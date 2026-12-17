@@ -1,5 +1,5 @@
 {
-  "about": "เกี่ยวกับ LordOS",
+  "about": "เกี่ยวกับ SoryOS",
   "appabout": "เกี่ยวกับแอป",
   "backup": "การสำรองข้อมูล",
   "calculator": "เครื่องคิดเลข",
@@ -15,8 +15,8 @@
   "fonts": "แบบอักษร",
   "forcequit": "บังคับออก",
   "help": "วิธีใช้",
-  "imager": "LordOS Imager",
-  "installer": "ติดตั้ง LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "ติดตั้ง SoryOS",
   "logs": "บันทึก",
   "machines": "เครื่องเสมือน",
   "mail": "อีเมล",
@@ -36,6 +36,6 @@
   "sysprobe": "ทดสอบแซนด์บ็อกซ์",
   "terminal": "เทอร์มินัล",
   "databases": "ฐานข้อมูล",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "แอป Android"
 }

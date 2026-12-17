@@ -27,7 +27,7 @@
   "bytes": "{done} din {total}",
   "cancel": "Anulează",
   "dest": "Destinație",
-  "destHelp": "Un disc extern (se recomandă ext4) sau un dosar. Copiile de rezervă sunt păstrate în LordOS-Backups.",
+  "destHelp": "Un disc extern (se recomandă ext4) sau un dosar. Copiile de rezervă sunt păstrate în SoryOS-Backups.",
   "volFree": "{free} liber din {total} · {fs}",
   "noLinks": "fără hard links: fiecare copie de rezervă ocupă spațiu complet",
   "noDisks": "Niciun disc extern montat. Conectați unul sau alegeți un dosar.",

@@ -18,7 +18,7 @@
   "mouse.primary.left": "Links",
   "mouse.primary.right": "Rechts",
   "mouse.middlePaste": "Middelklik plakt",
-  "mouse.middlePasteHint": "Tekst selecteren kopieert die, en een middelklik plakt hem waar je klikt, in LordOS en in Linux-apps.",
+  "mouse.middlePasteHint": "Tekst selecteren kopieert die, en een middelklik plakt hem waar je klikt, in SoryOS en in Linux-apps.",
   "pad.title": "Trackpad",
   "noDevice": "Geen trackpad gevonden op deze computer. Deze instellingen gelden als je er een aansluit.",
   "device": "{name} · {w} × {h} mm",

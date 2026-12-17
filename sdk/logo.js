@@ -1,15 +1,16 @@
-// logo.js — the LordOS logo (docs/brand/README.md).
+// logo.js — the SoryOS identity marks (legacy component names remain API-compatible).
 //
-//   <LordOSLogo size={64} />            the app icon: the crown on the violet rounded square (About,
+//   <LordOSLogo size={64} />            the app icon: the SoryOS S mark on its dark blue tile (About,
 //                                       Settings → General, Monitor, the theme menu in other themes)
-//   <LordOSGlyph size={16} color={c} /> the flat one-colour crown, for a menu bar; it follows the
+//   <LordOSGlyph size={16} color={c} /> the flat one-colour S mark, for a menu bar; it follows the
 //                                       light or dark ink of `color` (the UI can't tint a PNG)
-//   <LordOSWordmark size={28} />        "LordOS" as live text in the brand face (fontFamily 'brand':
-//                                       Plus Jakarta Sans, "Lord" ExtraBold + "OS" Medium), with the
+//   <LordOSWordmark size={28} />        "SoryOS" as live text in the brand face (fontFamily 'brand':
+//                                       Plus Jakarta Sans, "Sory" ExtraBold + "OS" Medium), with the
 //                                       crown in front unless crown={false}. Navy on light, white on
 //                                       dark (or `color`). Always left to right, also in RTL.
 //
-// The images are renders of assets/brand/*.svg in assets/icons/ (tools/gen-brand.py). The icon picks
+// The images are renders of assets/brand/*.svg in assets/icons/ (tools/gen-brand.py). Legacy
+// filenames are retained so existing applications and themes keep loading their assets. The icon picks
 // the smallest render at least as big as it is drawn (twice as big above 32); 16 and 32 come from the pixel-grid variant.
 import { createElement as h, memo } from 'react';
 import { View, Text, Image } from '@lordos/runtime';
@@ -42,8 +43,7 @@ export function LordOSGlyph({ size: s = 16, color = '#1d1d1f' }) {
   return h(Image, { src: `asset:icons/lordos-glyph-${tone}-${s <= 16 ? 16 : 32}.png`, style: { width: s, height: s } });
 }
 
-// size = the font size. The crown is 1.6 times the cap height and sits 0.27 em before the text, as
-// in assets/brand/logo-horizontal-*.svg; its PNG has 13 % of empty margin above and 7 % at the sides.
+// size = the font size. The mark sits before the text, as in assets/brand/logo-horizontal-*.svg.
 export function LordOSWordmark({ size: s = 28, color, crown = true }) {
   const t = useTheme();
   const ink = color || (t.mode === 'light' ? '#12122A' : '#ffffff');
@@ -54,5 +54,5 @@ export function LordOSWordmark({ size: s = 28, color, crown = true }) {
   return h(View, { style: { flexDirection: 'row', alignItems: 'center', direction: 'ltr' } },
     crown ? h(Image, { src: `asset:icons/lordos-crown${box > 256 ? '-512' : ''}.png`,
       style: { width: box, height: box, marginLeft: -box * 0.07, marginRight: s * 0.27 - box * 0.07 } }) : null,
-    text('Lord', 800, 0), text('OS', 500, -2));
+    text('Sory', 800, 0), text('OS', 500, -2));
 }

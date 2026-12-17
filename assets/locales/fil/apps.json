@@ -1,5 +1,5 @@
 {
-  "about": "Tungkol sa LordOS",
+  "about": "Tungkol sa SoryOS",
   "appabout": "Tungkol sa App",
   "backup": "Mga Backup",
   "calculator": "Calculator",
@@ -15,8 +15,8 @@
   "fonts": "Mga Font",
   "forcequit": "Sapilitang Ihinto",
   "help": "Tulong",
-  "imager": "LordOS Imager",
-  "installer": "I-install ang LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "I-install ang SoryOS",
   "logs": "Mga Log",
   "machines": "Mga Makina",
   "mail": "Mail",
@@ -36,6 +36,6 @@
   "sysprobe": "Pagsusuri ng Sandbox",
   "terminal": "Terminal",
   "databases": "Mga Database",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Mga app ng Android"
 }

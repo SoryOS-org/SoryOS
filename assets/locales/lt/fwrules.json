@@ -18,7 +18,7 @@
   "default.denyShort": "blokuoja visa kita",
   "default.allowHint": "Tai, ko neapima jokia taisyklė, atitinka ugniasienės režimą.",
   "default.denyHint": "Prisijungti gali tik tai, ką apima taisyklė Leisti.",
-  "notEnforceable": "Ši programa neturi savos srities (ji buvo atidaryta ne iš LordOS), todėl jos taisyklės saugomos, bet netaikomos.",
+  "notEnforceable": "Ši programa neturi savos srities (ji buvo atidaryta ne iš SoryOS), todėl jos taisyklės saugomos, bet netaikomos.",
   "empty": "Šiai programai taisyklių nėra.",
   "add": "Pridėti taisyklę…",
   "edit": "Redaguoti",

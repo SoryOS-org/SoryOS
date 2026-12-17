@@ -56,7 +56,7 @@
   "settings.onHint": "監看各個處理程序，發現異常時提醒你。預設為關閉。",
   "settings.footer": "它只使用本機模型：任何內容都不會離開這台電腦。",
   "settings.model": "本機模型",
-  "settings.modelFooter": "模型只在這台電腦上執行，不連網，透過只有 LordOS 能使用的私人通訊端溝通。沒有模型時，Sentinela 仍會依規則提醒你。",
+  "settings.modelFooter": "模型只在這台電腦上執行，不連網，透過只有 SoryOS 能使用的私人通訊端溝通。沒有模型時，Sentinela 仍會依規則提醒你。",
   "settings.ram": "約需 {size} 記憶體",
   "settings.recommended": "推薦",
   "settings.inUse": "使用中",

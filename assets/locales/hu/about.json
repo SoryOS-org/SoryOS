@@ -8,12 +8,12 @@
   "channelBeta": "Béta",
   "channelDev": "Fejlesztői",
   "channelRc": "Kiadásra jelölt",
-  "codeDevNote": "Fejlesztői build: a rendszerkódot nem a LordOS írta alá.",
+  "codeDevNote": "Fejlesztői build: a rendszerkódot nem a SoryOS írta alá.",
   "codeDevelopment": "Fejlesztői build",
   "codeInvalid": "Módosítva – nincs betöltve",
   "codeLabel": "Rendszerkód",
   "codeVerified": "Ellenőrizve",
-  "codeVerifiedNote": "A LordOS aláírásával · {count} összetevő",
+  "codeVerifiedNote": "A SoryOS aláírásával · {count} összetevő",
   "cpu": "Processzor",
   "cpuUnknown": "Ismeretlen",
   "cpuValue": {
@@ -45,5 +45,5 @@
   "versionChannel": "{v} verzió · {channel}",
   "case": "Ház",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "A terméknevek és logók a megfelelő tulajdonosaik védjegyei; a LordOS nem áll kapcsolatban velük, és ők nem hagyták jóvá. A logók csak kérésre töltődnek le, az egyes tulajdonosok webhelyéről, és csak ezen a számítógépen jelennek meg."
+  "trademarks": "A terméknevek és logók a megfelelő tulajdonosaik védjegyei; a SoryOS nem áll kapcsolatban velük, és ők nem hagyták jóvá. A logók csak kérésre töltődnek le, az egyes tulajdonosok webhelyéről, és csak ezen a számítógépen jelennek meg."
 }

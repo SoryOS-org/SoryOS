@@ -4,7 +4,7 @@
   "menu.add": "Ajouter « {word} » au dictionnaire",
   "menu.ignore": "Ignorer",
   "settings.title": "Orthographe",
-  "settings.hint": "Les mots mal orthographiés sont soulignés d’une vague rouge dans les champs de texte de LordOS ; faites un clic droit sur l’un d’eux pour voir des suggestions. La vérification se fait sur cet ordinateur, jamais en ligne. Les champs de mot de passe, de recherche et d’adresse ne sont pas vérifiés.",
+  "settings.hint": "Les mots mal orthographiés sont soulignés d’une vague rouge dans les champs de texte de SoryOS ; faites un clic droit sur l’un d’eux pour voir des suggestions. La vérification se fait sur cet ordinateur, jamais en ligne. Les champs de mot de passe, de recherche et d’adresse ne sont pas vérifiés.",
   "settings.check": "Vérifier l’orthographe pendant la saisie",
   "settings.languages": "Orthographe : langues",
   "settings.defaultHint": "Aucune choisie : la langue de votre interface et l’anglais, si leurs dictionnaires sont installés. Les applications web utilisent les mêmes.",

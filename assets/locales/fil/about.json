@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Development",
   "channelRc": "Release candidate",
-  "codeDevNote": "Development build: hindi naka-sign ng LordOS ang code ng system.",
+  "codeDevNote": "Development build: hindi naka-sign ng SoryOS ang code ng system.",
   "codeDevelopment": "Development build",
   "codeInvalid": "Binago — hindi na-load",
   "codeLabel": "Code ng system",
   "codeVerified": "Na-verify",
-  "codeVerifiedNote": "Naka-sign ng LordOS · {count} component",
+  "codeVerifiedNote": "Naka-sign ng SoryOS · {count} component",
   "cpu": "Processor",
   "cpuUnknown": "Hindi alam",
   "cpuValue": {
@@ -45,5 +45,5 @@
   "versionChannel": "Bersyon {v} · {channel}",
   "case": "Case",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Ang mga pangalan ng produkto at logo ay mga trademark ng kani-kanilang may-ari; ang LordOS ay hindi kaanib o ineendorso nila. Dina-download lang ang mga logo kapag hiniling, mula sa site ng bawat may-ari, at ipinapakita sa computer na ito."
+  "trademarks": "Ang mga pangalan ng produkto at logo ay mga trademark ng kani-kanilang may-ari; ang SoryOS ay hindi kaanib o ineendorso nila. Dina-download lang ang mga logo kapag hiniling, mula sa site ng bawat may-ari, at ipinapakita sa computer na ito."
 }

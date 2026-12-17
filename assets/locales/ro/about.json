@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Dezvoltare",
   "channelRc": "Versiune candidată",
-  "codeDevNote": "Versiune de dezvoltare: codul sistemului nu este semnat de LordOS.",
+  "codeDevNote": "Versiune de dezvoltare: codul sistemului nu este semnat de SoryOS.",
   "codeDevelopment": "Versiune de dezvoltare",
   "codeInvalid": "Modificat – nu a fost încărcat",
   "codeLabel": "Codul sistemului",
   "codeVerified": "Verificat",
-  "codeVerifiedNote": "Semnat de LordOS · componente: {count}",
+  "codeVerifiedNote": "Semnat de SoryOS · componente: {count}",
   "cpu": "Procesor",
   "cpuUnknown": "Necunoscut",
   "cpuValue": {
@@ -47,5 +47,5 @@
   "versionChannel": "Versiunea {v} · {channel}",
   "case": "Carcasă",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Numele și siglele produselor sunt mărci ale proprietarilor lor respectivi; LordOS nu este afiliat cu aceștia și nici susținut de ei. Siglele se descarcă doar la cerere, de pe site-ul fiecărui proprietar, și se afișează pe acest computer."
+  "trademarks": "Numele și siglele produselor sunt mărci ale proprietarilor lor respectivi; SoryOS nu este afiliat cu aceștia și nici susținut de ei. Siglele se descarcă doar la cerere, de pe site-ul fiecărui proprietar, și se afișează pe acest computer."
 }

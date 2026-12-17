@@ -8,12 +8,12 @@
   "channelBeta": "بيتا",
   "channelDev": "تطوير",
   "channelRc": "مرشّح للإصدار",
-  "codeDevNote": "إصدارة تطوير: شيفرة النظام غير موقّعة من LordOS.",
+  "codeDevNote": "إصدارة تطوير: شيفرة النظام غير موقّعة من SoryOS.",
   "codeDevelopment": "إصدارة تطوير",
   "codeInvalid": "معدّلة — لم تُحمَّل",
   "codeLabel": "شيفرة النظام",
   "codeVerified": "موثّقة",
-  "codeVerifiedNote": "موقّعة من LordOS · {count} مكوّن",
+  "codeVerifiedNote": "موقّعة من SoryOS · {count} مكوّن",
   "cpu": "المعالج",
   "cpuUnknown": "غير معروف",
   "cpuValue": {
@@ -53,5 +53,5 @@
   "versionChannel": "الإصدار {v} · {channel}",
   "case": "الهيكل",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "أسماء المنتجات وشعاراتها علامات تجارية لأصحابها؛ LordOS غير تابع لهم ولا يحظى بتأييدهم. لا تُنزَّل الشعارات إلا بطلبك، من موقع كل مالك، وتُعرض على هذا الحاسوب فقط."
+  "trademarks": "أسماء المنتجات وشعاراتها علامات تجارية لأصحابها؛ SoryOS غير تابع لهم ولا يحظى بتأييدهم. لا تُنزَّل الشعارات إلا بطلبك، من موقع كل مالك، وتُعرض على هذا الحاسوب فقط."
 }

@@ -26,7 +26,7 @@
   "bytes": "{done} kati ya {total}",
   "cancel": "Ghairi",
   "dest": "Mahali pa kuhifadhi",
-  "destHelp": "Diski ya nje (ext4 inapendekezwa) au folda. Hifadhi rudufu huwekwa katika LordOS-Backups.",
+  "destHelp": "Diski ya nje (ext4 inapendekezwa) au folda. Hifadhi rudufu huwekwa katika SoryOS-Backups.",
   "volFree": "{free} wazi kati ya {total} · {fs}",
   "noLinks": "hakuna viungo vigumu: kila hifadhi rudufu huchukua nafasi kamili",
   "noDisks": "Hakuna diski za nje zilizopachikwa. Unganisha moja au chagua folda.",

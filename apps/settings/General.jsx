@@ -60,7 +60,7 @@ export function General() {
         [tr('about.uptime'), formatDuration(info.uptime)],
       ]} />
       <Card title={tr('settings.general.software')} rows={[
-        ['LordOS', ver.channel ? `${ver.version} ${ver.channel}` : ver.version],
+        ['SoryOS', ver.channel ? `${ver.version} ${ver.channel}` : ver.version],
         ver.build ? [tr('about.buildLabel'), ver.build] : null,
         [tr('about.os'), info.os],
         [tr('about.kernel'), `${info.kernel} (${info.arch})`],

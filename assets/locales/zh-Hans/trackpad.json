@@ -18,7 +18,7 @@
   "mouse.primary.left": "左",
   "mouse.primary.right": "右",
   "mouse.middlePaste": "中键点击粘贴",
-  "mouse.middlePasteHint": "选中文字即会复制，用中键点击即可粘贴到点击处，在 LordOS 和 Linux 应用中均适用。",
+  "mouse.middlePasteHint": "选中文字即会复制，用中键点击即可粘贴到点击处，在 SoryOS 和 Linux 应用中均适用。",
   "pad.title": "触控板",
   "noDevice": "此电脑上未找到触控板。连接触控板后，这些设置即会生效。",
   "device": "{name} · {w} × {h} mm",

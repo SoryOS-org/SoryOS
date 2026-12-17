@@ -4,7 +4,7 @@
   "menu.add": "“{word}” sözünü lüğətə əlavə et",
   "menu.ignore": "Nəzərə alma",
   "settings.title": "Orfoqrafiya",
-  "settings.hint": "Səhv yazılmış sözlərin altı LordOS mətn sahələrində qırmızı dalğalı xəttlə çəkilir; təkliflər üçün birinin üzərinə sağ klikləyin. Yoxlama bu kompüterdə aparılır, heç vaxt onlayn deyil. Parol, axtarış və ünvan sahələri yoxlanılmır.",
+  "settings.hint": "Səhv yazılmış sözlərin altı SoryOS mətn sahələrində qırmızı dalğalı xəttlə çəkilir; təkliflər üçün birinin üzərinə sağ klikləyin. Yoxlama bu kompüterdə aparılır, heç vaxt onlayn deyil. Parol, axtarış və ünvan sahələri yoxlanılmır.",
   "settings.check": "Yazarkən orfoqrafiyanı yoxla",
   "settings.languages": "Orfoqrafiya: dillər",
   "settings.defaultHint": "Heç biri seçilməyib: interfeys diliniz və ingilis dili, lüğətləri quraşdırılıbsa. Veb tətbiqlər də eynilərini istifadə edir.",

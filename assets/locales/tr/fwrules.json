@@ -17,7 +17,7 @@
   "default.denyShort": "geri kalan her şeyi engeller",
   "default.allowHint": "Hiçbir kuralın kapsamadığı şey güvenlik duvarı modunu izler.",
   "default.denyHint": "Yalnızca bir İzin Ver kuralının kapsadığı şey bağlanabilir.",
-  "notEnforceable": "Bu uygulamanın kendi kapsamı yok (LordOS’tan açılmadı), bu yüzden kuralları saklanır ancak uygulanmaz.",
+  "notEnforceable": "Bu uygulamanın kendi kapsamı yok (SoryOS’tan açılmadı), bu yüzden kuralları saklanır ancak uygulanmaz.",
   "empty": "Bu uygulama için kural yok.",
   "add": "Kural ekle…",
   "edit": "Düzenle",

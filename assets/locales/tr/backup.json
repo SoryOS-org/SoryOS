@@ -26,7 +26,7 @@
   "bytes": "{done}/{total}",
   "cancel": "Vazgeç",
   "dest": "Hedef",
-  "destHelp": "Harici bir disk (ext4 önerilir) veya bir klasör. Yedekler LordOS-Backups içinde saklanır.",
+  "destHelp": "Harici bir disk (ext4 önerilir) veya bir klasör. Yedekler SoryOS-Backups içinde saklanır.",
   "volFree": "{free} boş / {total} · {fs}",
   "noLinks": "sabit bağlantı yok: her yedek tam alan kaplar",
   "noDisks": "Bağlı harici disk yok. Bir disk bağlayın veya bir klasör seçin.",

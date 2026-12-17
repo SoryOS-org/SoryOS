@@ -221,10 +221,10 @@ export function MenuBar({ t: t0, height, focused, onLaunchpad, onControlCenter, 
       position: 'absolute', left: clip ? 0 : area.x, top: clip ? -Math.round((1 - shown) * height) : area.y, width: area.w, height,
       flexDirection: 'row', alignItems: 'center', paddingHorizontal: 8, backgroundColor: t.menuBg, backdropFilter: `blur(${t.blur}px)`,
     }}>
-      <BarItem t={t} label="LordOS" active={open?.name === 'logo'} anchorRef={refs.logo} onClick={() => toggle('logo', refs.logo)} onEnter={() => slide('logo', refs.logo)}>
+      <BarItem t={t} label="SoryOS" active={open?.name === 'logo'} anchorRef={refs.logo} onClick={() => toggle('logo', refs.logo)} onEnter={() => slide('logo', refs.logo)}>
         <LordOSGlyph size={16} color={t.menuText} />
       </BarItem>
-      <BarItem t={t} active={open?.name === 'app'} anchorRef={refs.app} onClick={() => toggle('app', refs.app)} onEnter={() => slide('app', refs.app)}><Label t={t} bold dim={dim}>{app ? (app.builtin || app.id === ANDROID_LOADING_APP ? windowAppName(wm.get(focused)) : appName(app)) : 'LordOS'}</Label></BarItem>
+      <BarItem t={t} active={open?.name === 'app'} anchorRef={refs.app} onClick={() => toggle('app', refs.app)} onEnter={() => slide('app', refs.app)}><Label t={t} bold dim={dim}>{app ? (app.builtin || app.id === ANDROID_LOADING_APP ? windowAppName(wm.get(focused)) : appName(app)) : 'SoryOS'}</Label></BarItem>
       {extra.map((m, i) => {
         const key = `app${i}`;
         const ref = { get current() { return appRefs.current[key]; } };

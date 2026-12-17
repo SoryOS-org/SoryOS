@@ -4,7 +4,7 @@
   "menu.add": "Lisää ”{word}” sanastoon",
   "menu.ignore": "Ohita",
   "settings.title": "Oikeinkirjoitus",
-  "settings.hint": "Väärin kirjoitetut sanat alleviivataan punaisella aaltoviivalla LordOSin tekstikentissä; napsauta sanaa hiiren oikealla saadaksesi ehdotuksia. Tarkistus tehdään tällä tietokoneella, ei koskaan verkossa. Salasana-, haku- ja osoitekenttiä ei tarkisteta.",
+  "settings.hint": "Väärin kirjoitetut sanat alleviivataan punaisella aaltoviivalla SoryOSin tekstikentissä; napsauta sanaa hiiren oikealla saadaksesi ehdotuksia. Tarkistus tehdään tällä tietokoneella, ei koskaan verkossa. Salasana-, haku- ja osoitekenttiä ei tarkisteta.",
   "settings.check": "Tarkista oikeinkirjoitus kirjoittaessa",
   "settings.languages": "Oikeinkirjoitus: kielet",
   "settings.defaultHint": "Ei valintaa: käyttöliittymäsi kieli ja englanti, kun niiden sanastot on asennettu. Verkkosovellukset käyttävät samoja.",

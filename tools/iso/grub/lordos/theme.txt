@@ -1,4 +1,4 @@
-# LordOS boot menu theme (GRUB 2). The ISO (tools/iso/build.sh) and the disk installer
+# SoryOS boot menu theme (GRUB 2). The ISO (tools/iso/build.sh) and the disk installer
 # (GRUB_THEME=/usr/share/grub/themes/lordos/theme.txt) use it. Images: tools/boot/gen-boot-assets.py;
 # fonts: docs/ISO.md, "Boot splash and boot menu". See also docs/brand/README.md.
 title-text: ""
@@ -35,7 +35,7 @@ terminal-box: "terminal_box_*.png"
     width = 560
     height = 410
     item_font = "Inter Regular 16"
-    item_color = "#B9B6D9"
+    item_color = "#AAB9CC"
     selected_item_font = "Inter SemiBold 16"
     selected_item_color = "#FFFFFF"
     item_height = 34
@@ -58,6 +58,6 @@ terminal-box: "terminal_box_*.png"
     height = 20
     align = "center"
     font = "Inter Regular 14"
-    color = "#6F6C93"
+    color = "#8394AA"
     text = "Enter: boot     E: edit     C: command line"
 }

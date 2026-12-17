@@ -1,4 +1,4 @@
-/* fetch.c — `lordos-fetch` (see fetch.h). The crown is pixel art drawn two pixels per character
+/* fetch.c — `lordos-fetch` (see fetch.h). The SoryOS mark is pixel art drawn two pixels per character
  * cell with half blocks (▀ ▄), in the brand colors (docs/LORDOS-BRAND.md); without color it is plain
  * ASCII. */
 #ifndef _GNU_SOURCE
@@ -26,55 +26,53 @@
 #include <sys/statvfs.h>
 #include <unistd.h>
 
-/* ---- the crown ---- */
+/* ---- the SoryOS mark ---- */
 
-/* 31 × 23 pixels: H gem highlight, Y gem, A gem shade, W white, L lavender shading, V band, B band
- * edge, '.' nothing. */
-static const char *CROWN[] = {
-    "...............H...............",
-    "..............HHH..............",
-    ".............HHYYY.............",
-    "..............AAA..............",
-    "...............A...............",
-    "...H...........W...........H...",
-    "..HHH.........WWL.........HHH..",
-    ".HHYYY.......WWWLL.......HHYYY.",
-    "..AAA........WWWLL........AAA..",
-    "...A........WWWWLLL........A...",
-    "...W.......WWWWWLLLW.......L...",
-    "...WWW.....WWWWWLLLW.....LLL...",
-    "...WWWW...WWWWWWLLLWW...LLLL...",
-    "...WWWWW..WWWWWWLLLWW..LLLLL...",
-    "...WWWWWW.WWWWWWWWWWW.WLLLLL...",
-    "...WWWWWWWWWWWWWWWWWWWWLLLLL...",
-    "...WWWWWWWWWWWWWWWWWWWWLLLLL...",
-    "..BVVVVVVVVVVVVVVVVVVVVVVVVVB..",
-    "..BVVVVVVVVVVVVVVVVVVVVVVVVVB..",
-    "..WWWWWWWWWWWWWWWWWWWWWWLLLLL..",
-    "..WWWWWWWWWWWWWWWWWWWWWWLLLLL..",
-    "...WWWWWWWWWWWWWWWWWWWWWLLLL...",
-    "...............................",
+/* 31 × 23 pixels: Q/M mint, B sky blue, A amber, '.' transparent. */
+static const char *MARK[] = {
+    "...........BBBBBBB.............",
+    ".........QBBBBBBBBB............",
+    "......QQQQMBBBBBBBBBB..........",
+    ".....QQQ.MMBBBBBBBBBBBB.AA.....",
+    "....QQQ.MMMBBBBBBBBBBBB.AA.....",
+    "...QQQMMMMMBBB...BBBBBBB.......",
+    "..QQQ.MMMMMB.......BBBBB.......",
+    "..QQ.MMMMM...........BB........",
+    "..Q..MMMM......................",
+    ".QQ..MMMM......................",
+    ".Q...MMMMM.....................",
+    "QQ...MMMMMM....................",
+    "QQ....MMMMMBBB.................",
+    ".Q.....MMMMMMMMMM..............",
+    ".QQ.....MMMMMMMMMMMM...........",
+    ".QQ.......MMMMMMMMMMMM.........",
+    "..Q..........MMMMMMMMMM........",
+    "..QQ....MMM.....MMMMMMMM.......",
+    "..QQ...MMMMMMMMMMMMMMMMM.......",
+    ".......MMMMMMMMMMMMMMMMM.......",
+    "........MMMMMMMMMMMMMMMM.......",
+    "..........MMMMMMMMMMMMM........",
+    "...............MMMM............",
 };
-#define CROWN_H ((int)(sizeof CROWN / sizeof CROWN[0]))
-#define CROWN_W 31
+#define MARK_H ((int)(sizeof MARK / sizeof MARK[0]))
+#define MARK_W 31
 
 static const char *PLAIN[] = {
-    "               <>              ",
-    "    <>        /  \\        <>   ",
-    "    /\\       /    \\       /\\   ",
-    "    | \\     /      \\     / |   ",
-    "    |  \\   /        \\   /  |   ",
-    "    |   \\_/          \\_/   |   ",
-    "    |                      |   ",
-    "    |======================|   ",
-    "    |______________________|   ",
+    "          .------.     ",
+    "      .--'        `--.o",
+    "    .'      .----.     ",
+    "   /      .'      `-.  ",
+    "   |     /   .---.   | ",
+    "   |     |   `---'  /  ",
+    "   \\      `-.     .'   ",
+    "    `-.     `----'     ",
+    "       `------'        ",
 };
 
 typedef struct { char key; unsigned char r, g, b, idx; } Pal;
 static const Pal PAL[] = {
-    { 'H', 0xff, 0xf1, 0xa8, 229 }, { 'Y', 0xff, 0xd6, 0x0a, 220 }, { 'A', 0xff, 0xb0, 0x00, 214 },
-    { 'W', 0xff, 0xff, 0xff, 231 }, { 'L', 0xbd, 0xb1, 0xf5, 147 }, { 'V', 0x7c, 0x5c, 0xff, 99 },
-    { 'B', 0x5b, 0x3f, 0xe0, 62 },
+    { 'A', 0xff, 0xc6, 0x6d, 221 }, { 'B', 0x62, 0xa8, 0xff, 111 },
+    { 'M', 0x55, 0xe6, 0xc1, 85 }, { 'Q', 0x36, 0x9e, 0x92, 37 },
 };
 
 static const Pal *pal(char k) {
@@ -91,12 +89,12 @@ static void bg(HBuf *b, const Pal *p, FetchColor c) {
     else hb_printf(b, "\033[48;5;%dm", p->idx);
 }
 
-/* One text row of the crown: pixel rows 2y and 2y+1. */
-static void crown_row(HBuf *b, int y, FetchColor c) {
-    if (c == FETCH_PLAIN) { hb_printf(b, "%-*s", CROWN_W, y < (int)(sizeof PLAIN / sizeof PLAIN[0]) ? PLAIN[y] : ""); return; }
-    for (int x = 0; x < CROWN_W; x++) {
-        const Pal *t = 2 * y < CROWN_H ? pal(CROWN[2 * y][x]) : NULL;
-        const Pal *u = 2 * y + 1 < CROWN_H ? pal(CROWN[2 * y + 1][x]) : NULL;
+/* One terminal row combines two pixel rows using half-block characters. */
+static void mark_row(HBuf *b, int y, FetchColor c) {
+    if (c == FETCH_PLAIN) { hb_printf(b, "%-*s", MARK_W, y < (int)(sizeof PLAIN / sizeof PLAIN[0]) ? PLAIN[y] : ""); return; }
+    for (int x = 0; x < MARK_W; x++) {
+        const Pal *t = 2 * y < MARK_H ? pal(MARK[2 * y][x]) : NULL;
+        const Pal *u = 2 * y + 1 < MARK_H ? pal(MARK[2 * y + 1][x]) : NULL;
         if (!t && !u) { hb_printf(b, " "); continue; }
         if (t && u && t == u) { fg(b, t, c); hb_printf(b, "█"); }
         else if (t && u) { fg(b, t, c); bg(b, u, c); hb_printf(b, "▀"); }
@@ -634,28 +632,28 @@ char *fetch_render(const SysReport *r, const FetchLive *l, FetchColor c) {
     n = add(ls, n, "Isolation", v);
 
     HBuf b = { 0 };
-    const Pal *violet = pal('V');
+    const Pal *brand = pal('B');
     /* the title: user@host (or the product) and a rule under it */
     char title[160];
     if (l->user[0] && l->host[0]) snprintf(title, sizeof title, "%s@%s", l->user, l->host);
-    else snprintf(title, sizeof title, "LordOS");
-    /* title, rule, the lines, and with color a blank line and the palette; at least the crown's height */
+    else snprintf(title, sizeof title, "SoryOS");
+    /* title, rule, the lines, and with color a blank line and the palette; at least the mark's height */
     int rows = n + (c == FETCH_PLAIN ? 2 : 4);
-    if (rows < (CROWN_H + 1) / 2) rows = (CROWN_H + 1) / 2;
+    if (rows < (MARK_H + 1) / 2) rows = (MARK_H + 1) / 2;
     if (rows < (int)(sizeof PLAIN / sizeof PLAIN[0])) rows = (int)(sizeof PLAIN / sizeof PLAIN[0]);
     for (int y = 0; y < rows; y++) {
         hb_printf(&b, " ");
-        crown_row(&b, y, c);
+        mark_row(&b, y, c);
         hb_printf(&b, "   ");
         if (y == 0) {
-            if (c != FETCH_PLAIN) { hb_printf(&b, "\033[1m"); fg(&b, violet, c); }
+            if (c != FETCH_PLAIN) { hb_printf(&b, "\033[1m"); fg(&b, brand, c); }
             hb_printf(&b, "%s", title);
             if (c != FETCH_PLAIN) hb_printf(&b, "\033[0m");
         } else if (y == 1) {
             for (size_t i = 0; i < strlen(title); i++) hb_printf(&b, "%s", c == FETCH_PLAIN ? "-" : "─");
         } else if (y - 2 < n) {
             const Line *x = &ls[y - 2];
-            if (c != FETCH_PLAIN) { hb_printf(&b, "\033[1m"); fg(&b, violet, c); }
+            if (c != FETCH_PLAIN) { hb_printf(&b, "\033[1m"); fg(&b, brand, c); }
             hb_printf(&b, "%s", x->label);
             if (c != FETCH_PLAIN) hb_printf(&b, "\033[0m");
             hb_printf(&b, "%*s%s", 12 - (int)strlen(x->label), "", x->value);

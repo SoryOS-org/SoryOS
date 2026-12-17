@@ -4,7 +4,7 @@
   "menu.add": "Adaugă „{word}” în dicționar",
   "menu.ignore": "Ignoră",
   "settings.title": "Ortografie",
-  "settings.hint": "Cuvintele scrise greșit primesc o subliniere roșie ondulată în câmpurile de text din LordOS; fă clic dreapta pe unul pentru sugestii. Verificarea se face pe acest computer, niciodată online. Câmpurile de parolă, căutare și adresă nu sunt verificate.",
+  "settings.hint": "Cuvintele scrise greșit primesc o subliniere roșie ondulată în câmpurile de text din SoryOS; fă clic dreapta pe unul pentru sugestii. Verificarea se face pe acest computer, niciodată online. Câmpurile de parolă, căutare și adresă nu sunt verificate.",
   "settings.check": "Verifică ortografia în timp ce scrii",
   "settings.languages": "Ortografie: limbi",
   "settings.defaultHint": "Nicio limbă aleasă: limba interfeței tale și engleza, dacă dicționarele lor sunt instalate. Aplicațiile web le folosesc pe aceleași.",

@@ -17,7 +17,7 @@
   "default.denyShort": "qalan hər şeyi bloklayır",
   "default.allowHint": "Heç bir qaydanın əhatə etmədiyi təhlükəsizlik divarı rejiminə tabedir.",
   "default.denyHint": "Yalnız İcazə ver qaydasının əhatə etdiyi qoşula bilər.",
-  "notEnforceable": "Bu tətbiqin öz əhatəsi yoxdur (LordOS-dan açılmayıb), ona görə də qaydaları saxlanılır, amma tətbiq edilmir.",
+  "notEnforceable": "Bu tətbiqin öz əhatəsi yoxdur (SoryOS-dan açılmayıb), ona görə də qaydaları saxlanılır, amma tətbiq edilmir.",
   "empty": "Bu tətbiq üçün qayda yoxdur.",
   "add": "Qayda əlavə et…",
   "edit": "Redaktə et",

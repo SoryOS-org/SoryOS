@@ -124,7 +124,7 @@ async function buildThemeHost() {
 // Built-in apps with "process": "isolated" (Passwords): their app.js for `lord-server --app <id>`,
 // built like an .lpk (React and the SDK come from the app host), into assets/sysapps/<id>/.
 // lord-server prefers this read-only system package over any user package with the same id.
-async function buildSysApps() {
+async function buildSysApps(onlyId = null) {
   const dir = path.join(root, 'apps');
   const sharedPlugin = {
     name: 'lordos-shared',
@@ -136,12 +136,15 @@ async function buildSysApps() {
     },
   };
   for (const id of fs.readdirSync(dir).sort()) {
+    if (onlyId && id !== onlyId) continue;
     const mf = path.join(dir, id, 'manifest.json');
     if (!fs.existsSync(mf)) continue;
     const manifest = JSON.parse(fs.readFileSync(mf, 'utf8'));
     if (manifest.process !== 'isolated') continue;
     const t0 = Date.now();
     const out = path.join(root, 'assets', 'sysapps', id);
+    // Remove obsolete locale files and stale outputs when this app's manifest or translations change.
+    fs.rmSync(out, { recursive: true, force: true });
     fs.mkdirSync(out, { recursive: true });
     const result = await build({
       entryPoints: [path.join(dir, id, 'index.jsx')],
@@ -172,10 +175,27 @@ for (const d of fs.readdirSync(path.join(root, 'themes'))) {
   try { if (!fs.readdirSync(dir).length) fs.rmdirSync(dir); } catch { /* not empty */ }
   console.log(`themes/${d}: not a theme any more; its old bundle was removed`);
 }
-for (const name of (names.length ? names : all).filter((n) => n !== 'app-host' && n !== 'sysapps' && n !== 'theme-host')) await buildTheme(name);
-if (!names.length || names.includes('app-host')) await buildAppHost();
-if (!names.length || names.includes('theme-host')) await buildThemeHost();
-if (!names.length || names.includes('sysapps')) await buildSysApps();
+const jobs = (names.length ? names : all)
+  .filter((n) => n !== 'app-host' && n !== 'sysapps' && n !== 'theme-host' && !n.startsWith('sysapp:'))
+  .map((name) => ['Thème ' + name, () => buildTheme(name)]);
+const isolatedTarget = names.find((n) => n.startsWith('sysapp:'));
+if (isolatedTarget) {
+  const id = isolatedTarget.slice('sysapp:'.length);
+  const manifest = path.join(root, 'apps', id, 'manifest.json');
+  if (!/^[a-z0-9][a-z0-9-]*$/.test(id) || !fs.existsSync(manifest) ||
+      JSON.parse(fs.readFileSync(manifest, 'utf8')).process !== 'isolated') {
+    throw new Error(`unknown isolated system app target: ${isolatedTarget}`);
+  }
+  jobs.push(['Application système ' + id, () => buildSysApps(id)]);
+}
+if (!names.length || names.includes('app-host')) jobs.push(['Hôte des applications', buildAppHost]);
+if (!names.length || names.includes('theme-host')) jobs.push(['Hôte des thèmes', buildThemeHost]);
+if ((!names.length || names.includes('sysapps')) && !isolatedTarget) jobs.push(['Applications système', buildSysApps]);
+for (const [index, [label, buildJob]] of jobs.entries()) {
+  console.log('\nBureau ' + (index + 1) + '/' + jobs.length + ' (' + Math.round(index / jobs.length * 100) + '%) — ' + label);
+  await buildJob();
+  console.log('Bureau ' + (index + 1) + '/' + jobs.length + ' (' + Math.round((index + 1) / jobs.length * 100) + '%) — ' + label + ' terminé');
+}
 // the verified-code manifest of what was just built (unsigned: a development build until
 // tools/release/sign-code.sh signs it on the maintainer's machine)
 const cm = writeManifest(root);

@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Usanidi",
   "channelRc": "Toleo tarajiwa",
-  "codeDevNote": "Muundo wa usanidi: msimbo wa mfumo haujatiwa sahihi na LordOS.",
+  "codeDevNote": "Muundo wa usanidi: msimbo wa mfumo haujatiwa sahihi na SoryOS.",
   "codeDevelopment": "Muundo wa usanidi",
   "codeInvalid": "Umebadilishwa — haukupakiwa",
   "codeLabel": "Msimbo wa mfumo",
   "codeVerified": "Umethibitishwa",
-  "codeVerifiedNote": "Umetiwa sahihi na LordOS · vipengele {count}",
+  "codeVerifiedNote": "Umetiwa sahihi na SoryOS · vipengele {count}",
   "cpu": "Kichakataji",
   "cpuUnknown": "Haijulikani",
   "cpuValue": {
@@ -45,5 +45,5 @@
   "versionChannel": "Toleo {v} · {channel}",
   "case": "Kasha",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Majina na nembo za bidhaa ni alama za biashara za wamiliki wao husika; LordOS haihusiani nao wala haiungwi mkono nao. Nembo hupakuliwa tu ukiomba, kutoka kwa tovuti ya kila mmiliki, na huonyeshwa kwenye kompyuta hii."
+  "trademarks": "Majina na nembo za bidhaa ni alama za biashara za wamiliki wao husika; SoryOS haihusiani nao wala haiungwi mkono nao. Nembo hupakuliwa tu ukiomba, kutoka kwa tovuti ya kila mmiliki, na huonyeshwa kwenye kompyuta hii."
 }

@@ -484,7 +484,7 @@ function Greeter() {
           ) : null}
         </View> : null}
 
-        {/* the LordOS logo: the crown and the wordmark as live text (docs/brand/README.md) */}
+        {/* SoryOS mark and wordmark as live text (docs/brand/README.md) */}
         <View style={{ position: 'absolute', left: 0, bottom: 24, width: W, height: 28, alignItems: 'center', justifyContent: 'center' }}>
           <LordOSWordmark size={17} color="#ffffff" />
         </View>

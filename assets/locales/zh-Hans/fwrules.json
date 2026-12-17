@@ -16,7 +16,7 @@
   "default.denyShort": "阻止其他所有连接",
   "default.allowHint": "规则未涵盖的连接遵循防火墙模式。",
   "default.denyHint": "只有“允许”规则涵盖的连接才能建立。",
-  "notEnforceable": "此应用没有自己的作用域（不是从 LordOS 打开的），因此其规则会保留，但不会执行。",
+  "notEnforceable": "此应用没有自己的作用域（不是从 SoryOS 打开的），因此其规则会保留，但不会执行。",
   "empty": "此应用没有规则。",
   "add": "添加规则…",
   "edit": "编辑",

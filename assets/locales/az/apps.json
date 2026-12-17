@@ -1,5 +1,5 @@
 {
-  "about": "LordOS haqqında",
+  "about": "SoryOS haqqında",
   "appabout": "Tətbiq haqqında",
   "backup": "Ehtiyat nüsxələr",
   "calculator": "Kalkulyator",
@@ -15,8 +15,8 @@
   "fonts": "Şriftlər",
   "forcequit": "Məcburi çıxış",
   "help": "Kömək",
-  "imager": "LordOS Imager",
-  "installer": "LordOS-u quraşdır",
+  "imager": "SoryOS Imager",
+  "installer": "SoryOS-u quraşdır",
   "logs": "Jurnallar",
   "machines": "Virtual maşınlar",
   "mail": "Poçt",
@@ -36,6 +36,6 @@
   "sysprobe": "Qum qutusu yoxlaması",
   "terminal": "Terminal",
   "databases": "Verilənlər bazaları",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android tətbiqləri"
 }

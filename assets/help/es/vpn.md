@@ -23,17 +23,17 @@ marca como tal.
 
 Si tu organización te hace iniciar sesión en su propia página (inicio de sesión único, muchas veces
 con una app de autenticación), elegí **Autenticación → Inicio de sesión único** al agregar la VPN
-Fortinet: sin usuario ni contraseña. Al conectar, LordOS abre la página de inicio de sesión de la
+Fortinet: sin usuario ni contraseña. Al conectar, SoryOS abre la página de inicio de sesión de la
 organización en tu navegador y muestra "Esperando que inicies sesión en la página de la
 organización…". Iniciá sesión ahí; la VPN se conecta cuando terminás. Tenés 5 minutos; **Cancelar**
 lo detiene y **Abrir página de inicio de sesión** la vuelve a abrir.
 
 ## "No se pudo verificar el certificado de este servidor"
 
-LordOS muestra la huella del certificado, para quién y quién lo emitió. Muchas veces el servidor
+SoryOS muestra la huella del certificado, para quién y quién lo emitió. Muchas veces el servidor
 manda una cadena de certificados incompleta, que otros sistemas completan solos. Compará la huella
-con la que te da tu organización y elegí **Confiar** (un administrador): LordOS la recuerda para esa
-VPN y conecta. Si después el servidor muestra otro certificado, LordOS avisa que cambió y vuelve a
+con la que te da tu organización y elegí **Confiar** (un administrador): SoryOS la recuerda para esa
+VPN y conecta. Si después el servidor muestra otro certificado, SoryOS avisa que cambió y vuelve a
 preguntar.
 
 Para cambiar una VPN guardada, apagala y elegí **⋯ → Editar…** en su fila. El botón del tacho la borra.
@@ -41,7 +41,7 @@ Para cambiar una VPN guardada, apagala y elegí **⋯ → Editar…** en su fila
 ## Fortinet: más servidores, certificado de cliente
 
 - **Más servidores:** agregá los otros servidores de la organización con **+ Agregar servidor**
-  (`servidor` o `servidor:puerto`). LordOS los prueba en orden y usa el primero que responde; la
+  (`servidor` o `servidor:puerto`). SoryOS los prueba en orden y usa el primero que responde; la
   fila de la VPN dice cuál mientras está conectada.
 - **Certificado de cliente:** si tu organización te dio un certificado, elegí **Certificado de
   cliente → Elegir…** y seleccioná el certificado y su clave privada (archivos PEM; también sirve un

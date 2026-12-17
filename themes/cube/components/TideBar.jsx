@@ -235,7 +235,7 @@ export function TideBar({ t: t0, focused, onLaunchpad, onControlCenter, controlC
             </View>
           </PillItem>
           <PillItem t={t} active={open?.name === 'app'} anchorRef={refs.app} onClick={() => toggle('app', refs.app)} onEnter={() => slide('app', refs.app)}>
-            <Label t={t} bold dim={dim}>{app ? (app.builtin || app.id === ANDROID_LOADING_APP ? windowAppName(wm.get(focused)) : appName(app)) : 'LordOS'}</Label>
+            <Label t={t} bold dim={dim}>{app ? (app.builtin || app.id === ANDROID_LOADING_APP ? windowAppName(wm.get(focused)) : appName(app)) : 'SoryOS'}</Label>
           </PillItem>
           {extra.map((m, i) => {
             const key = `app${i}`;

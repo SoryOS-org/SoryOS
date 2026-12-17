@@ -26,7 +26,7 @@
   "bytes": "{done} de {total}",
   "cancel": "Cancel·la",
   "dest": "Destinació",
-  "destHelp": "Un disc extern (es recomana ext4) o una carpeta. Les còpies es guarden a LordOS-Backups.",
+  "destHelp": "Un disc extern (es recomana ext4) o una carpeta. Les còpies es guarden a SoryOS-Backups.",
   "volFree": "{free} lliures de {total} · {fs}",
   "noLinks": "sense enllaços durs: cada còpia ocupa tot l’espai",
   "noDisks": "No hi ha cap disc extern muntat. Connecta’n un o tria una carpeta.",

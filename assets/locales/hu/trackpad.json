@@ -18,7 +18,7 @@
   "mouse.primary.left": "Bal",
   "mouse.primary.right": "Jobb",
   "mouse.middlePaste": "Középső kattintás beilleszt",
-  "mouse.middlePasteHint": "A szöveg kijelölése másolja azt, a középső kattintás pedig oda illeszti be, ahová kattint, a LordOS-ben és a Linux-alkalmazásokban is.",
+  "mouse.middlePasteHint": "A szöveg kijelölése másolja azt, a középső kattintás pedig oda illeszti be, ahová kattint, a SoryOS-ben és a Linux-alkalmazásokban is.",
   "pad.title": "Érintőpad",
   "noDevice": "Ezen a számítógépen nem található érintőpad. Ezek a beállítások akkor érvényesek, ha csatlakoztat egyet.",
   "device": "{name} · {w} × {h} mm",

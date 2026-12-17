@@ -63,7 +63,7 @@
   "allowOnce": "Izinkan sekali",
   "allowAlways": "Selalu izinkan",
   "ask.vr": "“{app}” ingin menggunakan headset VR {headset}",
-  "ask.vrNote": "Layarnya hanya untuk aplikasi itu; LordOS tidak pernah menampilkan desktop Anda di sana. Layar diambil kembali saat aplikasi ditutup, headset dicabut, atau layar terkunci. Anda dapat mengubahnya nanti di Pengaturan → Privasi.",
+  "ask.vrNote": "Layarnya hanya untuk aplikasi itu; SoryOS tidak pernah menampilkan desktop Anda di sana. Layar diambil kembali saat aplikasi ditutup, headset dicabut, atau layar terkunci. Anda dapat mengubahnya nanti di Pengaturan → Privasi.",
   "perm.vr": "Headset VR",
   "permHint.vr": "Aplikasi yang boleh mengendalikan layar headset VR secara langsung. Hanya headset yang dipinjamkan, tidak pernah monitor Anda, dan diambil kembali saat layar terkunci, Anda berganti pengguna, atau memilih Tolak.",
   "protectedCapture": "Jendela terlindungi"

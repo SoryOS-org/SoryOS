@@ -120,36 +120,98 @@ PKGS_SSH="openssh-server openssh-sftp-server"
 
 echo "== LordOS $VERSION: live ISO in $WORK"
 umount_all() {
-    for m in dev/pts dev proc sys run; do mountpoint -q "$CH/$m" 2>/dev/null && umount -l "$CH/$m" || true; done
+    for m in dev/pts dev proc sys run var/cache/apt; do mountpoint -q "$CH/$m" 2>/dev/null && umount -l "$CH/$m" || true; done
+}
+PROGRESS_FILE="$WORK/build-progress.tsv"
+APT_STATUS_FILE="$WORK/apt-status.log"
+report_iso_progress() {
+    printf '%s\t%s\n' "$1" "$2" > "$WORK/.build-progress.$$"
+    chmod 644 "$WORK/.build-progress.$$"
+    mv -f "$WORK/.build-progress.$$" "$PROGRESS_FILE"
 }
 trap umount_all EXIT
 umount_all
-rm -rf "$CH" "$IMG"
-mkdir -p "$CH" "$IMG/live" "$IMG/boot/grub" "$OUT"
+# A failed apt install leaves verified .deb archives in the previous chroot. Preserve them before replacing it.
+mkdir -p "$WORK/apt-cache/archives/partial"
+if [ -d "$CH/var/cache/apt/archives" ]; then
+    find "$CH/var/cache/apt/archives" -maxdepth 1 -type f -name '*.deb' \
+        -exec cp -n -t "$WORK/apt-cache/archives" -- {} +
+fi
+mkdir -p "$OUT"
+report_iso_progress "paquets locaux" "Assemblage des paquets LordOS, thèmes et outils"
 
 # 1. the LordOS packages: lordos and the tested-hardware snapshot it depends on (docs/BENCHMARK.md)
+report_iso_progress "paquets locaux" "1/6 — Paquet LordOS"
 sh tools/iso/mkdeb.sh "$DEB"
+report_iso_progress "paquets locaux" "2/6 — Données matérielles"
 HWDEB=$(sh tools/iso/mkdeb-hwdata.sh "$OUT")
 echo "   $(basename "$HWDEB")"
 # (0.8.9.6.3) Classic, Workspaces and Luna: their own package with its own signed manifest (docs/SIGNING.md "Package
 # manifests"), a Recommends of lordos; installed here by name, since the image installs no Recommends
+report_iso_progress "paquets locaux" "3/6 — Thèmes"
 THDEB=$(sh tools/iso/mkdeb-themes.sh "$OUT")
 echo "   $(basename "$THDEB")"
 # (0.8.9.6.3) Machines' and Databases' programs: optional apps a new system doesn't have (the Store installs them; an
 # upgrade from a lordos that still had them installs them as lordos's new Recommends). Built for the release, not installed
 for s in machines databases; do
+    if [ "$s" = machines ]; then report_iso_progress "paquets locaux" "4/6 — Applications Machines"; else report_iso_progress "paquets locaux" "5/6 — Applications Bases de données"; fi
     OPTDEB=$(sh "tools/iso/mkdeb-$s.sh" "$OUT") || exit 1
     echo "   $(basename "$OPTDEB")"
 done
 # rclone for Cloud (docs/CLOUD.md 3.1): rclone's signed release binary, repackaged by tools/iso/mkdeb-rclone.sh <folder> <arch>; RCLONE_DEB names it,
 # else the newest lordos-rclone_*_<arch>.deb in the output folder
 RCDEB=${RCLONE_DEB:-$(ls "$OUT"/lordos-rclone_*_"$ARCH".deb 2>/dev/null | sort -V | tail -n 1)}
+report_iso_progress "paquets locaux" "6/6 — Paquet rclone"
 [ -f "$RCDEB" ] || { echo "no lordos-rclone_<version>_$ARCH.deb: build it with tools/iso/mkdeb-rclone.sh $OUT $ARCH (downloads and checks rclone's signed release), or set RCLONE_DEB" >&2; exit 1; }
 echo "   $(basename "$RCDEB")"
 
+# The chroot is the expensive checkpoint. Its stamp covers package selections, the live-system
+# configuration, and every locally built package installed into it.
+ROOTFS_STAMP=$(
+    {
+        printf '%s\n' "$VERSION $ARCH $SUITE $MIRROR"
+        sed -n '/^# Live system packages/,/^echo "== LordOS/p' "$0"
+        sed -n '/^# 2\. sistema base$/,/^# 4\. kernel/p' "$0"
+        sha256sum tools/iso/packages-tools.sh \
+            tools/iso/rootfs/etc/sudoers.d/lordos-live tools/release/image-sources.sh
+        sha256sum "$DEB" "$HWDEB" "$THDEB" \
+            "$OUT/lordos-machines_${VERSION}_${ARCH}.deb" \
+            "$OUT/lordos-databases_${VERSION}_${ARCH}.deb" "$RCDEB"
+    } | sha256sum | awk '{print $1}'
+)
+ROOTFS_MARKER="$CH/.lordos-rootfs-ready"
+ROOTFS_RESUME=0
+if [ -f "$ROOTFS_MARKER" ] && [ "$(cat "$ROOTFS_MARKER")" = "$ROOTFS_STAMP" ]; then
+    ROOTFS_RESUME=1
+elif [ ! -f "$ROOTFS_MARKER" ] &&
+     [ -f "$CH/etc/lordos/session.conf" ] &&
+     [ -f "$CH/etc/sudoers.d/lordos-live" ] &&
+     [ -s "$CH/var/lib/dpkg/status" ] &&
+     [ -s "$OUT/lordos-live-$VERSION-$ARCH.sources.tsv" ] &&
+     find "$CH/boot" -maxdepth 1 -type f -name 'vmlinuz-*' -size +0c -print -quit | grep -q . &&
+     find "$CH/boot" -maxdepth 1 -type f -name 'initrd.img-*' -size +0c -print -quit | grep -q . &&
+     [ "$(dpkg-query --admindir="$CH/var/lib/dpkg" -W -f='${Version}' lordos 2>/dev/null || true)" = "$VERSION" ] &&
+     [ -z "$(dpkg --admindir="$CH/var/lib/dpkg" --audit 2>/dev/null)" ]; then
+    # Adopt a complete rootfs left by an older attempt that stopped during SquashFS/GRUB.
+    printf '%s\n' "$ROOTFS_STAMP" > "$ROOTFS_MARKER"
+    ROOTFS_RESUME=1
+fi
+if [ "$ROOTFS_RESUME" -eq 1 ]; then
+    echo "== reuse du système Debian configuré (paquets et initramfs conservés)"
+    report_iso_progress "système Debian" "Réutilisation du chroot déjà configuré"
+else
+    rm -rf "$CH"
+    mkdir -p "$CH"
+fi
+rm -rf "$IMG"
+mkdir -p "$IMG/live" "$IMG/boot/grub"
+
 # 2. sistema base
+if [ "$ROOTFS_RESUME" -eq 0 ]; then
+report_iso_progress "debootstrap" "Installation du système Debian minimal"
 echo "== debootstrap $SUITE (minbase)"
-debootstrap --variant=minbase --components=main,contrib,non-free,non-free-firmware \
+mkdir -p "$WORK/debootstrap-cache"
+debootstrap --cache-dir="$WORK/debootstrap-cache" --variant=minbase --components=main,contrib,non-free,non-free-firmware \
     "$SUITE" "$CH" "$MIRROR" > "$WORK/debootstrap.log" 2>&1 || { tail -20 "$WORK/debootstrap.log"; exit 1; }
 
 cat > "$CH/etc/apt/sources.list" <<EOF
@@ -169,17 +231,33 @@ printf '#!/bin/sh\nexit 101\n' > "$CH/usr/sbin/policy-rc.d"; chmod 755 "$CH/usr/
 
 mount --bind /dev "$CH/dev"; mount -t devpts devpts "$CH/dev/pts"
 mount -t proc proc "$CH/proc"; mount -t sysfs sysfs "$CH/sys"; mount -t tmpfs tmpfs "$CH/run"
+# Keep successfully downloaded .deb files outside the disposable chroot so a retry after a network failure reuses them.
+mkdir -p "$WORK/apt-cache/archives/partial" "$CH/var/cache/apt"
+mount --bind "$WORK/apt-cache" "$CH/var/cache/apt"
+# Mirror DNS can be intermittent on low-bandwidth/chroot hosts. Retry failed package fetches instead of aborting at once.
+mkdir -p "$CH/etc/apt/apt.conf.d"
+cat > "$CH/etc/apt/apt.conf.d/80lordos-build-network" <<'APTCONF'
+Acquire::Retries "5";
+Acquire::http::Timeout "60";
+Acquire::https::Timeout "60";
+APTCONF
 in_ch() { chroot "$CH" env DEBIAN_FRONTEND=noninteractive LANG=C.UTF-8 PATH=/usr/sbin:/usr/bin:/sbin:/bin "$@"; }
 
 echo "== paquetes"
-in_ch apt-get update -q > "$WORK/apt.log" 2>&1
+report_iso_progress "APT update" "Téléchargement des index des dépôts"
+: > "$APT_STATUS_FILE"
+chmod 644 "$APT_STATUS_FILE"
+in_ch apt-get -o APT::Status-Fd=3 update -q 3>>"$APT_STATUS_FILE" > "$WORK/apt.log" 2>&1
 # shellcheck disable=SC2086
-in_ch apt-get install -y -q --no-install-recommends $PKGS_BASE $PKGS_TOOLS $PKGS_LORDOS $PKGS_FIRMWARE $PKGS_FIRMWARE_ARCH $PKGS_MICROCODE $PKGS_GPU $PKGS_APPS $PKGS_TOOLKITS $PKGS_INSTALLER $PKGS_INSTALLER_GRUB $PKGS_SPLASH $PKGS_VM $PKGS_SSH \
-    >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
+report_iso_progress "APT paquets Debian" "Téléchargement et installation des paquets"
+: > "$APT_STATUS_FILE"
+in_ch apt-get -o APT::Status-Fd=3 install -y -q --no-install-recommends $PKGS_BASE $PKGS_TOOLS $PKGS_LORDOS $PKGS_FIRMWARE $PKGS_FIRMWARE_ARCH $PKGS_MICROCODE $PKGS_GPU $PKGS_APPS $PKGS_TOOLKITS $PKGS_INSTALLER $PKGS_INSTALLER_GRUB $PKGS_SPLASH $PKGS_VM $PKGS_SSH \
+    3>>"$APT_STATUS_FILE" >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
 # the firmware packages' .deb files, the exact version of the installed -bin ones (grub-pc Depends grub-pc-bin (= v))
 GV=$(chroot "$CH" dpkg-query -W -f '${Version}' grub-common)
 mkdir -p "$CH/usr/lib/lordos/installer/grub"
 for p in $GRUB_META; do
+    report_iso_progress "paquets GRUB" "Téléchargement de $p"
     in_ch sh -c "cd /usr/lib/lordos/installer/grub && apt-get download -q '$p=$GV'" >> "$WORK/apt.log" 2>&1 ||
         { echo "build.sh: could not download $p $GV (see $WORK/apt.log)" >&2; exit 1; }
 done
@@ -188,7 +266,9 @@ cp "$DEB" "$CH/tmp/lordos.deb"
 cp "$HWDEB" "$CH/tmp/lordos-hwdata.deb"
 cp "$RCDEB" "$CH/tmp/lordos-rclone.deb"
 cp "$THDEB" "$CH/tmp/lordos-themes.deb"
-in_ch apt-get install -y -q --no-install-recommends /tmp/lordos-hwdata.deb /tmp/lordos-rclone.deb /tmp/lordos.deb /tmp/lordos-themes.deb >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
+report_iso_progress "paquets LordOS" "Installation du bureau et des applications"
+: > "$APT_STATUS_FILE"
+in_ch apt-get -o APT::Status-Fd=3 install -y -q --no-install-recommends /tmp/lordos-hwdata.deb /tmp/lordos-rclone.deb /tmp/lordos.deb /tmp/lordos-themes.deb 3>>"$APT_STATUS_FILE" >> "$WORK/apt.log" 2>&1 || { tail -30 "$WORK/apt.log"; exit 1; }
 # the browsers' defaults (their own bar with LordOS's window buttons), shared with the Pi image
 sh tools/iso/browser-defaults.sh "$CH"
 install -D -m 644 tools/iso/rootfs/etc/wireplumber/wireplumber.conf.d/lordos-bluez.conf "$CH/etc/wireplumber/wireplumber.conf.d/lordos-bluez.conf"
@@ -204,6 +284,7 @@ in_ch systemctl disable ssh.service ssh.socket > /dev/null 2>&1 || true
 
 # 3. configuration
 echo "== configuration"
+report_iso_progress "configuration" "Comptes, services, paramètres et manifeste des sources"
 cat > "$CH/etc/locale.gen" <<'EOF'
 es_ES.UTF-8 UTF-8
 es_AR.UTF-8 UTF-8
@@ -223,7 +304,7 @@ echo 'net.ipv4.ping_group_range = 0 2147483647' > "$CH/etc/sysctl.d/50-lordos-pi
 # live session user: no password, passwordless sudo. Logs in automatically (lord-sessiond
 # autologin); locking the screen unlocks again with the empty password (only on the monitor and
 # only for the autologin user; see docs/SESSIONS.md)
-in_ch useradd -m -s /bin/bash -c "LordOS" -G sudo,audio,video,input,render,lpadmin,pipewire,plugdev lordos
+in_ch useradd -m -s /bin/bash -c "SoryOS" -G sudo,audio,video,input,render,lpadmin,pipewire,plugdev lordos
 in_ch passwd -d lordos > /dev/null
 mkdir -p "$CH/etc/lordos"
 printf '# Live ISO: logs in automatically as the lordos user. The installed system uses the login screen.\nAUTOLOGIN=lordos\n' > "$CH/etc/lordos/session.conf"
@@ -253,26 +334,35 @@ rm -f "$CH/usr/sbin/policy-rc.d"
 # the image's source packages and versions, published next to it (docs/SOURCE-OFFER.md); before the APT lists
 # go, so each package's origin is read from them
 sh tools/release/image-sources.sh "$CH" "$OUT/lordos-live-$VERSION-$ARCH.sources.tsv"
+# var/cache/apt is a bind mount of $WORK/apt-cache. Detach it before cleaning the rootfs so
+# successful downloads survive a later ISO rebuild/resume; APT will reuse an archive when its
+# exact package version and architecture are requested again. The mount point itself stays empty
+# in the SquashFS image, so the build cache is never shipped to users.
+if mountpoint -q "$CH/var/cache/apt"; then umount "$CH/var/cache/apt"; fi
 in_ch apt-get clean
 rm -rf "$CH/var/lib/apt/lists/"* "$CH/var/cache/apt/"*.bin "$CH/tmp/"* "$CH/var/log/"*.log
 : > "$CH/etc/resolv.conf"
 : > "$CH/etc/machine-id"     # generated on every boot
+report_iso_progress "initramfs" "Génération de l’image de démarrage"
 in_ch update-initramfs -u > /dev/null 2>&1
 # /etc/.updated and /var/.updated: without them every live boot ran ldconfig.service and
 # systemd-update-done (ConditionNeedsUpdate= compares them with /usr's time), about 7 s on VM 117.
 # The ld.so cache is already current (dpkg's triggers); written last, after every change to /usr.
 in_ch ldconfig
 in_ch /usr/lib/systemd/systemd-update-done
+printf '%s\n' "$ROOTFS_STAMP" > "$ROOTFS_MARKER"
 umount_all
+fi
 
 # 4. kernel, initramfs and squashfs
 echo "== squashfs"
+report_iso_progress "SquashFS" "Compression du système live (pourcentage mksquashfs)"
 KVER=$(ls "$CH/boot" | sed -n 's/^vmlinuz-//p' | sort -V | tail -1)
 cp "$CH/boot/vmlinuz-$KVER" "$IMG/live/vmlinuz"
 cp "$CH/boot/initrd.img-$KVER" "$IMG/live/initrd.img"
 rm -f "$IMG/live/filesystem.squashfs"
 # shellcheck disable=SC2086 # $SQUASHFS_BCJ: empty, or an option and its value
-mksquashfs "$CH" "$IMG/live/filesystem.squashfs" -comp xz $SQUASHFS_BCJ -b 1M -noappend -quiet > /dev/null
+mksquashfs "$CH" "$IMG/live/filesystem.squashfs" -comp xz $SQUASHFS_BCJ -b 1M -noappend -mem 256M -processors 1 -percentage
 
 # 5. grub (BIOS + UEFI in the same hybrid ISO on amd64; UEFI on arm64: grub-mkrescue builds for the
 # platforms it finds in /usr/lib/grub). GRUB menus are English; the entries with a
@@ -308,7 +398,7 @@ set theme=/boot/grub/themes/lordos/theme.txt
 # while an entry loads (the kernel and initrd from the stick or DVD take seconds), GRUB's terminal shows: with the
 # theme's backdrop as its background it looks like the menu without its entries, not a black box over them (rc1)
 background_image /boot/grub/themes/lordos/background.png
-menuentry "LordOS $VERSION · live" {
+menuentry "SoryOS $VERSION · live" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 lordos.lang=en
     initrd /live/initrd.img
 }
@@ -316,23 +406,23 @@ menuentry "Check this computer · nothing is installed" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 lordos.check=1 lordos.lang=en
     initrd /live/initrd.img
 }
-menuentry "LordOS $VERSION · safe mode: no GPU" {
+menuentry "SoryOS $VERSION · safe mode: no GPU" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 nosplash lordos.gpu=0 lordos.lang=en
     initrd /live/initrd.img
 }
-menuentry "LordOS $VERSION · Español" {
+menuentry "SoryOS $VERSION · Español" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 lordos.lang=es
     initrd /live/initrd.img
 }
-menuentry "LordOS $VERSION · Português" {
+menuentry "SoryOS $VERSION · Português" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 lordos.lang=pt
     initrd /live/initrd.img
 }
-menuentry "LordOS $VERSION · Français" {
+menuentry "SoryOS $VERSION · Français" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 lordos.lang=fr
     initrd /live/initrd.img
 }
-menuentry "LordOS $VERSION · copy to RAM: the USB drive can be removed" {
+menuentry "SoryOS $VERSION · copy to RAM: the USB drive can be removed" {
     linux /live/vmlinuz boot=live components quiet loglevel=3 splash vt.global_cursor_default=0 toram lordos.lang=en
     initrd /live/initrd.img
 }
@@ -342,9 +432,11 @@ menuentry "Install automatically · lordos-auto.conf: erases the disk it names" 
 }
 EOF
 echo "== ISO"
+report_iso_progress "GRUB / ISO" "Assemblage de l’image BIOS/UEFI"
 rm -f "$ISO"
 grub-mkrescue -o "$ISO" "$IMG" -- -volid LORDOS_LIVE > "$WORK/grub-mkrescue.log" 2>&1 || { tail -20 "$WORK/grub-mkrescue.log"; exit 1; }
 (cd "$OUT" && sha256sum "$(basename "$ISO")" > "$(basename "$ISO").sha256")
+report_iso_progress "terminé" "ISO et checksum créés"
 
 T1=$(date +%s)
 echo "== done in $(( (T1 - T0) / 60 )) min $(( (T1 - T0) % 60 )) s"

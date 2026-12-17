@@ -25,7 +25,7 @@
   "bytes": "{total} 중 {done}",
   "cancel": "취소",
   "dest": "대상",
-  "destHelp": "외장 디스크(ext4 권장) 또는 폴더. 백업은 LordOS-Backups에 저장됩니다.",
+  "destHelp": "외장 디스크(ext4 권장) 또는 폴더. 백업은 SoryOS-Backups에 저장됩니다.",
   "volFree": "{total} 중 {free} 사용 가능 · {fs}",
   "noLinks": "하드 링크 없음: 백업마다 전체 공간을 차지합니다",
   "noDisks": "마운트된 외장 디스크가 없습니다. 디스크를 연결하거나 폴더를 선택하세요.",

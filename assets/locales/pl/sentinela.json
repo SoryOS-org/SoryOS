@@ -56,7 +56,7 @@
   "settings.onHint": "Pilnuje procesów i informuje cię, gdy coś wygląda źle. Domyślnie wyłączone.",
   "settings.footer": "Używa tylko lokalnego modelu: nic nie opuszcza tego komputera.",
   "settings.model": "Lokalny model",
-  "settings.modelFooter": "Model działa tylko na tym komputerze, bez sieci, przez prywatne gniazdo, z którego może korzystać tylko LordOS. Bez modelu Sentinela i tak ostrzega cię swoimi regułami.",
+  "settings.modelFooter": "Model działa tylko na tym komputerze, bez sieci, przez prywatne gniazdo, z którego może korzystać tylko SoryOS. Bez modelu Sentinela i tak ostrzega cię swoimi regułami.",
   "settings.ram": "około {size} pamięci",
   "settings.recommended": "zalecany",
   "settings.inUse": "w użyciu",

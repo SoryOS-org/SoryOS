@@ -1,5 +1,5 @@
 {
-  "about": "حول LordOS",
+  "about": "حول SoryOS",
   "appabout": "حول التطبيق",
   "backup": "النسخ الاحتياطية",
   "calculator": "الآلة الحاسبة",
@@ -15,8 +15,8 @@
   "fonts": "الخطوط",
   "forcequit": "إنهاء إجباري",
   "help": "المساعدة",
-  "imager": "LordOS Imager",
-  "installer": "تثبيت LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "تثبيت SoryOS",
   "logs": "السجلات",
   "machines": "الأجهزة الافتراضية",
   "mail": "البريد",
@@ -36,6 +36,6 @@
   "sysprobe": "اختبار العزل",
   "terminal": "الطرفية",
   "databases": "قواعد البيانات",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "تطبيقات Android"
 }

@@ -56,7 +56,7 @@
   "settings.onHint": "Vigila los procesos y te avisa cuando algo parece andar mal. Viene apagado.",
   "settings.footer": "Usa solo el modelo local: nada sale de esta computadora.",
   "settings.model": "Modelo local",
-  "settings.modelFooter": "El modelo corre solo en esta computadora, sin red, en un socket privado que solo LordOS puede usar. Sin modelo, Sentinela igual te avisa con sus reglas.",
+  "settings.modelFooter": "El modelo corre solo en esta computadora, sin red, en un socket privado que solo SoryOS puede usar. Sin modelo, Sentinela igual te avisa con sus reglas.",
   "settings.ram": "unos {size} de memoria",
   "settings.recommended": "recomendado",
   "settings.inUse": "en uso",

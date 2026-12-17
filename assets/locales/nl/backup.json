@@ -26,7 +26,7 @@
   "bytes": "{done} van {total}",
   "cancel": "Annuleer",
   "dest": "Bestemming",
-  "destHelp": "Een externe schijf (ext4 aanbevolen) of een map. Reservekopieën worden bewaard in LordOS-Backups.",
+  "destHelp": "Een externe schijf (ext4 aanbevolen) of een map. Reservekopieën worden bewaard in SoryOS-Backups.",
   "volFree": "{free} vrij van {total} · {fs}",
   "noLinks": "geen harde links: elke reservekopie neemt volledige ruimte in",
   "noDisks": "Geen externe schijven aangekoppeld. Sluit er een aan of kies een map.",

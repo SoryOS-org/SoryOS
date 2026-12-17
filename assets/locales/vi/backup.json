@@ -25,7 +25,7 @@
   "bytes": "{done}/{total}",
   "cancel": "Hủy",
   "dest": "Đích",
-  "destHelp": "Một ổ đĩa ngoài (khuyên dùng ext4) hoặc một thư mục. Bản sao lưu được lưu trong LordOS-Backups.",
+  "destHelp": "Một ổ đĩa ngoài (khuyên dùng ext4) hoặc một thư mục. Bản sao lưu được lưu trong SoryOS-Backups.",
   "volFree": "Còn trống {free}/{total} · {fs}",
   "noLinks": "không có liên kết cứng: mỗi bản sao lưu chiếm toàn bộ dung lượng",
   "noDisks": "Không có ổ đĩa ngoài nào được gắn. Hãy kết nối một ổ hoặc chọn một thư mục.",

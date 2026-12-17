@@ -18,7 +18,7 @@
   "mouse.primary.left": "Left",
   "mouse.primary.right": "Right",
   "mouse.middlePaste": "Middle click pastes",
-  "mouse.middlePasteHint": "Selecting text copies it, and a middle click pastes it where you click, in LordOS and in Linux apps.",
+  "mouse.middlePasteHint": "Selecting text copies it, and a middle click pastes it where you click, in SoryOS and in Linux apps.",
   "pad.title": "Trackpad",
   "noDevice": "No trackpad found on this computer. These settings apply when you connect one.",
   "device": "{name} · {w} × {h} mm",

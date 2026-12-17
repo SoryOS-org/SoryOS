@@ -1,0 +1,9 @@
+# Local repository payloads and generated metadata
+/pool/
+/dists/
+/.work/
+*.deb
+*.gpg
+*.key
+*.asc
+*.private

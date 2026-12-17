@@ -4,7 +4,7 @@
   "notFound": "Bu məqalə tapılmadı.",
   "openApp": "{app} aç",
   "unavailable": "Kömək mövcud deyil.",
-  "tour.open": "LordOS-a xoş gəlmisiniz",
+  "tour.open": "SoryOS-a xoş gəlmisiniz",
   "tour.skip": "Ötür",
   "tour.back": "Geri",
   "tour.next": "Növbəti",
@@ -14,7 +14,7 @@
   "section.apps": "Tətbiqlər",
   "section.system": "Sistem",
   "section.settings": "Parametrlər",
-  "tour.0.title": "LordOS-a xoş gəlmisiniz",
+  "tour.0.title": "SoryOS-a xoş gəlmisiniz",
   "tour.0.body": "Özünəməxsus iş masası: sürətli və yüngül. Bir dəqiqəyə əsasları göstərəcəyik; bu turu ötürüb onu Kömək menyusundan yenidən görə bilərsiniz.",
   "tour.1.title": "İş masası",
   "tour.1.body": "Yuxarıda ön plandakı tətbiqin menyuları, İdarəetmə mərkəzi və saatla menyu sətri var. Aşağıda tətbiqlərinizlə Dok; F4 hamısının olduğu başladıcını, Tətbiqləri açır.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Özünüzə uyğunlaşdırın",
   "tour.3.body": "Parametrlərdə tünd rejimi, vurğu rəngini, divar kağızını, şəbəkəni, istifadəçiləri və daha çoxunu seçirsiniz. Bu düymələr bəzi bölmələri açır.",
   "tour.4.title": "Sistem tətbiqləri",
-  "tour.4.body": "Fayllar, Terminal, Mağaza, Monitor, Saat, Disklər, Ehtiyat nüsxələr və Jurnallar quraşdırılmış gəlir. Linux tətbiqləri (GTK və Qt) də LordOS pəncərələri kimi açılır.",
+  "tour.4.body": "Fayllar, Terminal, Mağaza, Monitor, Saat, Disklər, Ehtiyat nüsxələr və Jurnallar quraşdırılmış gəlir. Linux tətbiqləri (GTK və Qt) də SoryOS pəncərələri kimi açılır.",
   "tour.5.title": "Həmişə əl altında",
   "tour.5.body": "Sualınız olsa, sətirdəki Kömək menyusundan Köməyi açın və ya ❖Space ilə axtarın. Xoş istifadələr!"
 }

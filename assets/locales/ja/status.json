@@ -38,7 +38,7 @@
   "imager.verifiedImage": "イメージは署名済みの SHA-256 と一致しています",
   "imager.written": "書き込みと検証が完了しました",
   "install.chownWarning": "警告: ファイルの所有者を変更できませんでした",
-  "install.done": "LordOS を {dev} にインストールしました",
+  "install.done": "SoryOS を {dev} にインストールしました",
   "install.homedirsWarning": "警告: ユーザーのフォルダーを作成できませんでした",
   "install.installingTo": "{dev} にインストールしています",
   "install.rebooting": "再起動しています",
@@ -49,14 +49,14 @@
   "lang.installed": {
     "other": "「{lang}」用に {count} 個のパッケージをインストールしました"
   },
-  "lang.noDebianPackages": "「{lang}」用の Debian パッケージはありません: 地域と LordOS のテキストのみです",
+  "lang.noDebianPackages": "「{lang}」用の Debian パッケージはありません: 地域と SoryOS のテキストのみです",
   "lang.package": "パッケージ: {name}",
   "locale.generated": "地域 {name} をインストールしました",
   "locale.systemSet": "システムの地域: {name}",
-  "net.alreadyLordos": "{name} はすでに LordOS で管理されています",
+  "net.alreadyLordos": "{name} はすでに SoryOS で管理されています",
   "net.configured": "{name}: {method}",
   "net.down": "{name} をオフにしました",
-  "net.managed": "{name} は LordOS で管理されるようになりました",
+  "net.managed": "{name} は SoryOS で管理されるようになりました",
   "net.otherSession": "ネットワークは別のセッションで管理されています",
   "net.restoreSystem": "ネットワークはシステムで管理されています",
   "net.restored": {
@@ -146,7 +146,7 @@
   "vpn.imported": "VPN を読み込みました",
   "vpn.saved": "保存しました",
   "wg.ignoredLines": {
-    "other": "{count} 行を無視しました (PostUp、PreDown、Table…): LordOS はコマンドを実行しません"
+    "other": "{count} 行を無視しました (PostUp、PreDown、Table…): SoryOS はコマンドを実行しません"
   },
   "wifi.connecting": "{ssid} に接続しています…",
   "wifi.disconnected": "切断しました",
@@ -156,7 +156,7 @@
   "install.free.rollingBack": "パーティションテーブルを元に戻しています",
   "install.free.rolledBack": "パーティションテーブルは元の状態です",
   "install.free.rollbackFailed": "パーティションテーブルを元に戻せませんでした: コピーが {path} にあります。再起動しないでください: 先に保存してください",
-  "install.manual.installing": "選択したパーティションで LordOS を {dev} にインストールしています",
+  "install.manual.installing": "選択したパーティションで SoryOS を {dev} にインストールしています",
   "install.manual.tableKept": "パーティションの削除後にインストールが停止しました: その領域はすでに書き込まれている可能性があるため、新しいテーブルはそのまま残します。ほかのパーティションには変更はありません",
   "install.creatingAccount": "アカウント {user} を作成しています",
   "install.accountDone": "アカウントの準備ができました",
@@ -181,7 +181,7 @@
   "vm.memlockSet": "マシンのメモリをロックしました",
   "dkms.mokState": "Secure Boot キー: {state}",
   "dkms.mokPassword": "キーは次回の再起動時に登録されます。",
-  "net.managedWifi": "{name} は LordOS が管理するようになりました。Wi-Fi ネットワークを選び、パスワードを入力してください。",
+  "net.managedWifi": "{name} は SoryOS が管理するようになりました。Wi-Fi ネットワークを選び、パスワードを入力してください。",
   "install.dryRun": "テスト実行: 何も書き込まれていません。{count} 件の書き込みが行われます",
   "install.bios.restoring": "ディスクの先頭部分と BIOS boot パーティションを元に戻しています",
   "install.bios.restored": "ディスクの先頭部分と BIOS boot パーティションは元の状態です",

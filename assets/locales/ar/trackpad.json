@@ -18,7 +18,7 @@
   "mouse.primary.left": "الأيسر",
   "mouse.primary.right": "الأيمن",
   "mouse.middlePaste": "النقر الأوسط يلصق",
-  "mouse.middlePasteHint": "تحديد النص ينسخه، والنقر الأوسط يلصقه حيث تنقر، في LordOS وفي تطبيقات Linux.",
+  "mouse.middlePasteHint": "تحديد النص ينسخه، والنقر الأوسط يلصقه حيث تنقر، في SoryOS وفي تطبيقات Linux.",
   "pad.title": "لوحة اللمس",
   "noDevice": "لم يُعثر على لوحة لمس في هذا الحاسوب. تُطبَّق هذه الإعدادات عند توصيل واحدة.",
   "device": "{name} · {w} × {h} mm",

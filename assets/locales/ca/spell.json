@@ -4,7 +4,7 @@
   "menu.add": "Afegeix «{word}» al diccionari",
   "menu.ignore": "Ignora",
   "settings.title": "Ortografia",
-  "settings.hint": "Les paraules mal escrites es subratllen amb una ona vermella als camps de text de LordOS; fes-hi clic dret per veure suggeriments. Es comprova en aquest ordinador, mai en línia. Els camps de contrasenya, cerca i adreça no es comproven.",
+  "settings.hint": "Les paraules mal escrites es subratllen amb una ona vermella als camps de text de SoryOS; fes-hi clic dret per veure suggeriments. Es comprova en aquest ordinador, mai en línia. Els camps de contrasenya, cerca i adreça no es comproven.",
   "settings.check": "Comprova l’ortografia mentre escrius",
   "settings.languages": "Ortografia: idiomes",
   "settings.defaultHint": "Cap triat: l’idioma de la interfície i l’anglès, si els seus diccionaris estan instal·lats. Les aplicacions web fan servir els mateixos.",

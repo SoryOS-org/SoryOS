@@ -25,7 +25,7 @@
   "bytes": "{done} / {total}",
   "cancel": "取消",
   "dest": "目标位置",
-  "destHelp": "外置磁盘（推荐 ext4）或文件夹。备份保存在 LordOS-Backups 中。",
+  "destHelp": "外置磁盘（推荐 ext4）或文件夹。备份保存在 SoryOS-Backups 中。",
   "volFree": "可用 {free}，共 {total} · {fs}",
   "noLinks": "不支持硬链接：每个备份都占用完整空间",
   "noDisks": "没有已挂载的外置磁盘。请连接一个或选择文件夹。",

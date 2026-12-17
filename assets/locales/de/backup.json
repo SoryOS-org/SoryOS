@@ -26,7 +26,7 @@
   "bytes": "{done} von {total}",
   "cancel": "Abbrechen",
   "dest": "Ziel",
-  "destHelp": "Ein externer Datenträger (ext4 empfohlen) oder ein Ordner. Backups werden in LordOS-Backups gespeichert.",
+  "destHelp": "Ein externer Datenträger (ext4 empfohlen) oder ein Ordner. Backups werden in SoryOS-Backups gespeichert.",
   "volFree": "{free} von {total} frei · {fs}",
   "noLinks": "keine harten Links: jedes Backup belegt den vollen Platz",
   "noDisks": "Keine externen Datenträger aktiviert. Schließe einen an oder wähle einen Ordner.",

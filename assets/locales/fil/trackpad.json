@@ -18,7 +18,7 @@
   "mouse.primary.left": "Kaliwa",
   "mouse.primary.right": "Kanan",
   "mouse.middlePaste": "Nagpe-paste ang middle click",
-  "mouse.middlePasteHint": "Kinokopya ang text kapag pinili ito, at ipine-paste ito ng middle click kung saan ka nag-click, sa LordOS at sa mga Linux app.",
+  "mouse.middlePasteHint": "Kinokopya ang text kapag pinili ito, at ipine-paste ito ng middle click kung saan ka nag-click, sa SoryOS at sa mga Linux app.",
   "pad.title": "Trackpad",
   "noDevice": "Walang nakitang trackpad sa computer na ito. Nalalapat ang mga setting na ito kapag nagkonekta ka ng isa.",
   "device": "{name} · {w} × {h} mm",

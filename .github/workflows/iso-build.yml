@@ -1,0 +1,116 @@
+name: LordOS ISO build
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'apps/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'packaging/**'
+      - 'server/**'
+      - 'themes/**'
+      - 'tools/iso/**'
+      - 'tools/release/**'
+      - 'tools/stt/**'
+      - 'tools/tts/**'
+      - 'tools/upscale/**'
+      - '.github/workflows/iso-build.yml'
+  pull_request:
+    paths:
+      - 'apps/**'
+      - 'assets/**'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'packaging/**'
+      - 'server/**'
+      - 'themes/**'
+      - 'tools/iso/**'
+      - 'tools/release/**'
+      - 'tools/stt/**'
+      - 'tools/tts/**'
+      - 'tools/upscale/**'
+      - '.github/workflows/iso-build.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lordos-iso-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+      # build.sh creates a chroot and mounts /dev, /proc and /sys in it.
+      options: --privileged
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Debian 13 build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential clang cmake curl debootstrap dosfstools dpkg-dev file g++-mingw-w64-x86-64-posix \
+            git glslc grub-common grub-efi-amd64-bin grub-pc-bin libarchive-dev libavcodec-dev \
+            libavformat-dev libavutil-dev libegl-dev libfreerdp3-dev libgbm-dev libgles-dev libpipewire-0.3-dev \
+            libpoppler-glib-dev libssl-dev libswresample-dev libswscale-dev libsystemd-dev libtesseract-dev \
+            libusrsctp-dev libva-dev libvulkan-dev libsrtp2-dev lintian make mtools nodejs npm \
+            pkg-config python3 spirv-headers squashfs-tools unzip xorriso
+
+      - name: Restore pinned native source trees
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            third_party/audiocpp
+            third_party/ncnn
+            third_party/whispercpp
+          key: lordos-native-src-trixie-${{ hashFiles('tools/tts/fetch-audiocpp.sh', 'tools/upscale/fetch-ncnn.sh', 'tools/stt/fetch-whispercpp.sh') }}
+
+      - name: Build browser assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Fetch pinned helper sources
+        run: |
+          sh tools/tts/fetch-audiocpp.sh
+          sh tools/upscale/fetch-ncnn.sh
+          sh tools/stt/fetch-whispercpp.sh
+
+      - name: Build LordOS native components
+        run: make -C server -j"$(nproc)"
+
+      - name: Build live ISO with the project builder
+        run: tools/iso/build.sh /tmp/lordos-iso
+
+      - name: Verify ISO and write checksum
+        run: |
+          iso=$(find /tmp/lordos-iso/out -maxdepth 1 -type f -name 'lordos-live-*-amd64.iso' -print -quit)
+          test -n "$iso"
+          test -s "$iso"
+          (cd "$(dirname "$iso")" && sha256sum "$(basename "$iso")" | tee "$(basename "$iso").sha256")
+          (cd "$(dirname "$iso")" && sha256sum -c "$(basename "$iso").sha256")
+
+      - if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: lordos-live-iso-amd64
+          path: |
+            /tmp/lordos-iso/out/*
+            /tmp/lordos-iso/*.log
+            server/build/*.log
+          if-no-files-found: warn
+          retention-days: 14

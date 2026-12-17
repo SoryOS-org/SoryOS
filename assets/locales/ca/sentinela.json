@@ -56,7 +56,7 @@
   "settings.onHint": "Vigila els processos i t’avisa quan alguna cosa sembla anar malament. Desactivat per defecte.",
   "settings.footer": "Només fa servir el model local: res no surt d’aquest ordinador.",
   "settings.model": "Model local",
-  "settings.modelFooter": "El model s’executa només en aquest ordinador, sense xarxa, en un sòcol privat que només LordOS pot fer servir. Sense model, Sentinela t’avisa igualment amb les seves regles.",
+  "settings.modelFooter": "El model s’executa només en aquest ordinador, sense xarxa, en un sòcol privat que només SoryOS pot fer servir. Sense model, Sentinela t’avisa igualment amb les seves regles.",
   "settings.ram": "uns {size} de memòria",
   "settings.recommended": "recomanat",
   "settings.inUse": "en ús",

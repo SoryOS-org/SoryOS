@@ -4,7 +4,7 @@
   "menu.add": "Dodaj „{word}” do słownika",
   "menu.ignore": "Ignoruj",
   "settings.title": "Pisownia",
-  "settings.hint": "Błędnie napisane słowa są podkreślane czerwoną falką w polach tekstowych LordOS; kliknij jedno prawym przyciskiem, aby zobaczyć podpowiedzi. Sprawdzanie odbywa się na tym komputerze, nigdy online. Pola hasła, wyszukiwania i adresu nie są sprawdzane.",
+  "settings.hint": "Błędnie napisane słowa są podkreślane czerwoną falką w polach tekstowych SoryOS; kliknij jedno prawym przyciskiem, aby zobaczyć podpowiedzi. Sprawdzanie odbywa się na tym komputerze, nigdy online. Pola hasła, wyszukiwania i adresu nie są sprawdzane.",
   "settings.check": "Sprawdzaj pisownię podczas pisania",
   "settings.languages": "Pisownia: języki",
   "settings.defaultHint": "Nic nie wybrano: język interfejsu i angielski, jeśli ich słowniki są zainstalowane. Aplikacje webowe używają tych samych.",

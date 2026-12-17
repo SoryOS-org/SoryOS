@@ -1,4 +1,4 @@
-/* fetch.h — `lordos-fetch`: the crown and a short summary of this computer for a terminal, from the
+/* fetch.h — `lordos-fetch`: the SoryOS mark and a short summary of this computer for a terminal, from the
  * same collector as System Information (sysreport.h), plus a few live facts (uptime, memory and disk
  * in use, packages, shell). The user and host names appear only on screen and only without --share,
  * so a screenshot made for sharing carries neither. */
@@ -63,7 +63,7 @@ unsigned long long fetch_status_rss(const char *status);
 void fetch_terminal_pick(const char *term_program, const char *term_version, int ssh, const char *tty,
                          const char *const *ancestors, int nanc, char *out, size_t n);
 
-/* The whole output (malloc'd, NULL on out-of-memory): the crown beside the summary. */
+/* The whole output (malloc'd, NULL on out-of-memory): the SoryOS mark beside the summary. */
 char *fetch_render(const SysReport *r, const FetchLive *l, FetchColor color);
 
 /* How to color stdout: --color=always|never|auto (auto: a terminal, no NO_COLOR, TERM not "dumb";

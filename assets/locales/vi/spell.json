@@ -4,7 +4,7 @@
   "menu.add": "Thêm “{word}” vào từ điển",
   "menu.ignore": "Bỏ qua",
   "settings.title": "Chính tả",
-  "settings.hint": "Từ viết sai được gạch chân bằng đường lượn sóng màu đỏ trong các ô văn bản của LordOS; nhấp chuột phải vào một từ để xem gợi ý. Kiểm tra ngay trên máy tính này, không bao giờ trực tuyến. Ô mật khẩu, tìm kiếm và địa chỉ không được kiểm tra.",
+  "settings.hint": "Từ viết sai được gạch chân bằng đường lượn sóng màu đỏ trong các ô văn bản của SoryOS; nhấp chuột phải vào một từ để xem gợi ý. Kiểm tra ngay trên máy tính này, không bao giờ trực tuyến. Ô mật khẩu, tìm kiếm và địa chỉ không được kiểm tra.",
   "settings.check": "Kiểm tra chính tả khi gõ",
   "settings.languages": "Chính tả: ngôn ngữ",
   "settings.defaultHint": "Chưa chọn: ngôn ngữ giao diện của bạn và tiếng Anh, khi đã cài từ điển của chúng. Ứng dụng web dùng cùng các từ điển đó.",

@@ -1,0 +1,10 @@
+name = "soryos-apt-gateway"
+main = "index.mjs"
+compatibility_date = "2026-12-17"
+workers_dev = true
+
+[vars]
+# Replace this when the separate metadata repository and GitHub Pages site exist.
+METADATA_BASE_URL = "https://soryos-621.github.io/soryos-apt-pages"
+ASSET_MAP_URL = "https://soryos-621.github.io/soryos-apt-pages/asset-map.json"
+UPSTREAM_APT_BASE_URL = "https://lordos.org/apt/"

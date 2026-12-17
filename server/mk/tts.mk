@@ -1,11 +1,16 @@
 # Voice (docs/VOICE.md): lord-tts, the sandboxed text-to-speech helper (src/doc/h_tts.c on lord-doc's helper loop),
 # and lord-say, the `say` command (src/tts/say.c). lord-tts is the only binary that links audio.cpp (Apache-2.0) and
 # its ggml: audio.cpp at the commit tools/tts/fetch-audiocpp.sh pins, in third_party/audiocpp, built with the Pocket
-# TTS family only, the CPU kernels of every x86-64 generation (picked when it starts) and Vulkan. The libraries go in
+# TTS family only, the CPU kernels of every x86-64 generation (picked when it starts), plus Vulkan when memory permits. The libraries go in
 # build/lib/tts (installed in /usr/lib/lordos/lib/tts), where audio.cpp loads its ggml backends from. Without the
-# source, cmake, Vulkan's headers or glslc, make skips lord-tts (TTSHELPER=0); lord-say needs nothing.
+# source or cmake, make skips lord-tts (TTSHELPER=0); the Vulkan backend is optional and disabled on low-memory hosts.
+# lord-say needs nothing.
 AUDIOCPP_DIR := ../third_party/audiocpp
-TTSHELPER ?= $(shell [ -f $(AUDIOCPP_DIR)/include/audiocpp.h ] && command -v cmake >/dev/null 2>&1 && command -v glslc >/dev/null 2>&1 && pkg-config --exists vulkan 2>/dev/null && echo 1 || echo 0)
+# audio.cpp's Vulkan shader C++ can use several GiB in one cc1plus process.
+# Keep TTS on its CPU backend on low-memory hosts; opt into Vulkan explicitly with TTS_VULKAN=1.
+TTS_VULKAN ?= $(shell awk '/^MemTotal:/ { total=$$2 } /^MemAvailable:/ { available=$$2 } END { print (total >= 8388608 && available >= 6291456) ? 1 : 0 }' /proc/meminfo 2>/dev/null)
+TTS_VULKAN_DEPS := $(if $(filter 1,$(TTS_VULKAN)),$(shell command -v glslc >/dev/null 2>&1 && pkg-config --exists vulkan 2>/dev/null && echo 1),1)
+TTSHELPER ?= $(shell [ -f $(AUDIOCPP_DIR)/include/audiocpp.h ] && command -v cmake >/dev/null 2>&1 && [ "$(TTS_VULKAN_DEPS)" = 1 ] && echo 1 || echo 0)
 # `all:` here, not ALL +=: the Makefile's `all: $(ALL)` is read before mk/*.mk are included, so what is added to
 # ALL here never reached it (as mk/lan.mk does)
 ALL += build/lord-say
@@ -16,10 +21,11 @@ all: build/lord-tts
 endif
 
 AUDIOCPP_FLAGS := -DCMAKE_BUILD_TYPE=Release -DAUDIOCPP_MODEL_SET=custom -DAUDIOCPP_MODELS=pocket_tts -DAUDIOCPP_BUILD_C_API=ON \
-                  -DENGINE_ENABLE_VULKAN=ON -DENGINE_ENABLE_CUDA=OFF -DENGINE_ENABLE_CPU_ALL_VARIANTS=ON \
+                  -DENGINE_ENABLE_VULKAN=$(TTS_VULKAN) -DENGINE_ENABLE_CUDA=OFF -DENGINE_ENABLE_CPU_ALL_VARIANTS=ON \
                   -DAUDIOCPP_BUILD_NATIVE_MODEL_MANAGER=OFF
 build/lib/tts/libaudiocpp.so.0: $(AUDIOCPP_DIR)/include/audiocpp.h
 	@mkdir -p build/audiocpp build/lib/tts
+	@echo "audio.cpp TTS Vulkan backend: $(if $(filter 1,$(TTS_VULKAN)),enabled,disabled (low-memory CPU build))"
 	cmake -S $(AUDIOCPP_DIR) -B build/audiocpp $(AUDIOCPP_FLAGS) > build/audiocpp.log 2>&1 || { tail -20 build/audiocpp.log; exit 1; }
 	cmake --build build/audiocpp --parallel $(shell nproc) --target audiocpp >> build/audiocpp.log 2>&1 || { tail -30 build/audiocpp.log; exit 1; }
 	rm -f build/lib/tts/*.so*

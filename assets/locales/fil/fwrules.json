@@ -17,7 +17,7 @@
   "default.denyShort": "bina-block ang lahat ng iba pa",
   "default.allowHint": "Ang hindi saklaw ng anumang patakaran ay sumusunod sa mode ng firewall.",
   "default.denyHint": "Ang saklaw lang ng patakarang Payagan ang makakakonekta.",
-  "notEnforceable": "Walang sariling scope ang app na ito (hindi ito binuksan mula sa LordOS), kaya itinatago ang mga patakaran nito pero hindi ipinapatupad.",
+  "notEnforceable": "Walang sariling scope ang app na ito (hindi ito binuksan mula sa SoryOS), kaya itinatago ang mga patakaran nito pero hindi ipinapatupad.",
   "empty": "Walang patakaran para sa app na ito.",
   "add": "Magdagdag ng patakaran…",
   "edit": "I-edit",

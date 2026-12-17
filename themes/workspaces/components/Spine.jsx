@@ -6,7 +6,7 @@
 // status cluster's bell) and the button that collapses the spine to icons (it
 // collapses by itself on narrow displays while its setting is Automatic). It reserves its width in the work area
 // (model/geometry.js).
-// The crown is the brand's full-colour render (assets/icons/lordos-crown.png): never recoloured, no glow or shadow.
+// The SoryOS mark uses the full-colour brand render (legacy asset path): never recoloured.
 // Items answer the pointer with a small spring (motion.js: scale on the icon's cached raster, no React render per frame).
 import { View, Text, Image, t as tr } from '@lordos/sdk';
 import { memo, useRef, useState } from 'react';

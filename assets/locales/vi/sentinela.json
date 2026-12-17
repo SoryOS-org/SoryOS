@@ -56,7 +56,7 @@
   "settings.onHint": "Theo dõi các tiến trình và báo cho bạn khi có gì đó bất thường. Mặc định tắt.",
   "settings.footer": "Chỉ dùng mô hình cục bộ: không có gì rời khỏi máy tính này.",
   "settings.model": "Mô hình cục bộ",
-  "settings.modelFooter": "Mô hình chỉ chạy trên máy tính này, không có mạng, qua một socket riêng mà chỉ LordOS dùng được. Không có mô hình, Sentinela vẫn cảnh báo bạn bằng các quy tắc của nó.",
+  "settings.modelFooter": "Mô hình chỉ chạy trên máy tính này, không có mạng, qua một socket riêng mà chỉ SoryOS dùng được. Không có mô hình, Sentinela vẫn cảnh báo bạn bằng các quy tắc của nó.",
   "settings.ram": "khoảng {size} bộ nhớ",
   "settings.recommended": "đề xuất",
   "settings.inUse": "đang dùng",

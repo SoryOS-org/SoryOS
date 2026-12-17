@@ -56,7 +56,7 @@
   "settings.onHint": "Memerhati proses dan memberitahu anda apabila sesuatu kelihatan tidak kena. Dimatikan secara lalai.",
   "settings.footer": "Ia hanya menggunakan model setempat: tiada apa-apa yang keluar dari komputer ini.",
   "settings.model": "Model setempat",
-  "settings.modelFooter": "Model hanya berjalan pada komputer ini, tanpa rangkaian, melalui soket peribadi yang hanya boleh digunakan oleh LordOS. Tanpa model, Sentinela tetap memberi amaran kepada anda dengan peraturannya.",
+  "settings.modelFooter": "Model hanya berjalan pada komputer ini, tanpa rangkaian, melalui soket peribadi yang hanya boleh digunakan oleh SoryOS. Tanpa model, Sentinela tetap memberi amaran kepada anda dengan peraturannya.",
   "settings.ram": "kira-kira {size} memori",
   "settings.recommended": "disyorkan",
   "settings.inUse": "sedang digunakan",

@@ -16,7 +16,7 @@
   "default.denyShort": "chặn mọi thứ khác",
   "default.allowHint": "Những gì không quy tắc nào bao gồm sẽ theo chế độ tường lửa.",
   "default.denyHint": "Chỉ những gì quy tắc Cho phép bao gồm mới kết nối được.",
-  "notEnforceable": "Ứng dụng này không có phạm vi riêng (nó không được mở từ LordOS), nên quy tắc của nó được lưu nhưng không được áp dụng.",
+  "notEnforceable": "Ứng dụng này không có phạm vi riêng (nó không được mở từ SoryOS), nên quy tắc của nó được lưu nhưng không được áp dụng.",
   "empty": "Không có quy tắc cho ứng dụng này.",
   "add": "Thêm quy tắc…",
   "edit": "Sửa",

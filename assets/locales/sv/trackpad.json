@@ -18,7 +18,7 @@
   "mouse.primary.left": "Vänster",
   "mouse.primary.right": "Höger",
   "mouse.middlePaste": "Mittenklick klistrar in",
-  "mouse.middlePasteHint": "När du markerar text kopieras den, och ett mittenklick klistrar in den där du klickar, i LordOS och i Linux-appar.",
+  "mouse.middlePasteHint": "När du markerar text kopieras den, och ett mittenklick klistrar in den där du klickar, i SoryOS och i Linux-appar.",
   "pad.title": "Styrplatta",
   "noDevice": "Ingen styrplatta hittades på den här datorn. Inställningarna gäller när du ansluter en.",
   "device": "{name} · {w} × {h} mm",

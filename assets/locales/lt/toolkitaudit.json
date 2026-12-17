@@ -27,6 +27,6 @@
   "matrix": "Wayland globalūs objektai, kuriuos susiejo kiekvienas rinkinys (versija; ! protokolo klaida; - nesusieta):",
   "saved": "Išsaugota lordos-issue: {path}",
   "notSaved": "Rezultato nepavyko išsaugoti ~/.cache/lordos.",
-  "root": "Įrankių rinkinių patikra neveikia kaip root: paleiskite lordos-testbench --toolkits savo naudotoju LordOS terminale.",
+  "root": "Įrankių rinkinių patikra neveikia kaip root: paleiskite lordos-testbench --toolkits savo naudotoju SoryOS terminale.",
   "pressEnter": "Paspauskite Enter, kad uždarytumėte."
 }

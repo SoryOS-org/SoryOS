@@ -27,6 +27,6 @@
   "matrix": "各工具組繫結的 Wayland 全域物件 (版本; ! 通訊協定錯誤; - 未繫結):",
   "saved": "已為 lordos-issue 儲存: {path}",
   "notSaved": "無法將結果儲存到 ~/.cache/lordos。",
-  "root": "工具組稽核不會以 root 身分執行：請在 LordOS 終端機中以你自己的使用者執行 lordos-testbench --toolkits。",
+  "root": "工具組稽核不會以 root 身分執行：請在 SoryOS 終端機中以你自己的使用者執行 lordos-testbench --toolkits。",
   "pressEnter": "按 Enter 鍵關閉。"
 }

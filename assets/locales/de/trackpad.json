@@ -18,7 +18,7 @@
   "mouse.primary.left": "Links",
   "mouse.primary.right": "Rechts",
   "mouse.middlePaste": "Mittelklick fügt ein",
-  "mouse.middlePasteHint": "Ausgewählter Text wird kopiert, und ein Mittelklick fügt ihn dort ein, wo du klickst, in LordOS und in Linux-Apps.",
+  "mouse.middlePasteHint": "Ausgewählter Text wird kopiert, und ein Mittelklick fügt ihn dort ein, wo du klickst, in SoryOS und in Linux-Apps.",
   "pad.title": "Trackpad",
   "noDevice": "Auf diesem Computer wurde kein Trackpad gefunden. Diese Einstellungen gelten, sobald du eines anschließt.",
   "device": "{name} · {w} × {h} mm",

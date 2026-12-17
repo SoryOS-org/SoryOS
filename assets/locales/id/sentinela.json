@@ -56,7 +56,7 @@
   "settings.onHint": "Mengawasi proses dan memberi tahu Anda jika ada yang tampak salah. Nonaktif secara bawaan.",
   "settings.footer": "Hanya memakai model lokal: tidak ada yang keluar dari komputer ini.",
   "settings.model": "Model lokal",
-  "settings.modelFooter": "Model hanya berjalan di komputer ini, tanpa jaringan, melalui soket pribadi yang hanya bisa dipakai LordOS. Tanpa model, Sentinela tetap memperingatkan Anda dengan aturannya.",
+  "settings.modelFooter": "Model hanya berjalan di komputer ini, tanpa jaringan, melalui soket pribadi yang hanya bisa dipakai SoryOS. Tanpa model, Sentinela tetap memperingatkan Anda dengan aturannya.",
   "settings.ram": "sekitar {size} memori",
   "settings.recommended": "disarankan",
   "settings.inUse": "sedang dipakai",

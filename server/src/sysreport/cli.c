@@ -37,7 +37,7 @@
 static int usage(int fetch) {
     if (fetch)
         fprintf(stderr, "usage: lordos-fetch [--share] [--color=auto|always|never]\n"
-                        "  Shows the crown and a summary of this computer. --share leaves out the user and\n"
+                        "  Shows the SoryOS mark and a summary of this computer. --share leaves out the user and\n"
                         "  host names, for a screenshot you will post.\n");
     else
         fprintf(stderr, "usage: lordos-sysreport report [--json | --markdown]\n"

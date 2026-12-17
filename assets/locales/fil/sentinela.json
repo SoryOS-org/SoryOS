@@ -56,7 +56,7 @@
   "settings.onHint": "Binabantayan ang mga proseso at sinasabihan ka kapag may mukhang mali. Naka-off bilang default.",
   "settings.footer": "Lokal na modelo lang ang ginagamit nito: walang lumalabas sa computer na ito.",
   "settings.model": "Lokal na modelo",
-  "settings.modelFooter": "Tumatakbo lang ang modelo sa computer na ito, walang network, sa isang pribadong socket na LordOS lang ang makakagamit. Kahit walang modelo, binabalaan ka pa rin ng Sentinela gamit ang mga patakaran nito.",
+  "settings.modelFooter": "Tumatakbo lang ang modelo sa computer na ito, walang network, sa isang pribadong socket na SoryOS lang ang makakagamit. Kahit walang modelo, binabalaan ka pa rin ng Sentinela gamit ang mga patakaran nito.",
   "settings.ram": "mga {size} ng memorya",
   "settings.recommended": "inirerekomenda",
   "settings.inUse": "ginagamit",

@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Pengembangan",
   "channelRc": "Kandidat rilis",
-  "codeDevNote": "Build pengembangan: kode sistem tidak ditandatangani oleh LordOS.",
+  "codeDevNote": "Build pengembangan: kode sistem tidak ditandatangani oleh SoryOS.",
   "codeDevelopment": "Build pengembangan",
   "codeInvalid": "Diubah — tidak dimuat",
   "codeLabel": "Kode sistem",
   "codeVerified": "Terverifikasi",
-  "codeVerifiedNote": "Ditandatangani oleh LordOS · {count} komponen",
+  "codeVerifiedNote": "Ditandatangani oleh SoryOS · {count} komponen",
   "cpu": "Prosesor",
   "cpuUnknown": "Tidak diketahui",
   "cpuValue": {
@@ -43,5 +43,5 @@
   "versionChannel": "Versi {v} · {channel}",
   "case": "Casing",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Nama produk dan logo adalah merek dagang dari pemiliknya masing-masing; LordOS tidak berafiliasi dengan maupun didukung oleh mereka. Logo hanya diunduh atas permintaan, dari situs tiap pemilik, dan ditampilkan di komputer ini."
+  "trademarks": "Nama produk dan logo adalah merek dagang dari pemiliknya masing-masing; SoryOS tidak berafiliasi dengan maupun didukung oleh mereka. Logo hanya diunduh atas permintaan, dari situs tiap pemilik, dan ditampilkan di komputer ini."
 }

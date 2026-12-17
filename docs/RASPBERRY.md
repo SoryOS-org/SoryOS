@@ -523,7 +523,7 @@ Options in `cmdline.txt` (a single line), as on the ISO:
 
 ### Boot splash
 
-From power-on to the login screen the board shows the LordOS crown with a progress bar (the same
+From power-on to the login screen the board shows the SoryOS mark with a progress bar (the same
 Plymouth theme as the ISO, `ISO.md`, "Boot splash and boot menu"), with no rainbow square, no kernel
 logo and no console text.
 

@@ -1,13 +1,13 @@
 ---
-title: Instalar LordOS
+title: Instalar SoryOS
 app: installer
 section: apps
 order: 40
 keywords: instalar, disco, live, usb, instalador
 ---
-# Instalar LordOS
+# Instalar SoryOS
 
-En el sistema en vivo (el USB o el CD de LordOS), el asistente **Instalar LordOS** copia el
+En el sistema en vivo (el USB o el CD de SoryOS), el asistente **Instalar SoryOS** copia el
 sistema al disco.
 
 1. Idioma, región y zona horaria.

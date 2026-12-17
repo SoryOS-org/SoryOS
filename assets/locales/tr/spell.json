@@ -4,7 +4,7 @@
   "menu.add": "“{word}” sözcüğünü sözlüğe ekle",
   "menu.ignore": "Yoksay",
   "settings.title": "Yazım",
-  "settings.hint": "Yanlış yazılan sözcüklerin altı LordOS metin alanlarında kırmızı dalgalı çizgiyle çizilir; öneriler için birine sağ tıklayın. Denetim bu bilgisayarda yapılır, asla çevrimiçi değil. Parola, arama ve adres alanları denetlenmez.",
+  "settings.hint": "Yanlış yazılan sözcüklerin altı SoryOS metin alanlarında kırmızı dalgalı çizgiyle çizilir; öneriler için birine sağ tıklayın. Denetim bu bilgisayarda yapılır, asla çevrimiçi değil. Parola, arama ve adres alanları denetlenmez.",
   "settings.check": "Yazarken yazımı denetle",
   "settings.languages": "Yazım: diller",
   "settings.defaultHint": "Seçim yok: arayüz diliniz ve İngilizce, sözlükleri yüklüyse. Web uygulamaları da aynılarını kullanır.",

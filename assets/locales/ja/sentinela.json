@@ -56,7 +56,7 @@
   "settings.onHint": "プロセスを見張り、何かおかしいときに知らせます。初期設定はオフです。",
   "settings.footer": "ローカルモデルだけを使います。このコンピュータから外に出るものはありません。",
   "settings.model": "ローカルモデル",
-  "settings.modelFooter": "モデルはこのコンピュータ上だけで、ネットワークなしに、LordOS だけが使える専用のソケットで動きます。モデルがなくても、Sentinela はルールで警告します。",
+  "settings.modelFooter": "モデルはこのコンピュータ上だけで、ネットワークなしに、SoryOS だけが使える専用のソケットで動きます。モデルがなくても、Sentinela はルールで警告します。",
   "settings.ram": "メモリ約 {size}",
   "settings.recommended": "おすすめ",
   "settings.inUse": "使用中",

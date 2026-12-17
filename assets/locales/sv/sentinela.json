@@ -56,7 +56,7 @@
   "settings.onHint": "Håller koll på processerna och säger till när något verkar fel. Av som standard.",
   "settings.footer": "Använder bara den lokala modellen: inget lämnar den här datorn.",
   "settings.model": "Lokal modell",
-  "settings.modelFooter": "Modellen körs bara på den här datorn, utan nätverk, via en privat socket som bara LordOS kan använda. Utan modell varnar Sentinela dig ändå med sina regler.",
+  "settings.modelFooter": "Modellen körs bara på den här datorn, utan nätverk, via en privat socket som bara SoryOS kan använda. Utan modell varnar Sentinela dig ändå med sina regler.",
   "settings.ram": "ungefär {size} minne",
   "settings.recommended": "rekommenderas",
   "settings.inUse": "används",

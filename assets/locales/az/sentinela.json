@@ -56,7 +56,7 @@
   "settings.onHint": "Prosesləri izləyir və nəsə qaydasında görünməyəndə sizə xəbər verir. Defolt olaraq söndürülüb.",
   "settings.footer": "Yalnız yerli modeldən istifadə edir: heç nə bu kompüterdən çıxmır.",
   "settings.model": "Yerli model",
-  "settings.modelFooter": "Model yalnız bu kompüterdə, şəbəkəsiz, yalnız LordOS-un istifadə edə bildiyi şəxsi soketdə işləyir. Model olmadan da Sentinela öz qaydaları ilə sizi xəbərdar edir.",
+  "settings.modelFooter": "Model yalnız bu kompüterdə, şəbəkəsiz, yalnız SoryOS-un istifadə edə bildiyi şəxsi soketdə işləyir. Model olmadan da Sentinela öz qaydaları ilə sizi xəbərdar edir.",
   "settings.ram": "təxminən {size} yaddaş",
   "settings.recommended": "tövsiyə olunur",
   "settings.inUse": "istifadədədir",

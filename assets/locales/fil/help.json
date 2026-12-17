@@ -4,7 +4,7 @@
   "notFound": "Hindi nakita ang artikulong iyon.",
   "openApp": "Buksan ang {app}",
   "unavailable": "Hindi available ang Tulong.",
-  "tour.open": "Maligayang pagdating sa LordOS",
+  "tour.open": "Maligayang pagdating sa SoryOS",
   "tour.skip": "Laktawan",
   "tour.back": "Bumalik",
   "tour.next": "Susunod",
@@ -14,7 +14,7 @@
   "section.apps": "Mga App",
   "section.system": "System",
   "section.settings": "Mga Setting",
-  "tour.0.title": "Maligayang pagdating sa LordOS",
+  "tour.0.title": "Maligayang pagdating sa SoryOS",
   "tour.0.body": "Isang desktop na sariling gawa: mabilis at magaan. Sa loob ng isang minuto, ipapakita namin sa iyo ang mga pangunahing bagay; puwede mong laktawan ang tour na ito at makita itong muli mula sa menu na Tulong.",
   "tour.1.title": "Ang desktop",
   "tour.1.body": "Nasa itaas ang menu bar, kasama ang mga menu ng app na nasa harap, ang Control Center at ang orasan. Nasa ibaba ang Dock kasama ang iyong mga app; binubuksan ng F4 ang Mga App, ang launcher na naglalaman ng lahat ng mga ito.",
@@ -23,7 +23,7 @@
   "tour.3.title": "Gawin itong sa iyo",
   "tour.3.body": "Sa Mga Setting, pipiliin mo ang dark mode, ang accent color, ang wallpaper, ang network, ang mga user at marami pang iba. Binubuksan ng mga button na ito ang ilang seksyon.",
   "tour.4.title": "Mga app ng system",
-  "tour.4.body": "Nakainstall na ang Mga File, Terminal, Tindahan, Monitor, Orasan, Mga Disk, Mga Backup at Mga Log. Bumubukas din bilang mga window ng LordOS ang mga Linux app (GTK at Qt).",
+  "tour.4.body": "Nakainstall na ang Mga File, Terminal, Tindahan, Monitor, Orasan, Mga Disk, Mga Backup at Mga Log. Bumubukas din bilang mga window ng SoryOS ang mga Linux app (GTK at Qt).",
   "tour.5.title": "Laging abot-kamay",
   "tour.5.body": "Kung may mga tanong ka, buksan ang Tulong mula sa menu na Tulong sa bar o maghanap gamit ang ❖Space. Mag-enjoy!"
 }

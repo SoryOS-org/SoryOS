@@ -4,7 +4,7 @@
   "menu.add": "„{word}“ zum Wörterbuch hinzufügen",
   "menu.ignore": "Ignorieren",
   "settings.title": "Rechtschreibung",
-  "settings.hint": "Falsch geschriebene Wörter werden in den Textfeldern von LordOS rot gewellt unterstrichen; klicke mit der rechten Maustaste darauf, um Vorschläge zu sehen. Geprüft wird auf diesem Computer, nie online. Passwort-, Such- und Adressfelder werden nicht geprüft.",
+  "settings.hint": "Falsch geschriebene Wörter werden in den Textfeldern von SoryOS rot gewellt unterstrichen; klicke mit der rechten Maustaste darauf, um Vorschläge zu sehen. Geprüft wird auf diesem Computer, nie online. Passwort-, Such- und Adressfelder werden nicht geprüft.",
   "settings.check": "Rechtschreibung beim Tippen prüfen",
   "settings.languages": "Rechtschreibung: Sprachen",
   "settings.defaultHint": "Keine gewählt: deine Oberflächensprache und Englisch, sofern ihre Wörterbücher installiert sind. Web-Apps verwenden dieselben.",

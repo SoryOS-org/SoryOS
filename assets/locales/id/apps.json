@@ -1,5 +1,5 @@
 {
-  "about": "Tentang LordOS",
+  "about": "Tentang SoryOS",
   "appabout": "Tentang Aplikasi",
   "backup": "Cadangan",
   "calculator": "Kalkulator",
@@ -15,8 +15,8 @@
   "fonts": "Fon",
   "forcequit": "Paksa Keluar",
   "help": "Bantuan",
-  "imager": "LordOS Imager",
-  "installer": "Instal LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Instal SoryOS",
   "logs": "Log",
   "machines": "Mesin Virtual",
   "mail": "Mail",
@@ -36,6 +36,6 @@
   "sysprobe": "Uji Sandbox",
   "terminal": "Terminal",
   "databases": "Basis Data",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Aplikasi Android"
 }

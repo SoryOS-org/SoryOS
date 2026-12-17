@@ -4,7 +4,7 @@
   "menu.add": "Adicionar “{word}” ao dicionário",
   "menu.ignore": "Ignorar",
   "settings.title": "Ortografia",
-  "settings.hint": "Palavras com erro ganham um sublinhado vermelho ondulado nos campos de texto do LordOS; clique com o botão direito em uma para ver sugestões. A verificação é feita neste computador, nunca online. Campos de senha, pesquisa e endereço não são verificados.",
+  "settings.hint": "Palavras com erro ganham um sublinhado vermelho ondulado nos campos de texto do SoryOS; clique com o botão direito em uma para ver sugestões. A verificação é feita neste computador, nunca online. Campos de senha, pesquisa e endereço não são verificados.",
   "settings.check": "Verificar a ortografia ao digitar",
   "settings.languages": "Ortografia: idiomas",
   "settings.defaultHint": "Nenhum escolhido: o idioma da sua interface e o inglês, quando os dicionários deles estão instalados. Os apps web usam os mesmos.",

@@ -4,7 +4,7 @@
   "menu.add": "Agregar «{word}» al diccionario",
   "menu.ignore": "Ignorar",
   "settings.title": "Ortografía",
-  "settings.hint": "Las palabras mal escritas aparecen con un subrayado rojo ondulado en los campos de texto de LordOS; hacé clic derecho en una para ver sugerencias. Se revisa en esta computadora, nunca en línea. Los campos de contraseña, búsqueda y dirección no se revisan.",
+  "settings.hint": "Las palabras mal escritas aparecen con un subrayado rojo ondulado en los campos de texto de SoryOS; hacé clic derecho en una para ver sugerencias. Se revisa en esta computadora, nunca en línea. Los campos de contraseña, búsqueda y dirección no se revisan.",
   "settings.check": "Revisar la ortografía mientras escribís",
   "settings.languages": "Ortografía: idiomas",
   "settings.defaultHint": "Ninguno elegido: el idioma de tu interfaz y el inglés, si sus diccionarios están instalados. Las apps web usan los mismos.",

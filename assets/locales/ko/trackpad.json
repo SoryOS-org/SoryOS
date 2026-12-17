@@ -18,7 +18,7 @@
   "mouse.primary.left": "왼쪽",
   "mouse.primary.right": "오른쪽",
   "mouse.middlePaste": "가운데 클릭으로 붙여넣기",
-  "mouse.middlePasteHint": "텍스트를 선택하면 복사되고, 가운데 버튼을 클릭하면 클릭한 위치에 붙여넣습니다. LordOS와 Linux 앱에서 모두 작동합니다.",
+  "mouse.middlePasteHint": "텍스트를 선택하면 복사되고, 가운데 버튼을 클릭하면 클릭한 위치에 붙여넣습니다. SoryOS와 Linux 앱에서 모두 작동합니다.",
   "pad.title": "트랙패드",
   "noDevice": "이 컴퓨터에서 트랙패드를 찾지 못했습니다. 트랙패드를 연결하면 이 설정이 적용됩니다.",
   "device": "{name} · {w} × {h} mm",

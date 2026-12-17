@@ -1,0 +1,61 @@
+#!/bin/sh
+# Root-owned bridge from SliTaz into the installed Debian chroot.
+set -eu
+
+ROOTFS=/opt/sory-runtime/rootfs
+HOST_HOME=/home/SoryOS
+DEBIAN_USER=SoryOS
+
+[ "$(id -u)" -eq 0 ] || { echo 'Ce lanceur doit être appelé via sudo.' >&2; exit 1; }
+[ "$#" -ge 3 ] || { echo 'Usage interne invalide.' >&2; exit 2; }
+CALLER_UID=$1
+STATUS_FILE=$2
+shift 2
+ACTION=$1
+shift
+
+case "$CALLER_UID" in *[!0-9]*|'') echo 'Identifiant utilisateur invalide.' >&2; exit 2 ;; esac
+[ "$CALLER_UID" = "$(stat -c %u "$STATUS_FILE" 2>/dev/null || true)" ] &&
+[ -f "$STATUS_FILE" ] && [ ! -L "$STATUS_FILE" ] || { echo 'Fichier de résultat non sûr.' >&2; exit 2; }
+case "$STATUS_FILE" in /tmp/lordos-build-manager.*) ;; *) echo 'Chemin de résultat non autorisé.' >&2; exit 2 ;; esac
+
+[ -f "$ROOTFS/etc/debian_version" ] && grep -q '^13' "$ROOTFS/etc/debian_version" || {
+    echo "Debian 13 introuvable dans $ROOTFS." >&2; exit 1;
+}
+
+case "$ACTION" in
+  help|--help|-h|plan|doctor|run|resume|status|clean) [ "$#" -eq 0 ] || exit 2 ;;
+  logs) [ "$#" -eq 1 ] && case "$1" in frontend|sources|native|iso) ;; *) exit 2 ;; esac ;;
+  qemu) [ "$#" -eq 0 ] || exit 2 ;;
+  *) echo "Commande Build Manager refusée : $ACTION" >&2; exit 2 ;;
+esac
+
+REPO=$(pwd -P)
+case "$REPO" in "$HOST_HOME"/*) ;; *) echo 'Le dépôt doit se trouver sous /home/SoryOS.' >&2; exit 2 ;; esac
+[ -x "$REPO/build-manager" ] && [ -f "$REPO/tools/build-manager.mjs" ] || {
+    echo 'Le dossier courant ne contient pas le Build Manager.' >&2; exit 2;
+}
+
+mountpoint -q "$ROOTFS/proc" || mount -t proc -o nosuid,nodev,noexec proc "$ROOTFS/proc"
+mountpoint -q "$ROOTFS/dev/pts" || mount --bind /dev/pts "$ROOTFS/dev/pts"
+mountpoint -q "$ROOTFS$HOST_HOME" || mount --bind "$HOST_HOME" "$ROOTFS$HOST_HOME"
+mountpoint -q "$ROOTFS/etc/resolv.conf" || mount --bind /etc/resolv.conf "$ROOTFS/etc/resolv.conf"
+mkdir -p "$ROOTFS/tmp/.X11-unix"
+if [ -d /tmp/.X11-unix ] && ! mountpoint -q "$ROOTFS/tmp/.X11-unix"; then
+    mount --bind /tmp/.X11-unix "$ROOTFS/tmp/.X11-unix"
+fi
+
+TERM_VALUE=${TERM:-xterm-256color}
+DISPLAY_VALUE=${DISPLAY:-}
+XAUTHORITY_VALUE=${XAUTHORITY:-$HOST_HOME/.Xauthority}
+set +e
+chroot "$ROOTFS" /usr/sbin/runuser -u "$DEBIAN_USER" -- /usr/bin/env \
+  HOME="$HOST_HOME" USER="$DEBIAN_USER" LOGNAME="$DEBIAN_USER" SHELL=/bin/bash \
+  PWD="$REPO" LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+  PATH=/home/SoryOS/.local/bin:/home/SoryOS/.opencode/bin:/opt/node-v26.13.1-linux-x64/bin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin \
+  TERM="$TERM_VALUE" DISPLAY="$DISPLAY_VALUE" XAUTHORITY="$XAUTHORITY_VALUE" \
+  "$REPO/build-manager" "$ACTION" "$@"
+RESULT=$?
+set -e
+printf '%s\n' "$RESULT" > "$STATUS_FILE"
+exit "$RESULT"

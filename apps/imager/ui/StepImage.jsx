@@ -15,12 +15,12 @@ function ReleaseCard({ r, selected, latest }) {
   const cached = platform.isCached(r.tag, r.image);
   const partial = !cached && platform.partialSize(r.tag, r.image);
   return (
-    <Card id={`rel-${r.tag}`} label={`LordOS ${r.version}`} selected={selected} onClick={() => set({ image: officialImage(r) })}
+    <Card id={`rel-${r.tag}`} label={`SoryOS ${r.version}`} selected={selected} onClick={() => set({ image: officialImage(r) })}
       style={{ flexDirection: 'row', alignItems: 'center', gap: spacing.l }}>
       <LordOSLogo size={44} />
       <View style={{ flex: 1, gap: 3 }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
-          <Text style={{ fontSize: typeScale.headline, fontWeight: 600, color: t.text }}>{`LordOS ${r.version}`}</Text>
+          <Text style={{ fontSize: typeScale.headline, fontWeight: 600, color: t.text }}>{`SoryOS ${r.version}`}</Text>
           {latest ? <Badge tone="info">{tr('imager.image.latest')}</Badge> : null}
           {r.prerelease ? <Badge tone="warn">{tr('imager.image.beta')}</Badge> : null}
         </View>

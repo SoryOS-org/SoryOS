@@ -234,7 +234,7 @@ function expand(k, v, out) {
       return;
     case 'fontFamily':
       // three families: Inter ('sans-serif'), JetBrains Mono ('monospace', or a name containing "mono")
-      // and the brand face of the LordOS wordmark ('brand': Plus Jakarta Sans, see LordOSWordmark)
+      // and the brand face of the SoryOS wordmark ('brand': Plus Jakarta Sans, see LordOSWordmark)
       // and 'theme': a style pack's installed font (sdk/appskins.jsx useThemeFont; Inter while the theme brings none)
       out.fontFamily = /mono|courier|consol/i.test(String(v)) ? 'monospace' : /brand|jakarta/i.test(String(v)) ? 'brand' : v === 'theme' ? 'theme' : 'sans-serif';
       return;

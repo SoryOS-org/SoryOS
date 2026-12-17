@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Phát triển",
   "channelRc": "Bản phát hành ứng viên",
-  "codeDevNote": "Bản dựng phát triển: mã hệ thống không được LordOS ký.",
+  "codeDevNote": "Bản dựng phát triển: mã hệ thống không được SoryOS ký.",
   "codeDevelopment": "Bản dựng phát triển",
   "codeInvalid": "Đã bị sửa đổi — không được tải",
   "codeLabel": "Mã hệ thống",
   "codeVerified": "Đã xác minh",
-  "codeVerifiedNote": "Được LordOS ký · {count} thành phần",
+  "codeVerifiedNote": "Được SoryOS ký · {count} thành phần",
   "cpu": "Bộ xử lý",
   "cpuUnknown": "Không rõ",
   "cpuValue": {
@@ -43,5 +43,5 @@
   "versionChannel": "Phiên bản {v} · {channel}",
   "case": "Vỏ máy",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Tên sản phẩm và logo là thương hiệu của các chủ sở hữu tương ứng; LordOS không liên kết với họ và không được họ bảo trợ. Logo chỉ được tải về khi có yêu cầu, từ trang web của từng chủ sở hữu, và chỉ hiển thị trên máy tính này."
+  "trademarks": "Tên sản phẩm và logo là thương hiệu của các chủ sở hữu tương ứng; SoryOS không liên kết với họ và không được họ bảo trợ. Logo chỉ được tải về khi có yêu cầu, từ trang web của từng chủ sở hữu, và chỉ hiển thị trên máy tính này."
 }

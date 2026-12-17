@@ -17,7 +17,7 @@
   "default.denyShort": "blokkeert de rest",
   "default.allowHint": "Wat geen regel dekt, volgt de modus van de firewall.",
   "default.denyHint": "Alleen wat een Sta toe-regel dekt, kan verbinden.",
-  "notEnforceable": "Deze app heeft geen eigen scope (hij is niet vanuit LordOS geopend), dus zijn regels worden bewaard maar niet gehandhaafd.",
+  "notEnforceable": "Deze app heeft geen eigen scope (hij is niet vanuit SoryOS geopend), dus zijn regels worden bewaard maar niet gehandhaafd.",
   "empty": "Geen regels voor deze app.",
   "add": "Voeg regel toe…",
   "edit": "Bewerk",

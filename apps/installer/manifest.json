@@ -1,8 +1,8 @@
 {
   "id": "installer",
   "version": "0.8.10",
-  "name": "Install LordOS",
-  "description": "Installs LordOS to the disk from the live system",
+  "name": "Install SoryOS",
+  "description": "Installs SoryOS to the disk from the live system",
   "size": [760, 560],
   "minSize": [480, 360],
   "dock": false,

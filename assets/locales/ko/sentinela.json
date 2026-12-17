@@ -56,7 +56,7 @@
   "settings.onHint": "프로세스를 지켜보다가 이상해 보이면 알려 줍니다. 기본값은 꺼짐입니다.",
   "settings.footer": "로컬 모델만 사용합니다. 이 컴퓨터 밖으로 나가는 것은 없습니다.",
   "settings.model": "로컬 모델",
-  "settings.modelFooter": "모델은 이 컴퓨터에서만, 네트워크 없이, LordOS만 사용할 수 있는 비공개 소켓에서 실행됩니다. 모델이 없어도 Sentinela는 규칙에 따라 알려 줍니다.",
+  "settings.modelFooter": "모델은 이 컴퓨터에서만, 네트워크 없이, SoryOS만 사용할 수 있는 비공개 소켓에서 실행됩니다. 모델이 없어도 Sentinela는 규칙에 따라 알려 줍니다.",
   "settings.ram": "메모리 약 {size}",
   "settings.recommended": "권장",
   "settings.inUse": "사용 중",

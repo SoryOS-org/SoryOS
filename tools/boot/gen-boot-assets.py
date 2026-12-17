@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """gen-boot-assets.py: renders the boot splash (Plymouth) and boot menu (GRUB) images.
 
-Everything comes from our own vectors: the crown is assets/brand/crown.svg and the wordmark is the
+Everything comes from our own vectors: the SoryOS symbol is assets/brand/crown.svg (legacy path)
+and the wordmark is the
 text of assets/brand/logo-horizontal-dark.svg (already converted to paths, Plus Jakarta Sans). The
 bar, the glow and the menu pieces are drawn here as small SVGs. Needs rsvg-convert.
 
@@ -23,9 +24,9 @@ GRUB = os.path.join(ROOT, "tools/iso/grub/lordos")
 CROWN = os.path.join(ROOT, "assets/brand/crown.svg")
 LOGO = os.path.join(ROOT, "assets/brand/logo-horizontal-dark.svg")
 
-# brand colours (docs/LORDOS-BRAND.md)
-BG_TOP, BG_BOTTOM = "#12122A", "#0B0B1C"
-VIOLET, LILAC = "#6E4BFF", "#B46CFF"
+# SoryOS colours (docs/LORDOS-BRAND.md)
+BG_TOP, BG_BOTTOM = "#10182B", "#0B1424"
+SKY, MINT = "#62A8FF", "#55E6C1"
 
 
 def render(svg, out, w=None, h=None):
@@ -89,20 +90,20 @@ def plymouth(scale):
     p = lambda n: os.path.join(PLY, f"{n}{sfx}.png")
     s = scale
     render_file(CROWN, p("crown"), 112 * s)
-    # soft violet glow behind the crown
+    # soft mint glow behind the SoryOS mark
     g = 420 * s
     render(svg(g, g, f'<circle cx="{g/2}" cy="{g/2}" r="{g/2}" fill="url(#r)"/>',
-               f'<radialGradient id="r"><stop offset="0" stop-color="{VIOLET}" stop-opacity=".30"/>'
-               f'<stop offset=".45" stop-color="{VIOLET}" stop-opacity=".12"/>'
-               f'<stop offset="1" stop-color="{VIOLET}" stop-opacity="0"/></radialGradient>'), p("glow"))
+               f'<radialGradient id="r"><stop offset="0" stop-color="{MINT}" stop-opacity=".30"/>'
+               f'<stop offset=".45" stop-color="{MINT}" stop-opacity=".12"/>'
+               f'<stop offset="1" stop-color="{MINT}" stop-opacity="0"/></radialGradient>'), p("glow"))
     # the progress bar: track, the two round caps of the fill and its body (scaled by the script)
     bw, bh = 200 * s, 6 * s
     render(bar(bw, bh, "#FFFFFF", 0.12), p("track"))
-    render(svg(bh, bh, f'<circle cx="{bh/2}" cy="{bh/2}" r="{bh/2}" fill="{LILAC}"/>'), p("cap-start"))
-    render(svg(bh, bh, f'<circle cx="{bh/2}" cy="{bh/2}" r="{bh/2}" fill="{VIOLET}"/>'), p("cap-end"))
+    render(svg(bh, bh, f'<circle cx="{bh/2}" cy="{bh/2}" r="{bh/2}" fill="{MINT}"/>'), p("cap-start"))
+    render(svg(bh, bh, f'<circle cx="{bh/2}" cy="{bh/2}" r="{bh/2}" fill="{SKY}"/>'), p("cap-end"))
     render(svg(64, bh, '<rect width="64" height="%d" fill="url(#l)"/>' % bh,
-               f'<linearGradient id="l"><stop offset="0" stop-color="{LILAC}"/>'
-               f'<stop offset="1" stop-color="{VIOLET}"/></linearGradient>'), p("fill"))
+               f'<linearGradient id="l"><stop offset="0" stop-color="{MINT}"/>'
+               f'<stop offset="1" stop-color="{SKY}"/></linearGradient>'), p("fill"))
     # the wordmark under the bar (white; the script sets its opacity)
     render(wordmark_svg(), p("wordmark"), h=12 * s)
     # the password field (encrypted disks) and its dots
@@ -125,17 +126,17 @@ def grub():
                f'<ellipse cx="{W/2}" cy="{H*0.30}" rx="{H*0.42}" ry="{H*0.36}" fill="url(#r)"/>',
                f'<linearGradient id="v" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="{BG_TOP}"/>'
                f'<stop offset="1" stop-color="{BG_BOTTOM}"/></linearGradient>'
-               f'<radialGradient id="r"><stop offset="0" stop-color="{VIOLET}" stop-opacity=".20"/>'
-               f'<stop offset=".5" stop-color="{VIOLET}" stop-opacity=".07"/>'
-               f'<stop offset="1" stop-color="{VIOLET}" stop-opacity="0"/></radialGradient>'),
+               f'<radialGradient id="r"><stop offset="0" stop-color="{MINT}" stop-opacity=".20"/>'
+               f'<stop offset=".5" stop-color="{MINT}" stop-opacity=".07"/>'
+               f'<stop offset="1" stop-color="{MINT}" stop-opacity="0"/></radialGradient>'),
            os.path.join(GRUB, "background.png"))
     render_file(CROWN, os.path.join(GRUB, "crown.png"), 96)
-    # 9-slice pieces of the selected entry (rounded, translucent violet), 12 px corners
+    # 9-slice pieces of the selected entry (rounded, translucent sky blue), 12 px corners
     # GRUB draws the corners and edges *around* the item box, so they stay small (8 px)
     c = 8
-    full = svg(3 * c, 3 * c, f'<rect width="{3*c}" height="{3*c}" rx="{c}" fill="{VIOLET}" fill-opacity=".34"/>'
+    full = svg(3 * c, 3 * c, f'<rect width="{3*c}" height="{3*c}" rx="{c}" fill="{SKY}" fill-opacity=".34"/>'
                              f'<rect x=".5" y=".5" width="{3*c-1}" height="{3*c-1}" rx="{c-.5}" fill="none" '
-                             f'stroke="{LILAC}" stroke-opacity=".45"/>')
+                             f'stroke="{MINT}" stroke-opacity=".45"/>')
     tmp = os.path.join(GRUB, ".select-full.png")
     render(full, tmp)
     crop9(tmp, "select", c)

@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Geliştirme",
   "channelRc": "Sürüm adayı",
-  "codeDevNote": "Geliştirme derlemesi: sistem kodu LordOS tarafından imzalanmamış.",
+  "codeDevNote": "Geliştirme derlemesi: sistem kodu SoryOS tarafından imzalanmamış.",
   "codeDevelopment": "Geliştirme derlemesi",
   "codeInvalid": "Değiştirilmiş — yüklenmedi",
   "codeLabel": "Sistem kodu",
   "codeVerified": "Doğrulandı",
-  "codeVerifiedNote": "LordOS tarafından imzalandı · {count} bileşen",
+  "codeVerifiedNote": "SoryOS tarafından imzalandı · {count} bileşen",
   "cpu": "İşlemci",
   "cpuUnknown": "Bilinmiyor",
   "cpuValue": {
@@ -45,5 +45,5 @@
   "versionChannel": "Sürüm {v} · {channel}",
   "case": "Kasa",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Ürün adları ve logoları ilgili sahiplerinin ticari markalarıdır; LordOS onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Logolar yalnızca istek üzerine, her sahibin sitesinden indirilir ve bu bilgisayarda gösterilir."
+  "trademarks": "Ürün adları ve logoları ilgili sahiplerinin ticari markalarıdır; SoryOS onlarla bağlantılı değildir ve onlar tarafından onaylanmamıştır. Logolar yalnızca istek üzerine, her sahibin sitesinden indirilir ve bu bilgisayarda gösterilir."
 }

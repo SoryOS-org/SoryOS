@@ -1,7 +1,7 @@
 {
   "id": "about",
   "version": "0.8.8",
-  "name": "About LordOS",
+  "name": "About SoryOS",
   "description": "System and graphics server information",
   "size": [
     490,
@@ -16,20 +16,20 @@
     {
       "id": "version",
       "risk": "write",
-      "how": "To tell the LordOS version: open_app about, then read_window: the version is in the text shown. Answer with it, then done.",
+      "how": "To tell the SoryOS version: open_app about, then read_window: the version is in the text shown. Answer with it, then done.",
       "say": {
         "en": [
-          "LordOS version",
+          "SoryOS version",
           "which version",
           "what version"
         ],
         "es": [
-          "versión de LordOS",
+          "versión de SoryOS",
           "qué versión",
           "cuál versión"
         ],
         "pt": [
-          "versão do LordOS",
+          "versão do SoryOS",
           "qual versão",
           "que versão"
         ]

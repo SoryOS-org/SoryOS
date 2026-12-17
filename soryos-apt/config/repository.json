@@ -1,0 +1,12 @@
+{
+  "schema": 1,
+  "origin": "SoryOS",
+  "label": "SoryOS",
+  "description": "SoryOS Debian packages",
+  "components": ["main"],
+  "architectures": ["amd64", "arm64"],
+  "suites": {
+    "stable": { "codename": "stable" },
+    "testing": { "codename": "testing" }
+  }
+}

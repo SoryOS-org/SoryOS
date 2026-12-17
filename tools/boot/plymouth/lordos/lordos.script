@@ -1,6 +1,6 @@
-# lordos.script: the LordOS boot splash (Plymouth "script" module).
+# lordos.script: the SoryOS boot splash (Plymouth "script" module; legacy file path).
 #
-# The crown on a navy gradient with a soft violet glow, and a rounded progress bar that follows
+# The SoryOS symbol on a midnight gradient with a soft mint glow, and a rounded progress bar that follows
 # Plymouth's boot progress, smoothed so it never jumps or goes back. In the bottom right corner, the
 # time since the splash started, in seconds and milliseconds (lord-sessiond logs the time from the
 # kernel's start to the desktop's first frame; docs/RESULTS.md). No text messages: Esc shows
@@ -17,28 +17,28 @@ fun img(name) {
 }
 
 # navy, a little lighter at the top (#12122A → #0B0B1C)
-Window.SetBackgroundTopColor(0.071, 0.071, 0.165);
-Window.SetBackgroundBottomColor(0.043, 0.043, 0.110);
+Window.SetBackgroundTopColor(0.063, 0.094, 0.169);
+Window.SetBackgroundBottomColor(0.043, 0.078, 0.141);
 
 cx = Window.GetX() + Window.GetWidth() / 2;
 cy = Window.GetY() + Window.GetHeight() / 2;
 
-crown_image = img("crown");
+mark_image = img("crown");
 glow_image = img("glow");
-crown_y = Math.Int(cy - crown_image.GetHeight() / 2 - 40 * scale);
+mark_y = Math.Int(cy - mark_image.GetHeight() / 2 - 40 * scale);
 
 glow = Sprite(glow_image);
 glow.SetPosition(Math.Int(cx - glow_image.GetWidth() / 2),
-                 Math.Int(crown_y + crown_image.GetHeight() / 2 - glow_image.GetHeight() / 2), 1);
-crown = Sprite(crown_image);
-crown.SetPosition(Math.Int(cx - crown_image.GetWidth() / 2), crown_y, 3);
+                 Math.Int(mark_y + mark_image.GetHeight() / 2 - glow_image.GetHeight() / 2), 1);
+mark = Sprite(mark_image);
+mark.SetPosition(Math.Int(cx - mark_image.GetWidth() / 2), mark_y, 3);
 
 # ---- the progress bar: track, a scaled gradient body and two round caps ----
 track_image = img("track");
 bar_w = track_image.GetWidth();
 bar_h = track_image.GetHeight();
 bar_x = Math.Int(cx - bar_w / 2);
-bar_y = Math.Int(crown_y + crown_image.GetHeight() + 56 * scale);
+bar_y = Math.Int(mark_y + mark_image.GetHeight() + 56 * scale);
 
 track = Sprite(track_image);
 track.SetPosition(bar_x, bar_y, 4);
@@ -59,7 +59,7 @@ target = 0;         # what Plymouth reports (0..1)
 shown = 0;          # what the bar draws, eased towards target
 drawn_w = -1;
 bar_visible = 1;
-# shutdown and reboot have no progress: only the crown
+# shutdown and reboot have no progress: only the SoryOS mark
 mode = Plymouth.GetMode();
 if (mode == "shutdown" || mode == "reboot") bar_visible = 0;
 

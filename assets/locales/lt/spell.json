@@ -4,7 +4,7 @@
   "menu.add": "Įtraukti „{word}“ į žodyną",
   "menu.ignore": "Nepaisyti",
   "settings.title": "Rašyba",
-  "settings.hint": "Klaidingai parašyti žodžiai LordOS teksto laukuose pabraukiami raudona banguota linija; spustelėkite vieną dešiniuoju pelės mygtuku, kad pamatytumėte pasiūlymus. Tikrinama šiame kompiuteryje, niekada ne internete. Slaptažodžių, paieškos ir adreso laukai netikrinami.",
+  "settings.hint": "Klaidingai parašyti žodžiai SoryOS teksto laukuose pabraukiami raudona banguota linija; spustelėkite vieną dešiniuoju pelės mygtuku, kad pamatytumėte pasiūlymus. Tikrinama šiame kompiuteryje, niekada ne internete. Slaptažodžių, paieškos ir adreso laukai netikrinami.",
   "settings.check": "Tikrinti rašybą rašant",
   "settings.languages": "Rašyba: kalbos",
   "settings.defaultHint": "Nieko nepasirinkta: jūsų sąsajos kalba ir anglų, jei jų žodynai įdiegti. Žiniatinklio programos naudoja tuos pačius.",

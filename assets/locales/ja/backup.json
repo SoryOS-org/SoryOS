@@ -25,7 +25,7 @@
   "bytes": "{done} / {total}",
   "cancel": "キャンセル",
   "dest": "保存先",
-  "destHelp": "外部ディスク（ext4 推奨）またはフォルダ。バックアップは LordOS-Backups に保存されます。",
+  "destHelp": "外部ディスク（ext4 推奨）またはフォルダ。バックアップは SoryOS-Backups に保存されます。",
   "volFree": "空き {free} / {total} · {fs}",
   "noLinks": "ハードリンクなし：各バックアップが全容量を使用します",
   "noDisks": "外部ディスクがマウントされていません。ディスクを接続するか、フォルダを選択してください。",

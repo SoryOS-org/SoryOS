@@ -17,7 +17,7 @@
   "default.denyShort": "huzuia kila kitu kingine",
   "default.allowHint": "Kisichoshughulikiwa na kanuni yoyote hufuata hali ya ngome.",
   "default.denyHint": "Kinachoshughulikiwa na kanuni ya Ruhusu pekee ndicho kinaweza kuunganisha.",
-  "notEnforceable": "Programu hii haina wigo wake yenyewe (haikufunguliwa kutoka LordOS), hivyo kanuni zake zinahifadhiwa lakini hazitekelezwi.",
+  "notEnforceable": "Programu hii haina wigo wake yenyewe (haikufunguliwa kutoka SoryOS), hivyo kanuni zake zinahifadhiwa lakini hazitekelezwi.",
   "empty": "Hakuna kanuni za programu hii.",
   "add": "Ongeza kanuni…",
   "edit": "Hariri",

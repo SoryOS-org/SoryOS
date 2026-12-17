@@ -62,7 +62,7 @@ function back() {
 
 function stepDetail(s, id, tr) {
   if (id === 'device') return deviceLabel(deviceById(s.device), tr);
-  if (id === 'image') return s.image ? (s.image.official ? `LordOS ${s.image.release.version}` : s.image.name) : '';
+  if (id === 'image') return s.image ? (s.image.official ? `SoryOS ${s.image.release.version}` : s.image.name) : '';
   if (id === 'storage') return s.drive ? `${s.drive.model} · ${formatSize(s.drive.size)}` : '';
   if (id === 'customise') return s.customise ? (s.cfg.hostname || tr('imager.custom.on')) : tr('imager.custom.skipped');
   return '';

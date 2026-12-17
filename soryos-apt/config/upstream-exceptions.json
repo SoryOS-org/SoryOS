@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "description": "Package payloads temporarily served from their existing LordOS APT URLs.",
+  "upstreamBaseUrl": "https://lordos.org/apt/",
+  "packages": [
+    "lordos-llm-qwen3-1.7b",
+    "lordos-llm-qwen3-4b"
+  ]
+}

@@ -56,7 +56,7 @@
   "settings.onHint": "Valvoo prosesseja ja kertoo, kun jokin näyttää olevan vialla. Oletuksena pois päältä.",
   "settings.footer": "Käyttää vain paikallista mallia: mitään ei lähde tältä tietokoneelta.",
   "settings.model": "Paikallinen malli",
-  "settings.modelFooter": "Malli toimii vain tällä tietokoneella, ilman verkkoa, yksityisen socketin kautta, jota vain LordOS voi käyttää. Ilman mallia Sentinela varoittaa sinua silti säännöillään.",
+  "settings.modelFooter": "Malli toimii vain tällä tietokoneella, ilman verkkoa, yksityisen socketin kautta, jota vain SoryOS voi käyttää. Ilman mallia Sentinela varoittaa sinua silti säännöillään.",
   "settings.ram": "noin {size} muistia",
   "settings.recommended": "suositeltu",
   "settings.inUse": "käytössä",

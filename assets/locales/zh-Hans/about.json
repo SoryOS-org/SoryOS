@@ -8,12 +8,12 @@
   "channelBeta": "Beta 版",
   "channelDev": "开发版",
   "channelRc": "候选发布版",
-  "codeDevNote": "开发版本：系统代码未经 LordOS 签名。",
+  "codeDevNote": "开发版本：系统代码未经 SoryOS 签名。",
   "codeDevelopment": "开发版本",
   "codeInvalid": "已修改 — 未加载",
   "codeLabel": "系统代码",
   "codeVerified": "已验证",
-  "codeVerifiedNote": "由 LordOS 签名 · {count} 个组件",
+  "codeVerifiedNote": "由 SoryOS 签名 · {count} 个组件",
   "cpu": "处理器",
   "cpuUnknown": "未知",
   "cpuValue": {
@@ -43,5 +43,5 @@
   "versionChannel": "版本 {v} · {channel}",
   "case": "机箱",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "产品名称和标志是其各自所有者的商标；LordOS 与它们没有关联，也未获得其认可。标志仅在请求时从各所有者的网站下载，并且只在这台电脑上显示。"
+  "trademarks": "产品名称和标志是其各自所有者的商标；SoryOS 与它们没有关联，也未获得其认可。标志仅在请求时从各所有者的网站下载，并且只在这台电脑上显示。"
 }

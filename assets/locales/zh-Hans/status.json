@@ -38,7 +38,7 @@
   "imager.verifiedImage": "映像与其签名的 SHA-256 一致",
   "imager.written": "已写入并验证",
   "install.chownWarning": "警告：无法更改某个文件的所有者",
-  "install.done": "LordOS 已安装到 {dev}",
+  "install.done": "SoryOS 已安装到 {dev}",
   "install.homedirsWarning": "警告：无法创建用户的文件夹",
   "install.installingTo": "正在安装到 {dev}",
   "install.rebooting": "正在重新启动",
@@ -49,14 +49,14 @@
   "lang.installed": {
     "other": "已为“{lang}”安装 {count} 个软件包"
   },
-  "lang.noDebianPackages": "“{lang}”没有 Debian 软件包：仅安装区域设置和 LordOS 文本",
+  "lang.noDebianPackages": "“{lang}”没有 Debian 软件包：仅安装区域设置和 SoryOS 文本",
   "lang.package": "软件包：{name}",
   "locale.generated": "已安装区域 {name}",
   "locale.systemSet": "系统区域：{name}",
-  "net.alreadyLordos": "{name} 已由 LordOS 管理",
+  "net.alreadyLordos": "{name} 已由 SoryOS 管理",
   "net.configured": "{name}：{method}",
   "net.down": "{name} 已关闭",
-  "net.managed": "{name} 现在由 LordOS 管理",
+  "net.managed": "{name} 现在由 SoryOS 管理",
   "net.otherSession": "网络由另一个会话管理",
   "net.restoreSystem": "网络由系统管理",
   "net.restored": {
@@ -146,7 +146,7 @@
   "vpn.imported": "VPN 已导入",
   "vpn.saved": "已保存",
   "wg.ignoredLines": {
-    "other": "已忽略 {count} 行（PostUp、PreDown、Table…）：LordOS 不运行命令"
+    "other": "已忽略 {count} 行（PostUp、PreDown、Table…）：SoryOS 不运行命令"
   },
   "wifi.connecting": "正在连接到 {ssid}…",
   "wifi.disconnected": "已断开连接",
@@ -156,7 +156,7 @@
   "install.free.rollingBack": "正在恢复分区表",
   "install.free.rolledBack": "分区表已恢复原样",
   "install.free.rollbackFailed": "无法恢复分区表：副本位于 {path}。请不要重新启动：先保存该副本",
-  "install.manual.installing": "正在使用你选择的分区将 LordOS 安装到 {dev}",
+  "install.manual.installing": "正在使用你选择的分区将 SoryOS 安装到 {dev}",
   "install.manual.tableKept": "删除分区后安装已停止：新的分区表将保留，因为其空间可能已被写入。其他分区未受影响",
   "install.creatingAccount": "正在创建账户 {user}",
   "install.accountDone": "账户已就绪",
@@ -181,7 +181,7 @@
   "vm.memlockSet": "已锁定虚拟机的内存",
   "dkms.mokState": "Secure Boot 密钥：{state}",
   "dkms.mokPassword": "密钥将在下次重新启动时注册。",
-  "net.managedWifi": "{name} 现在由 LordOS 管理。请选择你的 Wi-Fi 网络并输入密码。",
+  "net.managedWifi": "{name} 现在由 SoryOS 管理。请选择你的 Wi-Fi 网络并输入密码。",
   "install.dryRun": "试运行：未写入任何内容；将进行 {count} 次写入",
   "install.bios.restoring": "正在恢复磁盘开头部分和 BIOS boot 分区",
   "install.bios.restored": "磁盘开头部分和 BIOS boot 分区已恢复原状",

@@ -18,7 +18,7 @@
   "mouse.primary.left": "Kushoto",
   "mouse.primary.right": "Kulia",
   "mouse.middlePaste": "Kubofya katikati hubandika",
-  "mouse.middlePasteHint": "Kuchagua maandishi huyanakili, na kubofya katikati huyabandika pale unapobofya, katika LordOS na katika programu za Linux.",
+  "mouse.middlePasteHint": "Kuchagua maandishi huyanakili, na kubofya katikati huyabandika pale unapobofya, katika SoryOS na katika programu za Linux.",
   "pad.title": "Trackpad",
   "noDevice": "Hakuna trackpad iliyopatikana kwenye kompyuta hii. Mipangilio hii itatumika utakapounganisha moja.",
   "device": "{name} · {w} × {h} mm",

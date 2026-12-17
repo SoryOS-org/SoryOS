@@ -25,7 +25,7 @@
   "bytes": "{done} daripada {total}",
   "cancel": "Batal",
   "dest": "Destinasi",
-  "destHelp": "Cakera luaran (ext4 disyorkan) atau folder. Sandaran disimpan dalam LordOS-Backups.",
+  "destHelp": "Cakera luaran (ext4 disyorkan) atau folder. Sandaran disimpan dalam SoryOS-Backups.",
   "volFree": "{free} kosong daripada {total} · {fs}",
   "noLinks": "tiada pautan keras: setiap sandaran menggunakan ruang penuh",
   "noDisks": "Tiada cakera luaran dilekapkan. Sambungkan satu atau pilih folder.",

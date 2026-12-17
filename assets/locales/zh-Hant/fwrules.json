@@ -16,7 +16,7 @@
   "default.denyShort": "封鎖其他所有連線",
   "default.allowHint": "沒有規則涵蓋的連線依防火牆模式處理。",
   "default.denyHint": "只有允許規則涵蓋的才能連線。",
-  "notEnforceable": "此 App 沒有自己的範圍（不是從 LordOS 開啟的），因此其規則會保留但不會生效。",
+  "notEnforceable": "此 App 沒有自己的範圍（不是從 SoryOS 開啟的），因此其規則會保留但不會生效。",
   "empty": "此 App 沒有規則。",
   "add": "加入規則…",
   "edit": "編輯",

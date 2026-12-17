@@ -1,5 +1,5 @@
 {
-  "about": "LordOS에 관하여",
+  "about": "SoryOS에 관하여",
   "appabout": "앱에 관하여",
   "backup": "백업",
   "calculator": "계산기",
@@ -15,8 +15,8 @@
   "fonts": "서체",
   "forcequit": "강제 종료",
   "help": "도움말",
-  "imager": "LordOS Imager",
-  "installer": "LordOS 설치",
+  "imager": "SoryOS Imager",
+  "installer": "SoryOS 설치",
   "logs": "로그",
   "machines": "가상 머신",
   "mail": "메일",
@@ -36,6 +36,6 @@
   "sysprobe": "샌드박스 테스트",
   "terminal": "터미널",
   "databases": "데이터베이스",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android 앱"
 }

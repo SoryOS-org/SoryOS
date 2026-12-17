@@ -17,7 +17,7 @@
   "default.denyShort": "blockiert alles andere",
   "default.allowHint": "Was keine Regel abdeckt, folgt dem Modus der Firewall.",
   "default.denyHint": "Nur was eine Erlauben-Regel abdeckt, kann sich verbinden.",
-  "notEnforceable": "Diese App hat keinen eigenen Bereich (sie wurde nicht aus LordOS geöffnet), daher werden ihre Regeln gespeichert, aber nicht durchgesetzt.",
+  "notEnforceable": "Diese App hat keinen eigenen Bereich (sie wurde nicht aus SoryOS geöffnet), daher werden ihre Regeln gespeichert, aber nicht durchgesetzt.",
   "empty": "Keine Regeln für diese App.",
   "add": "Regel hinzufügen …",
   "edit": "Bearbeiten",

@@ -17,7 +17,7 @@
   "default.denyShort": "blockerar allt annat",
   "default.allowHint": "Det som ingen regel täcker följer brandväggens läge.",
   "default.denyHint": "Bara det som en Tillåt-regel täcker kan ansluta.",
-  "notEnforceable": "Den här appen har inget eget omfång (den öppnades inte från LordOS), så dess regler sparas men tillämpas inte.",
+  "notEnforceable": "Den här appen har inget eget omfång (den öppnades inte från SoryOS), så dess regler sparas men tillämpas inte.",
   "empty": "Inga regler för den här appen.",
   "add": "Lägg till regel…",
   "edit": "Redigera",

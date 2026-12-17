@@ -7,7 +7,7 @@ keywords: tienda, instalar, apps, paquetes, debian, actualizar, quitar
 ---
 # Tienda
 
-Para instalar, actualizar y quitar apps: las de LordOS (`.lpk`), las de Debian y las apps web (en la
+Para instalar, actualizar y quitar apps: las de SoryOS (`.lpk`), las de Debian y las apps web (en la
 sección Apps web, cada una en su propia ventana, con todas las cuentas que quieras).
 
 - **Descubrir:** las apps de escritorio de Debian por categoría, con su ícono y su descripción en

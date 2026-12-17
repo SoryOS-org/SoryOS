@@ -1,5 +1,5 @@
 {
-  "about": "关于 LordOS",
+  "about": "关于 SoryOS",
   "appabout": "关于应用",
   "backup": "备份",
   "calculator": "计算器",
@@ -15,8 +15,8 @@
   "fonts": "字体",
   "forcequit": "强制退出",
   "help": "帮助",
-  "imager": "LordOS Imager",
-  "installer": "安装 LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "安装 SoryOS",
   "logs": "日志",
   "machines": "虚拟机",
   "mail": "邮件",
@@ -36,6 +36,6 @@
   "sysprobe": "沙盒测试",
   "terminal": "终端",
   "databases": "数据库",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android 应用"
 }

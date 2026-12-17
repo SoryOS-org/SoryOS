@@ -26,7 +26,7 @@
   "bytes": "{done} / {total}",
   "cancel": "Mégse",
   "dest": "Cél",
-  "destHelp": "Külső lemez (ext4 ajánlott) vagy mappa. A mentések a LordOS-Backups mappába kerülnek.",
+  "destHelp": "Külső lemez (ext4 ajánlott) vagy mappa. A mentések a SoryOS-Backups mappába kerülnek.",
   "volFree": "{free} szabad, összesen {total} · {fs}",
   "noLinks": "nincsenek hard linkek: minden mentés a teljes helyet foglalja",
   "noDisks": "Nincs csatolt külső lemez. Csatlakoztasson egyet, vagy válasszon mappát.",

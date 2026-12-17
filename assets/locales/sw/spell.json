@@ -4,7 +4,7 @@
   "menu.add": "Ongeza “{word}” kwenye kamusi",
   "menu.ignore": "Puuza",
   "settings.title": "Tahajia",
-  "settings.hint": "Maneno yaliyoandikwa vibaya hupigiwa mstari mwekundu wa mawimbi katika sehemu za maandishi za LordOS; bofya kulia kwenye neno ili kuona mapendekezo. Hukaguliwa kwenye kompyuta hii, kamwe si mtandaoni. Sehemu za nenosiri, utafutaji na anwani hazikaguliwi.",
+  "settings.hint": "Maneno yaliyoandikwa vibaya hupigiwa mstari mwekundu wa mawimbi katika sehemu za maandishi za SoryOS; bofya kulia kwenye neno ili kuona mapendekezo. Hukaguliwa kwenye kompyuta hii, kamwe si mtandaoni. Sehemu za nenosiri, utafutaji na anwani hazikaguliwi.",
   "settings.check": "Kagua tahajia unapoandika",
   "settings.languages": "Tahajia: lugha",
   "settings.defaultHint": "Hakuna iliyochaguliwa: lugha ya kiolesura chako na Kiingereza, kamusi zake zikiwa zimesakinishwa. Programu za wavuti hutumia zilezile.",

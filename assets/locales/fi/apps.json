@@ -1,5 +1,5 @@
 {
-  "about": "Tietoja LordOS:stä",
+  "about": "Tietoja SoryOS:stä",
   "appabout": "Tietoja sovelluksesta",
   "backup": "Varmuuskopiot",
   "calculator": "Laskin",
@@ -15,8 +15,8 @@
   "fonts": "Fontit",
   "forcequit": "Pakota lopetus",
   "help": "Ohje",
-  "imager": "LordOS Imager",
-  "installer": "Asenna LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Asenna SoryOS",
   "logs": "Lokit",
   "machines": "Koneet",
   "mail": "Sähköposti",
@@ -36,6 +36,6 @@
   "sysprobe": "Hiekkalaatikkotesti",
   "terminal": "Pääte",
   "databases": "Tietokannat",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Android-sovellukset"
 }

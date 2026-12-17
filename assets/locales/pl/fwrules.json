@@ -18,7 +18,7 @@
   "default.denyShort": "blokuje całą resztę",
   "default.allowHint": "To, czego nie obejmuje żadna reguła, podlega trybowi zapory.",
   "default.denyHint": "Połączyć się może tylko to, co obejmuje reguła Zezwól.",
-  "notEnforceable": "Ta aplikacja nie ma własnego zakresu (nie została otwarta z LordOS), więc jej reguły są zachowane, ale nie są egzekwowane.",
+  "notEnforceable": "Ta aplikacja nie ma własnego zakresu (nie została otwarta z SoryOS), więc jej reguły są zachowane, ale nie są egzekwowane.",
   "empty": "Brak reguł dla tej aplikacji.",
   "add": "Dodaj regułę…",
   "edit": "Edytuj",

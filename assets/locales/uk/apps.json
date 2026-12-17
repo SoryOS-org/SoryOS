@@ -1,5 +1,5 @@
 {
-  "about": "Про LordOS",
+  "about": "Про SoryOS",
   "appabout": "Про програму",
   "backup": "Резервні копії",
   "calculator": "Калькулятор",
@@ -15,8 +15,8 @@
   "fonts": "Шрифти",
   "forcequit": "Примусове завершення",
   "help": "Довідка",
-  "imager": "LordOS Imager",
-  "installer": "Встановлення LordOS",
+  "imager": "SoryOS Imager",
+  "installer": "Встановлення SoryOS",
   "logs": "Журнали",
   "machines": "Машини",
   "mail": "Пошта",
@@ -36,6 +36,6 @@
   "sysprobe": "Перевірка пісочниці",
   "terminal": "Термінал",
   "databases": "Бази даних",
-  "studio": "LordOS Studio",
+  "studio": "SoryOS Studio",
   "androidstart": "Застосунки Android"
 }

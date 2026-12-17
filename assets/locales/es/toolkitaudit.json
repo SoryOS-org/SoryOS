@@ -27,6 +27,6 @@
   "matrix": "Globales de Wayland que usó cada toolkit (versión; ! error de protocolo; - sin usar):",
   "saved": "Guardado para lordos-issue: {path}",
   "notSaved": "No se pudo guardar el resultado en ~/.cache/lordos.",
-  "root": "La auditoría de toolkits no se ejecuta como root: ejecutá lordos-testbench --toolkits con tu usuario, en la Terminal de LordOS.",
+  "root": "La auditoría de toolkits no se ejecuta como root: ejecutá lordos-testbench --toolkits con tu usuario, en la Terminal de SoryOS.",
   "pressEnter": "Pulsá Enter para cerrar."
 }

@@ -8,12 +8,12 @@
   "channelBeta": "Beta",
   "channelDev": "Kehitys",
   "channelRc": "Julkaisuehdokas",
-  "codeDevNote": "Kehitysversio: LordOS ei ole allekirjoittanut järjestelmän koodia.",
+  "codeDevNote": "Kehitysversio: SoryOS ei ole allekirjoittanut järjestelmän koodia.",
   "codeDevelopment": "Kehitysversio",
   "codeInvalid": "Muutettu – ei ladattu",
   "codeLabel": "Järjestelmän koodi",
   "codeVerified": "Varmennettu",
-  "codeVerifiedNote": "LordOS:n allekirjoittama · {count} osaa",
+  "codeVerifiedNote": "SoryOS:n allekirjoittama · {count} osaa",
   "cpu": "Suoritin",
   "cpuUnknown": "Tuntematon",
   "cpuValue": {
@@ -45,5 +45,5 @@
   "versionChannel": "Versio {v} · {channel}",
   "case": "Kotelo",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "Tuotenimet ja logot ovat omistajiensa tavaramerkkejä; LordOS ei ole sidoksissa niihin eivätkä ne ole hyväksyneet sitä. Logot ladataan vain pyynnöstä kunkin omistajan sivustolta, ja ne näytetään vain tässä tietokoneessa."
+  "trademarks": "Tuotenimet ja logot ovat omistajiensa tavaramerkkejä; SoryOS ei ole sidoksissa niihin eivätkä ne ole hyväksyneet sitä. Logot ladataan vain pyynnöstä kunkin omistajan sivustolta, ja ne näytetään vain tässä tietokoneessa."
 }

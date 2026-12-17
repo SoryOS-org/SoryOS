@@ -7,6 +7,9 @@ it boots straight into the desktop. It's for testing real hardware: the GPU (Int
 sound, Wi-Fi and displays. What it has been run on so far is in `HARDWARE-REPORT.md`. It is the first step of M8 (the
 installable image).
 
+The automated Debian 13 build and UEFI QEMU boot check are documented in [CI.md](CI.md).
+For a progressive local build with resource limits and resume support, see [BUILD-MANAGER.md](BUILD-MANAGER.md).
+
 | | |
 |---|---|
 | ![bios](iso-bios-boot.png) | ![uefi](iso-final/live-about.png) |
@@ -69,7 +72,7 @@ GRUB configuration on VM 123 with small test ISOs (kernel and initrd only):
 
 **Fix (0.8.1).** The theme's `terminal-font` is GRUB's fixed-width "GNU Unifont Regular 16"
 (the command line, the entry editor and boot messages; the menu items keep Inter), and on BIOS
-`grub.cfg` asks for `1024x768x32,800x600x32,auto` so the theme's layout fits (the crown no longer
+`grub.cfg` asks for `1024x768x32,800x600x32,auto` so the theme's layout fits (the mark no longer
 starts above the top edge). UEFI keeps `gfxmode=auto` (GOP, native mode). The theme
 (`tools/iso/grub/lordos/theme.txt`) is also the installed system's, so installed systems get the
 fix through the `lordos` package; their `/etc/default/grub` keeps `GRUB_GFXMODE=auto`, which is
@@ -181,7 +184,7 @@ Secure Boot, which has to be off as on amd64.
 
 ## Boot splash and boot menu
 
-From power-on to the login screen LordOS shows its own look: the boot menu, then the crown with a
+From power-on to the login screen SoryOS shows its own look: the boot menu, then the SoryOS mark with a
 progress bar, then the login screen (or the desktop, with autologin) without a black frame or console
 text in between.
 
@@ -190,8 +193,8 @@ text in between.
 | ![Boot menu](boot/iso-grub.png) | ![Boot splash](boot/iso-splash.png) |
 
 - **Boot menu:** the GRUB theme `tools/iso/grub/lordos/` (`theme.txt`, images and Inter as GRUB
-  fonts): the navy background, a small crown, the entries in the brand colours with the selected one
-  on a rounded violet band,. The ISO copies it to
+  fonts): the midnight-blue background, the SoryOS mark, and the entries in the brand colours with the selected one
+  on a rounded sky-blue band. The ISO copies it to
   `/boot/grub/themes/lordos/`; the package installs it in `/usr/share/grub/themes/lordos/` (on arm64
   too since 0.8.7) and the disk installer sets `GRUB_THEME` to it. The entries (English, Español, Português, Français,
   safe mode, copy to RAM) are the same as before; *Check this computer* joined them in 0.8.7, and the menu's height

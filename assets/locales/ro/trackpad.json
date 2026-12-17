@@ -18,7 +18,7 @@
   "mouse.primary.left": "Stânga",
   "mouse.primary.right": "Dreapta",
   "mouse.middlePaste": "Clicul din mijloc lipește",
-  "mouse.middlePasteHint": "Selectarea textului îl copiază, iar un clic din mijloc îl lipește acolo unde faceți clic, în LordOS și în aplicațiile Linux.",
+  "mouse.middlePasteHint": "Selectarea textului îl copiază, iar un clic din mijloc îl lipește acolo unde faceți clic, în SoryOS și în aplicațiile Linux.",
   "pad.title": "Trackpad",
   "noDevice": "Nu s-a găsit niciun trackpad pe acest computer. Aceste setări se aplică atunci când conectați unul.",
   "device": "{name} · {w} × {h} mm",

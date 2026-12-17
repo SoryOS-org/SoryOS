@@ -1,7 +1,7 @@
 <p align="center">
   <a href="https://lordos.org">
-    <img src="docs/brand/png/logo-horizontal-light-800.png#gh-light-mode-only" alt="LordOS" width="360">
-    <img src="docs/brand/png/logo-horizontal-dark-800.png#gh-dark-mode-only" alt="LordOS" width="360">
+    <img src="docs/brand/png/logo-horizontal-light-800.png#gh-light-mode-only" alt="SoryOS" width="360">
+    <img src="docs/brand/png/logo-horizontal-dark-800.png#gh-dark-mode-only" alt="SoryOS" width="360">
   </a>
 </p>
 

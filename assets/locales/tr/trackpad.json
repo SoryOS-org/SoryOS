@@ -18,7 +18,7 @@
   "mouse.primary.left": "Sol",
   "mouse.primary.right": "Sağ",
   "mouse.middlePaste": "Orta tık yapıştırır",
-  "mouse.middlePasteHint": "Metni seçmek onu kopyalar; orta tık da onu tıkladığınız yere yapıştırır. LordOS’ta ve Linux uygulamalarında geçerlidir.",
+  "mouse.middlePasteHint": "Metni seçmek onu kopyalar; orta tık da onu tıkladığınız yere yapıştırır. SoryOS’ta ve Linux uygulamalarında geçerlidir.",
   "pad.title": "İzleme Dörtgeni",
   "noDevice": "Bu bilgisayarda izleme dörtgeni bulunamadı. Bu ayarlar bir tane bağladığınızda uygulanır.",
   "device": "{name} · {w} × {h} mm",

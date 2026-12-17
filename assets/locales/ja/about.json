@@ -8,12 +8,12 @@
   "channelBeta": "ベータ",
   "channelDev": "開発版",
   "channelRc": "リリース候補",
-  "codeDevNote": "開発ビルド：システムコードは LordOS によって署名されていません。",
+  "codeDevNote": "開発ビルド：システムコードは SoryOS によって署名されていません。",
   "codeDevelopment": "開発ビルド",
   "codeInvalid": "変更あり — 読み込まれていません",
   "codeLabel": "システムコード",
   "codeVerified": "検証済み",
-  "codeVerifiedNote": "LordOS が署名 · {count} 個のコンポーネント",
+  "codeVerifiedNote": "SoryOS が署名 · {count} 個のコンポーネント",
   "cpu": "プロセッサ",
   "cpuUnknown": "不明",
   "cpuValue": {
@@ -43,5 +43,5 @@
   "versionChannel": "バージョン {v} · {channel}",
   "case": "ケース",
   "caseArgonV5": "Argon ONE V5",
-  "trademarks": "製品名およびロゴは各所有者の商標です。LordOS はそれらの所有者と提携しておらず、承認も受けていません。ロゴは要求があった場合にのみ各所有者のサイトからダウンロードされ、このコンピュータ上でのみ表示されます。"
+  "trademarks": "製品名およびロゴは各所有者の商標です。SoryOS はそれらの所有者と提携しておらず、承認も受けていません。ロゴは要求があった場合にのみ各所有者のサイトからダウンロードされ、このコンピュータ上でのみ表示されます。"
 }

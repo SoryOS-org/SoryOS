@@ -25,7 +25,7 @@
   "bytes": "{done}／{total}",
   "cancel": "取消",
   "dest": "目的地",
-  "destHelp": "外接磁碟（建議使用 ext4）或資料夾。備份會儲存在 LordOS-Backups 中。",
+  "destHelp": "外接磁碟（建議使用 ext4）或資料夾。備份會儲存在 SoryOS-Backups 中。",
   "volFree": "可用 {free}，共 {total} · {fs}",
   "noLinks": "不支援硬連結：每份備份都會佔用完整空間",
   "noDisks": "沒有已掛載的外接磁碟。請連接一個或選擇資料夾。",

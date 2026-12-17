@@ -26,7 +26,7 @@
   "bytes": "{done} sa {total}",
   "cancel": "Kanselahin",
   "dest": "Destinasyon",
-  "destHelp": "Isang external disk (inirerekomenda ang ext4) o isang folder. Itinatago ang mga backup sa LordOS-Backups.",
+  "destHelp": "Isang external disk (inirerekomenda ang ext4) o isang folder. Itinatago ang mga backup sa SoryOS-Backups.",
   "volFree": "{free} bakante sa {total} · {fs}",
   "noLinks": "walang hard link: buong espasyo ang kinukuha ng bawat backup",
   "noDisks": "Walang naka-mount na external disk. Magkonekta ng isa o pumili ng folder.",
