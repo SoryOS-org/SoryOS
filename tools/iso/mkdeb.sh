@@ -74,8 +74,8 @@
 #   /usr/share/fonts/truetype/lordos/     Inter and JetBrains Mono again, where fontconfig and Flatpak apps see them
 #   (not here: /usr/lib/lordos/assets/hwreport/, the signed tested-hardware snapshot, is the lordos-hwdata
 #   package from tools/iso/mkdeb-hwdata.sh, which this one Depends on; docs/BENCHMARK.md)
-#   /usr/lib/lordos/apt/lordos.sources    the signed LordOS repository on lordos.org (updates from the
-#                                         Store and apt; docs/UPDATES.md): postinst copies it to
+#   /usr/lib/lordos/apt/lordos.sources    the signed LordOS archive through the SoryOS APT gateway
+#                                         (updates from the Store and apt; docs/UPDATES.md): postinst copies it to
 #                                         /etc/apt/sources.list.d/ when missing, postrm removes it
 #   /usr/share/keyrings/lordos-archive-keyring.gpg   the key that signs that repository
 #   /usr/lib/lordos/migrate, migrations/  version-to-version system migrations, run by postinst
@@ -774,10 +774,15 @@ if [ "$1" = configure ] && command -v systemctl >/dev/null 2>&1; then
     if [ -d /run/systemd/system ]; then systemctl restart systemd-sysctl.service >/dev/null 2>&1 || true; fi
     if [ -d /run/systemd/system ]; then systemctl restart lord-fand.service >/dev/null 2>&1 || true; fi
 fi
-# the LordOS repository: added when missing, so an administrator's edit (Enabled: no) is kept; not a
-# conffile, so removing the package also removes it and apt keeps working (docs/UPDATES.md)
-if [ "$1" = configure ] && [ ! -e /etc/apt/sources.list.d/lordos.sources ] && [ -d /etc/apt/sources.list.d ]; then
-    install -m 644 /usr/lib/lordos/apt/lordos.sources /etc/apt/sources.list.d/lordos.sources
+# the signed LordOS archive: install when missing, and migrate only the old default URL on upgrade.
+# Keep administrator options such as Enabled: no and any other local edits (docs/UPDATES.md).
+if [ "$1" = configure ] && [ -d /etc/apt/sources.list.d ]; then
+    SOURCE=/etc/apt/sources.list.d/lordos.sources
+    if [ ! -e "$SOURCE" ]; then
+        install -m 644 /usr/lib/lordos/apt/lordos.sources "$SOURCE"
+    elif grep -Fqx 'URIs: https://lordos.org/apt' "$SOURCE"; then
+        sed -i 's#^URIs: https://lordos.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' "$SOURCE"
+    fi
 fi
 # pkexec reaches the session's authentication agent through lord-pkexec (docs/PRIVACY.md, "Authentication
 # for Linux apps"); the real one keeps its setuid bit under another name, and its updates land there

@@ -9,7 +9,9 @@ a server or VPS, and `apt` sees the same repository.
 
 | Piece | Where |
 |---|---|
-| The signed repository | `https://lordos.org/apt`, suite `stable`, component `main`, amd64 and arm64 |
+| The APT base URL | `https://soryos-apt-gateway.soryos621.workers.dev/`, suite `stable`, component `main`, amd64 and arm64 |
+| Signed metadata | GitHub Pages (`soryos-apt-pages`), signed by the LordOS archive key |
+| Package files | Immutable GitHub Release assets; the two Qwen model packages continue to download from LordOS |
 | Its source on every system | `/etc/apt/sources.list.d/lordos.sources` (deb822, `Signed-By:`) |
 | Its key on every system | `/usr/share/keyrings/lordos-archive-keyring.gpg` (in the `lordos` package) |
 | Building, signing and uploading it | `tools/release/apt-repo.sh` (on the maintainer's LordOS machine) |
@@ -22,7 +24,7 @@ a server or VPS, and `apt` sees the same repository.
 ## The repository
 
 ```
-https://lordos.org/apt/
+https://soryos-apt-gateway.soryos621.workers.dev/
   dists/stable/InRelease               signed (clear-signed Release)
   dists/stable/Release, Release.gpg    the same, with a detached signature
   dists/stable/main/binary-amd64/Packages(.xz, .gz)
@@ -33,13 +35,14 @@ https://lordos.org/apt/
   pool/main/l/lordos-disk-formats/lordos-disk-formats_<version>_<arch>.deb   (0.8.7) the Store's Disk Formats item
   pool/main/l/lordos-themes/lordos-themes_<version>[+t<N>]_all.deb   (0.8.9.6.3) Classic, Workspaces and Luna
   lordos.sources                       the same file the package installs
-https://lordos.org/keys/lordos-archive-keyring.gpg (.asc)   the public key
-https://lordos.org/apt-staging/        the same layout, for tests before anything goes live
+https://soryos-org.github.io/soryos-apt-pages/keyrings/lordos-archive-keyring.gpg   the public key
+https://lordos.org/apt-staging/        LordOS staging (separate from SoryOS stable)
 ```
 
 - **One suite, `stable`,** with every published release (until 1.0 every release is a beta, and the
-  betas are what users run). Origin and Label are `LordOS`. Test builds go to `apt-staging`, never to
-  `apt`. A `beta` suite can be added later for opt-in previews.
+  betas are what users run). Origin and Label are `LordOS`; the original signed metadata is served
+  through the SoryOS gateway. The SoryOS mirror does not publish a staging suite. LordOS's separate
+  `apt-staging` remains its own test repository. A SoryOS `testing` suite can be added later for opt-in previews.
 - **The pool only grows.** A published `.deb` is never replaced (`apt-repo.sh` refuses a version that
   already exists with other contents); the previous versions stay, so `apt install lordos=<version>`
   can go back. Versions follow dpkg's order, so a test build named `0.8.1~staging1` sorts after
@@ -99,6 +102,8 @@ at least one release before signing with it.
 
 - **The `lordos` package** carries the source as `/usr/lib/lordos/apt/lordos.sources`. Its
   `postinst` copies it to `/etc/apt/sources.list.d/lordos.sources` when that file is missing, and
+  migrates the exact old LordOS URI to the SoryOS gateway on upgrade. It leaves `Enabled: no` and
+  other administrator edits intact, and
   its `postrm` removes it with the package (otherwise `apt update` would fail on a repository whose
   key is gone). It is not a conffile: an administrator's change, such as `Enabled: no` to stop
   LordOS updates, is kept on every upgrade.
@@ -127,7 +132,7 @@ at least one release before signing with it.
 ```
 # /etc/apt/sources.list.d/lordos.sources
 Types: deb
-URIs: https://lordos.org/apt
+URIs: https://soryos-apt-gateway.soryos621.workers.dev/
 Suites: stable
 Components: main
 Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg

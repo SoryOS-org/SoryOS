@@ -14,6 +14,12 @@ In development (the latest release is 0.8.10.1-beta).
 
 ### Fixed
 
+- **APT updates use the SoryOS gateway.** The `lordos` package now configures the signed stable
+  archive through the deployed SoryOS APT Worker and migrates only the previous default LordOS URL
+  on upgrade, preserving `Enabled: no` and other local source edits. Debian 13 CI verified signed
+  `apt update` and installed `lordos-hwdata` through the gateway. The two Qwen model packages still
+  download from LordOS.
+
 - **microG's switch, from QA's real clicks on VM 156 (ws239).**
   - **Off removes microG or says it didn't (M-3):** the job now tries both removals whatever the first gave; Android is
     restarted after the choice goes off whatever the removal gave (the gate goes to 0 at once); the card says what is
