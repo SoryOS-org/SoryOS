@@ -123,7 +123,7 @@ jobs:
         run: |
           set -- /tmp/lordos-iso/out/*.deb
           test -f "$1"
-          gh release create "$PACKAGE_RELEASE_TAG" "$@" \
+          gh release create "$PACKAGE_RELEASE_TAG" "$@" --repo "$GITHUB_REPOSITORY" \
             --title "SoryOS packages $PACKAGE_RELEASE_TAG" \
             --notes "Signed Debian packages built from SoryOS commit $GITHUB_SHA."
           echo "PACKAGE_RELEASE_TAG=$PACKAGE_RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
