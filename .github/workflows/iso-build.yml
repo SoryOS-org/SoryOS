@@ -35,7 +35,7 @@ on:
       - '.github/workflows/iso-build.yml'
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: lordos-iso-${{ github.workflow }}-${{ github.ref }}
@@ -115,6 +115,18 @@ jobs:
           test -s "$iso"
           (cd "$(dirname "$iso")" && sha256sum "$(basename "$iso")" | tee "$(basename "$iso").sha256")
           (cd "$(dirname "$iso")" && sha256sum -c "$(basename "$iso").sha256")
+
+      - name: Publish built Debian packages for the APT mirror
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RELEASE_TAG: soryos-pkgs-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -- /tmp/lordos-iso/out/*.deb
+          test -f "$1"
+          gh release create "$PACKAGE_RELEASE_TAG" "$@" \
+            --title "SoryOS packages $PACKAGE_RELEASE_TAG" \
+            --notes "Signed Debian packages built from SoryOS commit $GITHUB_SHA."
+          echo "PACKAGE_RELEASE_TAG=$PACKAGE_RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
 
       - if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
