@@ -149,6 +149,23 @@ static void test_parser(void) {
     codesig_free(&m);
 }
 
+static void test_soryos_code_key(void) {
+    static const char j[] = "{\n  \"format\": 1,\n  \"kind\": \"lordos-system-code\",\n  \"version\": \"0.8.2\",\n  \"files\": [\n"
+        "    { \"path\": \"a/one.js\", \"size\": 20, \"sha256\": \"de580ed92cdfcb7e1a22b8ac694c1897c7c1d318719827a9f9326decec5eaf32\" },\n"
+        "    { \"path\": \"b.js\", \"size\": 18, \"sha256\": \"b473a420e89a7dc2963b167960539fb1a16aa4991392d7a948211557ef7bf5db\" }\n  ]\n}\n";
+    static const char sig[] = "ABxXn5AtdjLT1gnHzuXkJBILwrxbZ1ESr8xCPoNfwweSSH5DrZTSTfDBIWKrO90b9+i0+irBQK7+nhe+8a3ABw==\n";
+    CodeManifest m;
+    char err[160];
+#ifndef LORD_CODE_PUBKEY_HEX
+    CHECK(codesig_parse(j, strlen(j), sig, strlen(sig), codesig_release_key, &m, err, sizeof err) == 0 && m.signed_ok,
+          "SoryOS code signature accepted alongside legacy LordOS key");
+    codesig_free(&m);
+#else
+    CHECK(codesig_parse(j, strlen(j), sig, strlen(sig), codesig_release_key, &m, err, sizeof err) != 0,
+          "test-key build does not trust production SoryOS code key");
+#endif
+}
+
 /* ---- the process state against a real folder ---- */
 
 static char root[256];
@@ -964,6 +981,7 @@ int main(int argc, char **argv) {
     ed25519_public(s2, other_pub);
     test_sha256();
     test_parser();
+    test_soryos_code_key();
     test_root();
     test_versions();
     test_reload();

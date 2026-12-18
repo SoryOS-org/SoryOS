@@ -27,6 +27,13 @@ const uint8_t codesig_release_key[32] = {
     0xd9, 0xa8, 0xde, 0x07, 0x07, 0xf0, 0xf5, 0xad, 0xf3, 0xc2, 0x3e, 0x44, 0x4f, 0x5d, 0x39, 0xa0,
 };
 
+/* SoryOS code-signing key. New manifests use this key; the LordOS key above remains trusted for
+ * already installed manifests and other legacy release data. */
+const uint8_t codesig_soryos_key[32] = {
+    0x51, 0xe2, 0x42, 0x2d, 0x25, 0xc3, 0xba, 0x61, 0x3b, 0x49, 0xb8, 0x00, 0x14, 0xf9, 0xba, 0xc7,
+    0x2f, 0xcc, 0x1e, 0x04, 0x56, 0x61, 0xdb, 0x74, 0xad, 0xc6, 0x10, 0xff, 0xa7, 0x86, 0x0e, 0x13,
+};
+
 static void seterr(char *err, size_t n, const char *fmt, const char *a) {
     if (err && n) snprintf(err, n, fmt, a ? a : "");
 }
@@ -148,7 +155,12 @@ static int parse_any(const char *json, size_t len, const char *sig, size_t sigle
     if (sig) {
         uint8_t s[64];
         if (codesig_sig_decode(sig, siglen, s)) { seterr(err, errlen, "signature is not 64 bytes of base64%s", NULL); return -1; }
-        if (!ed25519_verify(pub, s, (const uint8_t *)json, len)) { seterr(err, errlen, "bad signature%s", NULL); return -1; }
+        int verified = ed25519_verify(pub, s, (const uint8_t *)json, len);
+#ifndef LORD_CODE_PUBKEY_HEX
+        /* Production accepts the legacy LordOS key and the new SoryOS code key during migration. */
+        if (!verified) verified = ed25519_verify(codesig_soryos_key, s, (const uint8_t *)json, len);
+#endif
+        if (!verified) { seterr(err, errlen, "bad signature%s", NULL); return -1; }
         out->signed_ok = 1;
     }
     JDoc d;

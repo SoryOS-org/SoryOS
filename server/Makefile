@@ -1625,7 +1625,7 @@ build/gen/lord_version.h: FORCE
 	@if cmp -s $@.new $@; then rm -f $@.new; else mv $@.new $@; fi
 build/obj/main.o build/obj/ui/js.o build/obj/ui/js_sys.o build/obj/ui/js_hw.o build/obj/term/pty.o build/obj/remote/sessiond.o: build/gen/lord_version.h
 # Verified system code (src/sec/codesig.c, docs/SIGNING.md "Verified system code"). RELEASE=1: a
-# release build, which only runs a manifest signed with the LordOS release key (no development mode).
+# release build, which only runs a signed manifest (legacy LordOS or SoryOS code key; no development mode).
 # CODE_PUBKEY=<64 hex>: a TEST build that trusts a throwaway key instead of the release key (VM tests
 # only; never for a release, and refused together with RELEASE=1).
 RELEASE ?= 0

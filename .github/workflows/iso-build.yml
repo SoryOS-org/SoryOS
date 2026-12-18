@@ -84,14 +84,26 @@ jobs:
           npm ci --no-audit --no-fund
           npm run build
 
+      - name: Sign SoryOS system-code manifests
+        env:
+          SORYOS_CODE_SIGNING_KEY_PEM: ${{ secrets.SORYOS_CODE_SIGNING_KEY_PEM }}
+        run: |
+          test -n "$SORYOS_CODE_SIGNING_KEY_PEM"
+          umask 077
+          printf '%s' "$SORYOS_CODE_SIGNING_KEY_PEM" > "$RUNNER_TEMP/soryos-code-signing-key.pem"
+          CODE_PUB="$PWD/tools/release/soryos-code.pub.pem" \
+            tools/release/sign-code.sh "$PWD" "$RUNNER_TEMP/soryos-code-signing-key.pem"
+
       - name: Fetch pinned helper sources
         run: |
           sh tools/tts/fetch-audiocpp.sh
           sh tools/upscale/fetch-ncnn.sh
           sh tools/stt/fetch-whispercpp.sh
+          mkdir -p /tmp/lordos-iso/out
+          sh tools/iso/mkdeb-rclone.sh /tmp/lordos-iso/out amd64
 
       - name: Build LordOS native components
-        run: make -C server -j"$(nproc)"
+        run: make -C server RELEASE=1 -j"$(nproc)"
 
       - name: Build live ISO with the project builder
         run: tools/iso/build.sh /tmp/lordos-iso

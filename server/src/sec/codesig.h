@@ -4,11 +4,11 @@
  * The JavaScript that LordOS runs as its own code — the theme bundles (the shell, the SDK, the
  * runtime and every native app), the login screen, the app host of isolated apps and the system
  * apps in assets/sysapps — is listed with its size and SHA-256 in <root>/code-manifest.json, and
- * that file is signed with the LordOS release key (Ed25519) in <root>/code-manifest.sig (base64 of
+ * that file is signed with the SoryOS system-code key (Ed25519) in <root>/code-manifest.sig (base64 of
  * the 64-byte signature over the exact bytes of the manifest). <root> is the folder that holds
  * assets/ and themes/ (/usr/lib/lordos when installed).
  *
- * lord-server checks the signature at the start of each process, with the public key compiled in, and the hash
+ * lord-server checks the signature at the start of each process, with the SoryOS or legacy LordOS public key compiled in, and the hash
  * of every file before it runs it: codesig_load() reads the file from one descriptor (opened under
  * <root>, never following a link out of it), hashes exactly the bytes it read and returns those same
  * bytes, so what is checked is what runs (no TOCTOU).
@@ -144,8 +144,10 @@ typedef struct { char path[CODE_PATH_MAX + 1]; char reason[96]; int reported; } 
 int codesig_refused_count(void);
 CodeRefusal *codesig_refused(int i);
 
-/* The LordOS release key (tools/release/lordos-release.pub.pem), raw 32 bytes. */
+/* Legacy LordOS release key, kept so existing installs and signed catalogs/images remain trusted. */
 extern const uint8_t codesig_release_key[32];
+/* SoryOS code-signing key for new system-code manifests. */
+extern const uint8_t codesig_soryos_key[32];
 /* The key this build trusts: the release key, or a test build's CODE_PUBKEY. */
 const uint8_t *codesig_key(void);
 

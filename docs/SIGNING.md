@@ -143,6 +143,16 @@ one, the **development** key:
 - its **private key is NOT in the repository**: it lives on the development machine, in
   `~/.config/lordos-dev/lordos-dev.key` (permissions 600). **Do not commit private keys.**
 
+### SoryOS system-code key
+
+New system-code manifests are signed with the SoryOS Ed25519 key. Its public key is
+`tools/release/soryos-code.pub.pem`, embedded in production builds as an additional trusted key. The legacy LordOS
+release public key remains trusted so already-installed systems and historical releases continue to validate.
+The private key is kept outside the repository at
+`~/.config/soryos-release/soryos-code-ed25519.key.pem` (mode 0600) and supplied to the release workflow as the
+`SORYOS_CODE_SIGNING_KEY_PEM` secret. It signs only `code-manifest.json` and package code manifests; the APT archive
+has its own OpenPGP signing key, and legacy release checks and catalogs continue to use their established keys.
+
 For a public release, the final key is added to `keys.h` and the development one is removed.
 
 ### Release files
