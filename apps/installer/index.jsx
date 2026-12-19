@@ -785,6 +785,7 @@ function Summary() {
 function dryText(w, tr) {
   const role = (r) => mountName(ROLE_MOUNT[r] || r, tr);
   switch (w.op) {
+    case 'wipe': return (w.argv || []).map((x) => String(x).replace(/^\/usr\/s?bin\//, '')).join(' ');
     case 'table': return tr('installer.dry.table', { cmd: (w.argv || []).map((x) => String(x).replace(/^\/usr\/s?bin\//, '')).join(' ') });
     case 'format': return w.erases ? tr('installer.dry.formatErases', { dev: w.dev, fs: fsName(w.fs), mount: role(w.role), erases: w.erases }) : tr('installer.dry.format', { dev: w.dev, fs: fsName(w.fs), mount: role(w.role) });
     case 'copy': return tr('installer.dry.copy', { dev: w.dev });
