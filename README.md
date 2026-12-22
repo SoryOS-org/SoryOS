@@ -54,7 +54,7 @@ started ([`results/0.8.5-beta/vmware-fusion`](results/0.8.5-beta/vmware-fusion))
 
 ## Get SoryOS
 
-The current SoryOS beta is **0.8.10.2**, matching `package.json`. Its ISO has been built and installed on the maintainer's PC. Public download links for this fork will be added when they are available. See [`docs/ISO.md`](docs/ISO.md) to build an image and [`docs/SIGNING.md`](docs/SIGNING.md) for the inherited signing design.
+The current SoryOS beta is **0.8.10.3**, matching `package.json`. It is published as signed core `.deb` packages (no ISO built for this version). Public download links for this fork will be added when they are available. See [`docs/ISO.md`](docs/ISO.md) to build an image and [`docs/SIGNING.md`](docs/SIGNING.md) for the inherited signing design.
 
 Status: **beta**. See [`CHANGELOG.md`](CHANGELOG.md) and [`docs/ROADMAP.md`](docs/ROADMAP.md).
 

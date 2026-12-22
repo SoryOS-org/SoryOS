@@ -10,7 +10,7 @@ of the matching [GitHub release](https://github.com/lordbasex/LordOS/releases), 
 
 ## [Unreleased]
 
-Current SoryOS beta build: **0.8.10.2** (the version in `package.json`), built as an ISO and installed on the maintainer's PC. Earlier LordOS release entries below are retained as project history.
+Current SoryOS beta build: **0.8.10.3** (the version in `package.json`), published as signed core `.deb` packages from the packages-only release workflow (no ISO built for this version). Earlier LordOS release entries below are retained as project history.
 
 ### Fixed
 

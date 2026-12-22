@@ -5,7 +5,7 @@ Read this file before changing this repository. It records the repository's curr
 ## Project identity and version
 
 - This checkout is the SoryOS continuation/fork. Use **SoryOS** in new user-facing documentation, app text, and branding. Existing technical identifiers such as `lord-server`, `lordos`, `@lordos/sdk`, `~/.config/lordos`, and protocol names are compatibility interfaces: do not rename them as a cosmetic cleanup.
-- The repository release version is `0.8.10.2`, and its channel is `beta`, as declared in the root `package.json`. Treat that file as the source of truth for the repository version. Do not infer the version from a built ISO, another package, a changelog heading, or an individual app manifest.
+- The repository release version is `0.8.10.3`, and its channel is `beta`, as declared in the root `package.json`. Treat that file as the source of truth for the repository version. Do not infer the version from a built ISO, another package, a changelog heading, or an individual app manifest.
 - App versions in `apps/<id>/manifest.json` are separate from the OS release version. Change an app's version when its own code changes, following `apps/README.md` and `tools/app-versions.mjs`.
 - Preserve the SoryOS names, logos, and assets already in this fork. Do not restore upstream public names or logos while working on internal compatibility code.
 
