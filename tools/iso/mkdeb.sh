@@ -768,6 +768,8 @@ Description: desktop environment for Debian GNU/Linux, built from scratch
  lordos.service service (lord-sessiond) that starts it on tty1. Remote desktop
  (browser, port 5673) ships turned off.
 C
+# An empty BREAKS_LINE in the explicitly compatible partial-release mode must not leave a paragraph separator in control.
+sed -i '/^$/d' "$PKG/DEBIAN/control"
 # lordos.service is enabled by hand (the ISO does it; on an installed system the user decides).
 # lord-fand.service is always enabled (and started on a running system): fans need no choice.
 cat > "$PKG/DEBIAN/postinst" <<'C'

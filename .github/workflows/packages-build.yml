@@ -130,7 +130,8 @@ jobs:
           test -s "$out/lordos_${version}_${arch}.deb"
           test "$(dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Package)" = lordos
           test "$(dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Version)" = "$version"
-          if dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Breaks | grep -Eq 'lordos-(themes|machines|databases)'; then
+          breaks="$(dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Breaks 2>/dev/null || true)"
+          if printf '%s\n' "$breaks" | grep -Eq 'lordos-(themes|machines|databases)'; then
             echo 'partial lordos package must not break compatible companion packages' >&2
             exit 1
           fi
