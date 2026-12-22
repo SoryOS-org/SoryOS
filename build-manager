@@ -3,9 +3,10 @@ ROOT=$(CDPATH= cd -- "$(dirname -- "$0")" && pwd)
 if [ -f /etc/slitaz-release ] && [ -x /usr/local/sbin/lordos-build-manager-enter ]; then
 	set -- "${@:-help}"
 	case "$#:$1" in
-		1:help|1:--help|1:-h|1:plan|1:doctor|1:run|1:resume|1:status|1:clean|1:qemu) ;;
-		2:logs) case "$2" in frontend|sources|native|iso) ;; *) echo 'Étape logs inconnue.' >&2; exit 2 ;; esac ;;
-		*) echo 'Usage Debian depuis SliTaz : ./build-manager {plan|doctor|run|resume|status|logs <étape>|qemu|clean}' >&2; exit 2 ;;
+		1:help|1:--help|1:-h|1:plan|1:doctor|1:run|1:resume|1:packages|1:packages-status|1:status|1:clean|1:qemu) ;;
+		2:plan) [ "$2" = packages ] || { echo 'Usage : ./build-manager plan [packages]' >&2; exit 2; } ;;
+		2:logs) case "$2" in frontend|sources|native|iso|packages) ;; *) echo 'Étape logs inconnue.' >&2; exit 2 ;; esac ;;
+		*) echo 'Usage Debian depuis SliTaz : ./build-manager {plan [packages]|doctor|run|resume|packages|packages-status|status|logs <étape>|qemu|clean}' >&2; exit 2 ;;
 	esac
 	STATUS=$(mktemp /tmp/lordos-build-manager.XXXXXX) || exit 1
 	chmod 600 "$STATUS"

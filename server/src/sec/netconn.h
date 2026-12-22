@@ -21,7 +21,7 @@
 
 #include <sys/socket.h>
 
-typedef enum { NC_MAIL = 0, NC_PRINT = 1, NC_LISTS = 2, NC_LAN = 3, NC_SQL = 4, NC_WEATHER = 5, NC_FLATHUB = 6, NC_STORE = 7, NC_ANDROID_STORE = 8, NC_COUNT } NcComponent;
+typedef enum { NC_MAIL = 0, NC_PRINT = 1, NC_LISTS = 2, NC_LAN = 3, NC_SQL = 4, NC_WEATHER = 5, NC_FLATHUB = 6, NC_STORE = 7, NC_ANDROID_STORE = 8, NC_AI = 9, NC_COUNT } NcComponent;
 
 /* The connector's name ("mail", "print", "lists", "lan", "sql", "weather", "flathub", "store", "android-store"), the same as
  * its firewall id after "lordos:". (2026-12-08) "android-store": the Store's Android section's downloads from the two F-Droid-

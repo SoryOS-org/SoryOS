@@ -1701,9 +1701,10 @@ loop's guards dropped a step, the question is preceded by one fixed sentence for
 `sdk/almahandsmodel.js` `runAlmaHands`. Each piece is a look or a proposal through the same `call` and `confirm` as
 before: nothing runs that was not asked, and no tool was added.
 
-- **It looks first itself.** The windows, then the window in front (two looks, counted as steps like any other, shown
-  in the panel, in the trail as Alma's). The first is what opens the order in lord-server (`almaStep` with the order's
-  text: "The three natives"). The model's first answer can then already be the act or the answer.
+- **It looks only when the order needs it.** A greeting or a general question goes to the model without reading any
+  open window. For a task about the desktop, the model can ask for `windows`, `read_window` or `find`; the first such
+  look opens the order in lord-server (`almaStep` with the order's text: "The three natives"). Each requested look is
+  still checked by lord-server and shown in the panel and audit trail.
 - **The model reads a short view, not the tree** (`compactTree`, `compactWindows`, `compactFind`). Of a window: its
   own controls that have a ref and a name, as `ref_7 button "New Note"`, a state in words (`(selected)`, `(on)`,
   `(off)`), a field's value; a switch, a field or a pop-up that has no name of its own takes **the text on its row**
@@ -2237,7 +2238,8 @@ Said plainly:
   once, on a machine other work was loading; "after" ran with 4 threads, one model at a time, on a quiet machine (the
   maintainer's limit of 2026-12-05). Median time of an order, before → after: 1.7B 39 → 26 s, 26 → 30 s, 29 → 36 s,
   30 → 31 s and 21 → 43 s for the five sets in the order above; 4B 54 → 62 s, 41 → 56 s, 55 → 67 s, 44 → 58 s and
-  33 → 90 s. An order that ends with a question takes the loop's two looks and one answer of the model.
+  33 → 90 s. An order that ends with a question takes one answer of the model and no window reads unless its wording
+  asks about the desktop.
 - One run per cell, one machine, a model that is not deterministic.
 
 ### Alma is lord-server's own client

@@ -348,7 +348,9 @@ See [RELEASING.md](RELEASING.md), "lordos-themes".
   not older (dpkg's order) than the one in use. Each pair on disk is read at most once, reads are at
   least a second apart, and at most 32 manifests replace the login one in a session. Otherwise the
   manifest read before stays and the refusal says why. The bundle is checked once more with the bytes
-  already read. A development session (unsigned manifest) never reads a changed one: log in again.
+  already read. A development session (unsigned manifest) normally never reads a changed one. The local
+  `run-dev-desktop.sh` launcher explicitly enables live loading of rebuilt bundles for non-release development builds;
+  release builds and sessions with a verified manifest cannot enable that path.
 - **Per bundle, lazily, when it is loaded:** the file is opened under the LordOS folder with
   `openat2(RESOLVE_BENEATH)` (no `..`, no link out of it), read whole from that one descriptor, and
   the SHA-256 of **exactly those bytes** is compared with the manifest; the same buffer is what

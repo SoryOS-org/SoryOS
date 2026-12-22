@@ -1,14 +1,17 @@
 {
   "about": "Over SoryOS",
+  "alma": "Alma",
+  "androidstart": "Android-apps",
   "appabout": "Over de app",
   "backup": "Reservekopieën",
   "calculator": "Rekenmachine",
   "calendar": "Agenda",
-  "cleaner": "Opruimen",
   "camera": "Camera",
   "characters": "Emoji en symbolen",
+  "cleaner": "Opruimen",
   "clock": "Klok",
   "contacts": "Contacten",
+  "databases": "Databases",
   "disks": "Schijven",
   "editor": "Teksteditor",
   "files": "Bestanden",
@@ -32,10 +35,8 @@
   "screenshots": "Schermafbeeldingen",
   "settings": "Instellingen",
   "store": "Store",
+  "studio": "SoryOS Studio",
   "sysinfo": "Systeeminformatie",
   "sysprobe": "Sandboxtest",
-  "terminal": "Terminal",
-  "databases": "Databases",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android-apps"
+  "terminal": "Terminal"
 }

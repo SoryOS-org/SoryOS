@@ -1,14 +1,17 @@
 {
   "about": "关于 SoryOS",
+  "alma": "Alma",
+  "androidstart": "Android 应用",
   "appabout": "关于应用",
   "backup": "备份",
   "calculator": "计算器",
   "calendar": "日历",
-  "cleaner": "清理",
   "camera": "相机",
   "characters": "表情符号与符号",
+  "cleaner": "清理",
   "clock": "时钟",
   "contacts": "通讯录",
+  "databases": "数据库",
   "disks": "磁盘",
   "editor": "文本编辑器",
   "files": "文件",
@@ -32,10 +35,8 @@
   "screenshots": "截屏",
   "settings": "设置",
   "store": "商店",
+  "studio": "SoryOS Studio",
   "sysinfo": "系统信息",
   "sysprobe": "沙盒测试",
-  "terminal": "终端",
-  "databases": "数据库",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android 应用"
+  "terminal": "终端"
 }

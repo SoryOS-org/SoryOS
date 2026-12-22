@@ -35,6 +35,9 @@ export * as handsAuditModel from './handsauditmodel.js';
 import { HandsPrompt, HandsApprove, HandsConfirm, HandsBanner, HandsCursor } from './hands.jsx';
 import { AlmaPanel } from './almapanel.jsx';
 export { openAlmaPanel, closeAlmaPanel } from './almahands.js';
+// Alma's standalone app uses the same Hands agent, state and approval path as the desktop panel.
+export { almaHands, startAlmaOrder, answerAlmaCard, stopAlma, forgetAlmaQuestion, newAlmaConversation, almaHandsModel } from './almahands.js';
+export { ALMA_TOOLS, ALMA_ORDER_MAX } from './almahandsmodel.js';
 // Hands in an isolated system app's own process (runtime/app-host.js __lordHandsApp)
 export { appAnswer as handsAppAnswer } from './handsappmodel.js';
 export { handsEvent } from './handsevent.js';
@@ -52,6 +55,9 @@ export { dictation, dictationAvailable, dictationModels, startDictation, stopDic
 export { dictateLang, dictateView, dictateClock, insertDictation, dictateErrorKey, DICTATE_MAX_SECONDS } from './dictatemodel.js';
 // Sentinela, the process guard (docs/SENTINELA.md): its models, its rules and its session service
 export { LLM_MODELS, ENGINE_PACKAGE, llmModel, llmHandsModel, packagesForModel, llmPackageOk } from './llmcatalog.js';
+export { LLM_CLOUD_PROVIDERS, llmCloudModelId, llmCloudModelParts, llmCloudProvider } from './llmcloud.js';
+export { refreshCloudCatalog } from './sentinela.js';
+export { SecretField, storeSecret } from './secretfield.jsx';
 export { TRIGGERS, ACTIONS, SENTINELA_DEFAULTS, factLines, presentAlert, INVESTIGATE_ACTIONS, RISKS } from './sentinelamodel.js';
 export { VM_ACTIONS, vmWhy, vmFactLines } from './sentinelavm.js';
 export {

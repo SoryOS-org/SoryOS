@@ -1,6 +1,6 @@
 // Settings → Artificial intelligence (0.8.9.6.2): a store around Alma (docs/AI.md). At the top Alma with the chain of
-// its pieces (Ear → Brain → Voice → Eyes → Hands, each ✓ when installed; the Hands when they are turned on) and "Talk
-// to Alma", disabled until the Ear and Alma's own agent exist (Hands serves outside agents such as Claude Code); then a
+// its pieces (Ear → Brain → Voice → Eyes → Hands, each ✓ when installed; the Hands when they are turned on) and a link
+// to Alma's app; then a
 // search with the filters All, Installed and one per capability (each with its count); "What Alma can do": the
 // functions of the one brain with their level (✨ Writing, Sentinela and Hands work today and open their own pages; the
 // others are "coming soon"); the capabilities as cards (Brain, Ear, Voice, Vision, Image; Vision counts its reading
@@ -22,13 +22,14 @@
 // small, turbo and base. The pure parts are sdk/aistore.js.
 import {
   View, Text, Image, Button, Toggle, Segmented, Dropdown, TextInput, SearchField, WindowSheet, useWindowSheetArea, FilePicker, ScrollView, Alma, useTheme, useLocale,
-  tOptional, useSettings, useStore, useKeyboard, direction, media, admin, formatBytes, spacing, typeScale, settings,
+  tOptional, useSettings, useStore, useKeyboard, direction, media, admin, formatBytes, spacing, typeScale, settings, openUrl,
   VOICE_DEFAULTS, speakAvailable, previewVoice, tryVoice, player as voicePlayer, VOICE_LANGS, voiceLabel, voicePackage, modelPackage, hasVoice,
   PREVIEWS_PACKAGE, scanVoices, installVoices, removeVoices, packagesFor, voiceConf, setVoiceConf, addOwnVoice, removeOwnVoice, ownVoiceName,
   takeName, errorText, fs, LLM_MODELS, packagesForModel, sentinelaEngine, sentinelaPrefs, setSentinelaPrefs, refreshSentinelaEngine, installLlm, setBrainBackend, setBrainThreads, Slider,
   removeLlm, almaReady, translateWithAlma, ENGINE_PACKAGE, writingChoice, writingEnabled, setWritingOn,
   upscaleModels, enhanceImage, openFileWithApps, dictationModels,
-  handsStatus,
+  handsStatus, almaHandsModel, wm,
+  LLM_CLOUD_PROVIDERS, refreshCloudCatalog, SecretField, storeSecret, keyring,
 } from '@lordos/sdk';
 import { useEffect, useRef, useState } from 'react';
 import {
@@ -48,6 +49,59 @@ const BACKENDS = ['auto', 'cpu', 'gpu'];
 const QUALITIES = ['auto', 'standard', 'hd'];
 const CARD = 200, GAP = 12, FN_CARD = 190;
 const SYS_VOICE = '/usr/share/lordos/voice', LLM_DIR = '/usr/share/lordos/llm', ESRGAN_DIR = '/usr/share/lordos/ai/esrgan';
+
+function CloudBrain() {
+  const { t: tr } = useLocale();
+  const theme = useTheme();
+  const s = useStore(settings);
+  const [provider, setProvider] = useState('gemini');
+  const [busy, setBusy] = useState(false);
+  const [again, setAgain] = useState(0);
+  const [hasKey, setHasKey] = useState(false);
+  const [error, setError] = useState('');
+  const catalogs = (s.brain || {}).cloudCatalogs || {};
+  const models = catalogs[provider]?.models || [];
+  const entry = LLM_CLOUD_PROVIDERS.find((x) => x.id === provider);
+  const service = `ai-provider-${provider}`;
+  const where = { owner: 'settings', service, account: '', label: `${entry?.name || provider} API key` };
+  useEffect(() => {
+    let live = true;
+    keyring.list('settings').then((items) => { if (live) setHasKey(items.some((x) => x.service === service && (x.account || '') === '')); }).catch(() => { if (live) setHasKey(false); });
+    return () => { live = false; };
+  }, [provider, again]);
+  const selectModel = (id) => setSentinelaPrefs({ model: id });
+  const refresh = async () => {
+    setBusy(true); setError('');
+    try { await refreshCloudCatalog(provider); }
+    catch (e) { setError(e?.message || 'Provider request failed'); }
+    setBusy(false);
+  };
+  const saveKey = (handle) => {
+    if (!handle || !storeSecret(handle, where)) { setError('The key could not be saved in the system keyring.'); return; }
+    setError(''); setHasKey(true); setAgain((n) => n + 1);
+  };
+  const removeKey = async () => {
+    try { await keyring.remove('settings', { service, account: '' }); setHasKey(false); if (String(sentinelaPrefs().model || '').startsWith(`cloud.${provider}.`)) setSentinelaPrefs({ model: null }); setError(''); }
+    catch (e) { setError(e?.message || 'Could not remove key'); }
+  };
+  return (
+    <View style={{ gap: 8, padding: 12, borderRadius: 10, border: `1px solid ${theme.separator}`, backgroundColor: theme.control }}>
+      <Text style={{ fontSize: typeScale.body, fontWeight: 600, color: theme.text }}>{tr('settings.aiCloud.title')}</Text>
+      <Text style={{ fontSize: typeScale.caption, color: theme.textDim }}>{tr('settings.aiCloud.description')}</Text>
+      <Dropdown value={provider} onChange={(id) => { setProvider(id); setError(''); }} width={230} options={LLM_CLOUD_PROVIDERS.map((x) => [x.id, x.name])} />
+      <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8, flexWrap: 'wrap' }}>
+        <SecretField key={`${provider}-${again}`} again={again} placeholder={tr('settings.aiCloud.apiKey')} onSubmit={saveKey} style={{ width: 240 }} />
+        <Text style={{ fontSize: typeScale.caption, color: hasKey ? tint.ok : theme.textDim }}>{hasKey ? tr('settings.aiCloud.saved') : tr('settings.aiCloud.required')}</Text>
+        {hasKey ? <Button onClick={removeKey} label={tr('settings.ai.remove')} /> : null}
+        <Button disabled={!hasKey || busy} onClick={refresh} label={busy ? tr('settings.aiCloud.loading') : tr('settings.aiCloud.load')} />
+      </View>
+      <Dropdown disabled={!models.length} value={models.some((m) => m.id === sentinelaPrefs().model) ? sentinelaPrefs().model : ''}
+        onChange={selectModel} width={360} options={[[ '', tr('settings.aiCloud.choose') ], ...models.map((m) => [m.id, `${m.name}${m.free ? ' · free' : ''}`])]} />
+      {error ? <Text style={{ fontSize: typeScale.caption, color: tint.error }}>{error}</Text> : null}
+      {entry ? <Text onClick={() => openUrl(entry.keyUrl)} style={{ fontSize: typeScale.caption, color: theme.accent }}>{tr('settings.aiCloud.getKey', { provider: entry.name })}</Text> : null}
+    </View>
+  );
+}
 const userVoice = () => `${fs.home()}/.local/share/lordos/voice`;
 // the recorded samples (lordos-voice-previews), where say looks for them: the person's voice folder, then the system's
 const hasPreviews = () => [userVoice(), SYS_VOICE].some((root) => { try { return !!fs.stat(`${root}/previews/es/lola.wav`); } catch (e) { return false; } });
@@ -216,6 +270,8 @@ function Grid({ list, avail, ctx }) {
 function AlmaHero({ st, width }) {
   const t = useTheme();
   const { t: tr } = useLocale();
+  const handState = useStore(handsStatus);
+  const model = almaHandsModel();
   const narrow = width < 560;
   const arrow = direction() === 'rtl' ? '←' : '→';
   return (
@@ -244,8 +300,12 @@ function AlmaHero({ st, width }) {
         </View>
         <Text style={{ fontSize: typeScale.caption, color: t.textDim, textAlign: 'start' }}>{tr('settings.aiStore.alma.ready', { ready: st.ready, total: st.total })}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.s, marginTop: 2 }}>
-          <Button primary small disabled={!st.canTalk} label={tr('settings.aiStore.alma.talk')} onClick={() => {}} />
-          {!st.canTalk ? <Text style={{ flex: 1, minWidth: 200, fontSize: typeScale.caption, color: t.textDim, lineHeight: 1.35, textAlign: 'start' }}>{tr('settings.aiStore.alma.talkSoon')}</Text> : null}
+          <Button primary small label={tr('settings.aiStore.alma.talk')} onClick={() => wm.open('alma')} />
+          {!handState.on || !handState.alma?.use || !model ? (
+            <Text style={{ flex: 1, minWidth: 200, fontSize: typeScale.caption, color: t.textDim, lineHeight: 1.35, textAlign: 'start' }}>
+              {!model ? tr('hands.settings.almaNeedsModel') : tr('hands.settings.almaUseHint')}
+            </Text>
+          ) : null}
         </View>
       </View>
     </View>
@@ -761,7 +821,9 @@ function Footer({ ctx, width }) {
           {line(tr('settings.aiStore.foot.eyeCpu'))}
         </>
       ))}
-      {box(tr('settings.aiStore.foot.privacy'), line(tr('settings.aiStore.foot.privacyText')))}
+      {box(tr('settings.aiStore.foot.privacy'), line(String(sentinelaPrefs().model || '').startsWith('cloud.')
+        ? tr('settings.aiCloud.disclosure')
+        : tr('settings.aiStore.foot.privacyText')))}
     </View>
   );
 }
@@ -991,7 +1053,7 @@ export function AISettings({ alert }) {
       <View style={{ gap: 20 }}>
         <Crumb here={capName(view)} onBack={() => setView(null)} />
         <CapHeader cap={view} />
-        {view === 'brain' ? <Note>{tr('settings.aiStore.brainNote')}</Note> : null}
+        {view === 'brain' ? <><Note>{tr('settings.aiStore.brainNote')}</Note><CloudBrain /></> : null}
         {view === 'voice' ? <VoicePage ctx={ctx} avail={avail} /> : <Grid list={list} avail={avail} ctx={ctx} />}
         {view === 'voice' ? (
           <>
@@ -1045,6 +1107,7 @@ export function AISettings({ alert }) {
             <View key={c} style={{ gap: 10 }}>
               <Head title={capName(c)} sub={tr(`settings.aiStore.tech.${c}`)}
                 accessory={<Link label={es.length > cut ? tr('settings.aiStore.seeAll', { count: es.length }) : tr('settings.aiStore.open')} onClick={() => setView(c)} />} />
+              {c === 'brain' ? <CloudBrain /> : null}
               <Grid list={list.slice(0, cut)} avail={avail} ctx={ctx} />
             </View>
           );

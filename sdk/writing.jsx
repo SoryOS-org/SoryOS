@@ -40,12 +40,15 @@ settings.subscribe(serveTerminal);
 export function writingReady() {
   const a = api();
   if (!a) return null;
+  const chosen = (settings.get().sentinela || {}).model;
+  const cloud = Object.values((settings.get().brain || {}).cloudCatalogs || {}).flatMap((v) => Array.isArray(v && v.models) ? v.models : []);
+  if (cloud.some((m) => m.id === chosen)) return writingEnabled(writingChoice(), true) ? chosen : null;
   // an isolated system app: lord-server says the model (the shell's choice and switch), the person's switch is checked too
   if (a.appMode) { if (!writingOn()) return null; try { return a.ready() || null; } catch (e) { return null; } }
   const e = engine();
   let available = false, models = [];
   try { available = !!e?.available(); models = e?.models() || []; } catch (err) { available = false; }
-  return writingModel({ on: writingEnabled(writingChoice(), models.length > 0), available, models, chosen: (settings.get().sentinela || {}).model });
+  return writingModel({ on: writingEnabled(writingChoice(), models.length > 0), available, models, chosen });
 }
 
 // The ✨ AI row for a field's menu, or null when it isn't offered. open(action, target) opens the panel.

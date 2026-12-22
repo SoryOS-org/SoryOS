@@ -1,14 +1,17 @@
 {
   "about": "حول SoryOS",
+  "alma": "Alma",
+  "androidstart": "تطبيقات Android",
   "appabout": "حول التطبيق",
   "backup": "النسخ الاحتياطية",
   "calculator": "الآلة الحاسبة",
   "calendar": "التقويم",
-  "cleaner": "المنظّف",
   "camera": "الكاميرا",
   "characters": "الرموز التعبيرية والرموز",
+  "cleaner": "المنظّف",
   "clock": "الساعة",
   "contacts": "جهات الاتصال",
+  "databases": "قواعد البيانات",
   "disks": "الأقراص",
   "editor": "محرر النصوص",
   "files": "الملفات",
@@ -32,10 +35,8 @@
   "screenshots": "لقطات الشاشة",
   "settings": "الإعدادات",
   "store": "المتجر",
+  "studio": "SoryOS Studio",
   "sysinfo": "معلومات النظام",
   "sysprobe": "اختبار العزل",
-  "terminal": "الطرفية",
-  "databases": "قواعد البيانات",
-  "studio": "SoryOS Studio",
-  "androidstart": "تطبيقات Android"
+  "terminal": "الطرفية"
 }

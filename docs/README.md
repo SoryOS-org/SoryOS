@@ -1,11 +1,11 @@
-# LordOS documentation
+# SoryOS documentation
 
-LordOS is a free GNU/Linux distribution based on Debian 13, with its own desktop environment:
+SoryOS is a free GNU/Linux distribution fork based on Debian 13, with its own desktop environment:
 a display server and Wayland compositor written in C, its own interface engine, and native apps.
 This folder documents how it works, how to build it and how to verify it. Start with the
 [paper](PAPER.md) for the big picture, or [ARCHITECTURE.md](ARCHITECTURE.md) for the technical map.
 
-Website: [lordos.org](https://lordos.org) · Brand kit: [LORDOS-BRAND.md](LORDOS-BRAND.md)
+Brand guide: [SoryOS identity](LORDOS-BRAND.md)
 
 ## Start here
 

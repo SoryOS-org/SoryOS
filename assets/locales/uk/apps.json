@@ -1,14 +1,17 @@
 {
   "about": "Про SoryOS",
+  "alma": "Alma",
+  "androidstart": "Застосунки Android",
   "appabout": "Про програму",
   "backup": "Резервні копії",
   "calculator": "Калькулятор",
   "calendar": "Календар",
-  "cleaner": "Очищення",
   "camera": "Камера",
   "characters": "Емодзі та символи",
+  "cleaner": "Очищення",
   "clock": "Годинник",
   "contacts": "Контакти",
+  "databases": "Бази даних",
   "disks": "Диски",
   "editor": "Текстовий редактор",
   "files": "Файли",
@@ -32,10 +35,8 @@
   "screenshots": "Знімки екрана",
   "settings": "Налаштування",
   "store": "Крамниця",
+  "studio": "SoryOS Studio",
   "sysinfo": "Інформація про систему",
   "sysprobe": "Перевірка пісочниці",
-  "terminal": "Термінал",
-  "databases": "Бази даних",
-  "studio": "SoryOS Studio",
-  "androidstart": "Застосунки Android"
+  "terminal": "Термінал"
 }

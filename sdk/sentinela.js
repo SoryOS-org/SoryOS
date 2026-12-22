@@ -52,6 +52,7 @@ const ALERTS = '.local/share/lordos/sentinela/alerts.json';
 
 export const sentinelaAlerts = createStore([]);
 export const sentinelaEngine = createStore({ available: false, models: [], state: null });
+const modelReady = (model, engine) => !!model && engine.models.some((m) => m.id === model) && (engine.available || String(model).startsWith('cloud.'));
 
 const api = () => (typeof lord !== 'undefined' && lord.sentinela) || null;
 export const sentinelaPrefs = (s = settings.get()) => {
@@ -108,8 +109,37 @@ export function refreshSentinelaEngine() {
   const a = api();
   let v = { available: false, models: [], state: null };
   if (a) { try { v = { available: !!a.available(), models: a.models() || [], state: a.state() }; } catch (e) { /* older server */ } }
+  const cached = (settings.get().brain || {}).cloudCatalogs || {};
+  const cloud = Object.values(cached).flatMap((entry) => Array.isArray(entry && entry.models) ? entry.models : []);
+  if (cloud.length) v.models = [...v.models, ...cloud];
   sentinelaEngine.set(() => v);
   return v;
+}
+
+// Catalog network I/O is a native worker job; poll its id without blocking the desktop's JavaScript thread.
+export function refreshCloudCatalog(provider) {
+  const a = api();
+  if (!a || typeof a.cloudCatalog !== 'function') return Promise.reject(Object.assign(new Error('unavailable'), { code: 'unavailable' }));
+  let id;
+  try { id = a.cloudCatalog(String(provider)); } catch (e) { return Promise.reject(e); }
+  const end = Date.now() + 45000;
+  return new Promise((resolve, reject) => {
+    const poll = () => {
+      let value = null;
+      try { value = a.take(id); } catch (e) { reject(e); return; }
+      if (Array.isArray(value)) {
+        const models = value.filter((m) => m && typeof m.id === 'string' && typeof m.name === 'string');
+        settings.set((s) => ({ ...s, brain: { ...(s.brain || {}), cloudCatalogs: { ...((s.brain || {}).cloudCatalogs || {}), [provider]: { models, refreshedAt: Date.now() } } } }));
+        resolve(models);
+        refreshSentinelaEngine();
+        return;
+      }
+      if (value && value.ok === false) { reject(Object.assign(new Error(value.error || 'llm.cloudCatalog'), { code: value.error || 'llm.cloudCatalog' })); return; }
+      if (Date.now() >= end) { reject(Object.assign(new Error('llm.timeout'), { code: 'llm.timeout' })); return; }
+      setTimeout(poll, 100);
+    };
+    setTimeout(poll, 60);
+  });
 }
 
 // ---- the engine and the models: signed packages (pkg-install, an administrator), as the voices ----
@@ -278,7 +308,7 @@ async function handleMachine(ev, prefs) {
   else {
     const eng = refreshSentinelaEngine();
     const model = prefs.model && eng.models.some((m) => m.id === prefs.model) ? prefs.model : null;
-    if (!model || !eng.available || !a) alert.analysis = 'noModel';
+    if (!modelReady(model, eng) || !a) alert.analysis = 'noModel';
     else if (sentinelaOnBattery()) alert.analysis = 'battery';
     else {
       try {
@@ -323,7 +353,7 @@ async function handle(ev, prefs) {
   const eng = refreshSentinelaEngine();
   const model = prefs.model && eng.models.some((m) => m.id === prefs.model) ? prefs.model : null;
   let pending = null;
-  if (!model || !eng.available) alert.analysis = 'noModel';
+  if (!modelReady(model, eng)) alert.analysis = 'noModel';
   else if (sentinelaOnBattery()) alert.analysis = 'battery';
   else {
     try {
@@ -476,8 +506,7 @@ export function almaReady() {
   if (!p.on || !api()) return { ok: false, why: p.on ? 'noEngine' : 'off' };
   const eng = refreshSentinelaEngine();
   const model = p.model && eng.models.some((m) => m.id === p.model) ? p.model : null;
-  if (!eng.available) return { ok: false, why: 'noEngine' };
-  if (!model) return { ok: false, why: 'noModel' };
+  if (!modelReady(model, eng)) return { ok: false, why: model && String(model).startsWith('cloud.') ? 'noModel' : 'noEngine' };
   return { ok: true, model };
 }
 
@@ -510,7 +539,7 @@ export async function translateWithAlma(text, { model = null } = {}) {
     const eng = refreshSentinelaEngine();
     const writingOff = (settings.get().writing || {}).on === false;
     const fnOn = sentinelaPrefs().on || !writingOff;
-    ready = !api() || !eng.available ? { ok: false, why: 'noEngine' } : !eng.models.some((m) => m.id === model) ? { ok: false, why: 'noModel' }
+    ready = !api() || !modelReady(model, eng) ? { ok: false, why: String(model).startsWith('cloud.') ? 'noModel' : 'noEngine' }
       : !fnOn ? { ok: false, why: 'off' } : { ok: true, model };
   }
   if (!ready.ok) return { ok: false, error: `sentinela.alma.${ready.why}` };

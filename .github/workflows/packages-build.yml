@@ -1,0 +1,139 @@
+name: SoryOS core packages build (no ISO)
+
+# Construit et signe uniquement les six paquets .deb cœur, puis les publie dans
+# une release source soryos-pkgs-*. Ce workflow ne construit jamais l'ISO live,
+# n'appelle pas tools/iso/build.sh, ne lance pas QEMU et ne construit aucun
+# paquet de modèle IA. Il est déclenché manuellement, jamais par un push, afin
+# de ne pas lancer le workflow ISO existant.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: soryos-packages-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    container:
+      image: debian:trixie
+    timeout-minutes: 240
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4.4.0
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install Debian 13 build dependencies
+        run: |
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            build-essential clang cmake curl dpkg-dev file g++-mingw-w64-x86-64-posix \
+            gh git glslc gnupg libarchive-dev libavcodec-dev libavformat-dev libavutil-dev \
+            libcap-dev libegl-dev freerdp3-dev libgbm-dev libgles-dev libpipewire-0.3-dev \
+            libpoppler-glib-dev libssl-dev libswresample-dev libswscale-dev libsystemd-dev \
+            libtesseract-dev libusrsctp-dev libva-dev libvulkan-dev libwayland-dev \
+            libwayland-bin libxkbcommon-dev libsrtp2-dev lintian make mtools nodejs npm \
+            openssl pkg-config python3 spirv-headers squashfs-tools unzip wayland-protocols \
+            xorriso
+
+      - name: Restore pinned native source trees
+        uses: actions/cache@5a3ec84eff668545956fd18022155c47e93e2684 # v4.2.3
+        with:
+          path: |
+            third_party/audiocpp
+            third_party/ncnn
+            third_party/whispercpp
+          key: lordos-native-src-trixie-${{ hashFiles('tools/tts/fetch-audiocpp.sh', 'tools/upscale/fetch-ncnn.sh', 'tools/stt/fetch-whispercpp.sh') }}
+
+      - name: Build browser assets
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+
+      - name: Sign SoryOS system-code manifests
+        env:
+          SORYOS_CODE_SIGNING_KEY_PEM: ${{ secrets.SORYOS_CODE_SIGNING_KEY_PEM }}
+        run: |
+          test -n "$SORYOS_CODE_SIGNING_KEY_PEM"
+          umask 077
+          printf '%s' "$SORYOS_CODE_SIGNING_KEY_PEM" > "$RUNNER_TEMP/soryos-code-signing-key.pem"
+          CODE_PUB="$PWD/tools/release/soryos-code.pub.pem" \
+            tools/release/sign-code.sh "$PWD" "$RUNNER_TEMP/soryos-code-signing-key.pem"
+
+      - name: Fetch pinned helper sources and rclone
+        run: |
+          sh tools/tts/fetch-audiocpp.sh
+          sh tools/upscale/fetch-ncnn.sh
+          sh tools/stt/fetch-whispercpp.sh
+          mkdir -p /tmp/lordos-packages/out
+          sh tools/iso/mkdeb-rclone.sh /tmp/lordos-packages/out amd64
+
+      - name: Build LordOS native components
+        run: make -C server RELEASE=1 -j"$(nproc)"
+
+      - name: Build the six core Debian packages (no ISO)
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          arch=amd64
+          out=/tmp/lordos-packages/out
+          export DEB_ARCH="$arch"
+          sh tools/iso/mkdeb.sh "$out/lordos_${version}_${arch}.deb"
+          sh tools/iso/mkdeb-hwdata.sh "$out"
+          sh tools/iso/mkdeb-themes.sh "$out"
+          sh tools/iso/mkdeb-machines.sh "$out"
+          sh tools/iso/mkdeb-databases.sh "$out"
+          test -s "$out/lordos_${version}_${arch}.deb"
+          test -s "$out/lordos-rclone_1.75.2-1_${arch}.deb"
+
+      - name: Validate only the six core packages
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(/tmp/lordos-packages/out/*.deb)
+          ((${#files[@]} == 6))
+          declare -A seen=()
+          for file in "${files[@]}"; do
+            package="$(dpkg-deb -f "$file" Package)"
+            arch="$(dpkg-deb -f "$file" Architecture)"
+            case "$package" in
+              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
+              *) echo "unexpected package in core package release: $package" >&2; exit 1 ;;
+            esac
+            case "$package" in
+              lordos-ai-*|lordos-llm-*|lordos-voice-*)
+                echo "AI model package must never be built or published: $package" >&2
+                exit 1
+                ;;
+            esac
+            case "$arch" in amd64|arm64|all) ;; *) echo "unexpected architecture: $arch" >&2; exit 1 ;; esac
+            key="$package:$arch"
+            [[ -z "${seen[$key]:-}" ]] || { echo "duplicate package architecture: $key" >&2; exit 1; }
+            seen[$key]=1
+          done
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases; do
+            found=0
+            for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
+            ((found)) || { echo "required core package missing: $package" >&2; exit 1; }
+          done
+
+      - name: Publish signed core packages release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE_RELEASE_TAG: soryos-pkgs-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -euo pipefail
+          gh release create "$PACKAGE_RELEASE_TAG" /tmp/lordos-packages/out/*.deb \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "SoryOS core packages $PACKAGE_RELEASE_TAG" \
+            --notes "Signed core Debian packages built from SoryOS commit $GITHUB_SHA. No ISO and no AI model package was built."
+          echo "PACKAGE_RELEASE_TAG=$PACKAGE_RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"

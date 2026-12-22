@@ -1116,15 +1116,16 @@ Built-in parts that use the network used to run inside lord-server, so their tra
 "LordOS" and a rule could only take all of them at once. Since 0.8.5 each one has its own process in
 its own scope, `lordos-net-<name>.scope`, which lord-netperm reads as the firewall app
 `lordos:<name>` (`fw_component_scope`, a fixed list: `mail`, `store`, `print`, `terminal`,
-`lists`, `lan`, `machines`, `sql`, and since 0.8.8.10 `weather`: the weather widget's forecasts from
+`lists`, `lan`, `machines`, `sql`, since 0.8.8.10 `weather`: the weather widget's forecasts from
 `api.open-meteo.com`, only once the person turns it on; see docs/WORKSPACES.md, "Weather"; and `streams`: lord-stream,
 the cameras and TV channels of the Video widget and the Player, docs/MEDIA.md "Network streams"; and `flathub`:
 Flatpak's own downloads from Flathub and, through the `flathub` connector, the Store's rankings from `flathub.org`'s API,
-docs/FLATPAK.md "Rankings from Flathub's API"). The kernel attributes a socket to the cgroup of the process that *created* it, so:
+docs/FLATPAK.md "Rankings from Flathub's API"; and `ai`, the shared Brain's cloud catalogs and model requests to its
+compiled-in provider hosts, only when a cloud model is selected). The kernel attributes a socket to the cgroup of the process that *created* it, so:
 
 - **Connectors** (`server/src/sec/netconn.c`): for Mail (lord-maild's servers: Mail, Calendar,
   Contacts, Reminders), printers and scanners (IPP and eSCL over TCP, the mDNS socket) and the
-  blocklist downloads, lord-server starts `lord-server --net-connector <name>`: the **same binary**
+  blocklist downloads and cloud AI, lord-server starts `lord-server --net-connector <name>`: the **same binary**
   re-executed (like the terminal holders), fixed argv, `LANG` and `LORDOS_SESSIOND` only, the channel
   on fd 3 and every other descriptor closed. It asks lord-sessiond to place it in its scope, waits a
   quarter of a second so lord-netperm sees the new scope, and then only answers fixed-size requests:

@@ -24,6 +24,7 @@ import { handsStatus, refreshHands } from './hands.jsx';
 import { pausedNotice } from './handsmodel.js';
 import { clearTextFocus } from './components.jsx';
 import { settings } from './settings.js';
+import { isAppOff } from './appsoff.js';
 
 const api = () => (typeof lord !== 'undefined' && lord.hands && typeof lord.hands.almaStep === 'function' ? lord.hands : null);
 const llm = () => (typeof lord !== 'undefined' && lord.sentinela && typeof lord.sentinela.take === 'function' ? lord.sentinela : null);
@@ -44,16 +45,19 @@ export function closeAlmaPanel() { if (almaHands.get().running) stopAlma(); befo
 // look. Once: an answer is never answered with a second question, and "New order" in the panel drops it.
 let before = null;
 export function forgetAlmaQuestion() { if (before) before.asked = null; patch({ reply: false }); }
+export function newAlmaConversation() { before = null; patch({ reply: false }); }
 const PRIOR_MS = 600000;
 
 // the installed model Alma's functions use (Sentinela's chosen one when it is installed, else the first installed), or ''
 export function almaHandsModel() {
   const a = llm();
   if (!a) return '';
+  const chosen = (settings.get().sentinela || {}).model;
+  const cached = Object.values((settings.get().brain || {}).cloudCatalogs || {}).flatMap((v) => Array.isArray(v && v.models) ? v.models : []);
+  if (cached.some((m) => m.id === chosen)) return chosen;
   let ok = false, models = [];
   try { ok = !!a.available(); models = a.models() || []; } catch (e) { return ''; }
   if (!ok || !models.length) return '';
-  const chosen = (settings.get().sentinela || {}).model;
   return models.some((m) => m.id === chosen) ? chosen : String(models[0].id || '');
 }
 
@@ -93,7 +97,7 @@ function tick() {
         return;
       }
       const res = llm().take(op.job);
-      if (res) { if (res.ok && typeof res.content === 'string') finish(res.content); else fail(new Error(res.error || 'llm.failed')); } else if (now > op.until) fail(new Error('llm.timeout'));
+      if (res) { if (res.ok && typeof res.content === 'string') finish(res.content); else fail(new Error(res.error || 'llm.failed')); } else if (now > op.until) { try { llm().cancel(op.job); } catch (e) { /* expired job */ } fail(new Error('llm.timeout')); }
       return;
     }
     if (!op.id) {
@@ -118,14 +122,14 @@ function tick() {
 const request = (o) => new Promise((resolve, reject) => { op = { ...o, resolve, reject }; });
 
 // The person's own press on Send (call it only from that handler): one order, served until the loop ends.
-export function startAlmaOrder(text) {
+export function startAlmaOrder(text, modelOverride) {
   const a = api();
   const typed = String(text || '').trim().slice(0, ALMA_ORDER_MAX);
   // the answer to Alma's question: the order it asked about, with the answer (both the person's own words)
   const link = typed && before && before.asked && Date.now() - before.at < PRIOR_MS ? before.asked : null;
   const order = link ? answerOrder(link.order, typed) : typed;
   const st = handsStatus.get();
-  const model = almaHandsModel();
+  const model = String(modelOverride || almaHandsModel());
   if (!a || !order || almaHands.get().running || !st.alma || !st.alma.use) return false;
   // Hands is paused (the person's Stop) or off: no order is taken at all, nothing is asked of lord-server or the model.
   // The panel says so with the way back (Resume) and keeps what was typed.
@@ -144,10 +148,17 @@ export function startAlmaOrder(text) {
   const lineOf = (line) => almaHands.set((s) => { const was = s.lines.find((l) => l.n === line.n); return { ...s, lines: [...s.lines.filter((l) => l.n !== line.n), was && was.tool === line.tool && !line.name ? { ...line, name: was.name, role: was.role } : line] }; });
   // what goes with the order (lord.hands.almaAsk's context; lord-server checks each again): the apps the launcher lists
   // by id and name, the desktop's language, and the notes of the apps this order may need (their declared skills)
-  const apps = listApps().map((x) => ({ id: x.id, name: appName(x), skills: declaredSkills(x) })).map((x) => ({ ...x, words: appWords(x) }));
+  // The model only gets apps the person has left enabled. listApps() is the registry, not the Store's enabled-app
+  // view; passing its full result here used to let Alma suggest or inspect a deactivated app such as Mail.
+  const apps = listApps().filter((x) => !isAppOff(x.id))
+    .map((x) => ({ id: x.id, name: appName(x), skills: declaredSkills(x) }))
+    .map((x) => ({ ...x, words: appWords(x) }));
   const prior = before && Date.now() - before.at < PRIOR_MS ? before.did : '';
   runAlmaHands({
     order, level,
+    // Do not inspect the desktop for every message. The model asks for windows/read_window only when the person's
+    // order needs them; a greeting or a general question stays within the text the person sent.
+    prestep: false,
     apps, lang: locale.get().lang,
     // the title bar's buttons as this desktop names them (offered only when the order asks to close, minimize or
     // maximize), and what was done for the order before
@@ -204,6 +215,7 @@ export function answerAlmaCard(yes) {
 // Stop: Hands' own (lord.hands.stop: every agent stopped, held until the person turns Hands back on)
 export function stopAlma() {
   stop = true;
+  if (op && op.kind === 'ask' && op.job) { try { llm().cancel(op.job); } catch (e) { /* expired job */ } }
   if (asked) asked.resolve(false);
   const a = api();
   if (a && typeof a.stop === 'function') { try { a.stop(); } catch (e) { /* gone */ } }
@@ -218,6 +230,6 @@ handsStatus.subscribe(() => {
   // panel is open from the start, as nobody is there to open it from Settings
   if (st.qa && st.alma && st.alma.use && !qaOpened) { qaOpened = true; patch({ open: true }); return; }
   if (!s.running) { if (s.open && st.alma && !st.alma.use && !st.qa) patch({ open: false }); return; }
-  if (st.hold || !st.on || !st.alma || !st.alma.use) { stop = true; if (asked) asked.resolve(false); return; }
+  if (st.hold || !st.on || !st.alma || !st.alma.use) { stop = true; if (op && op.kind === 'ask' && op.job) { try { llm().cancel(op.job); } catch (e) { /* expired job */ } } if (asked) asked.resolve(false); return; }
   if (asked && Date.now() > asked.until) asked.resolve(false);
 });

@@ -10,7 +10,7 @@ of the matching [GitHub release](https://github.com/lordbasex/LordOS/releases), 
 
 ## [Unreleased]
 
-In development (the latest release is 0.8.10.1-beta).
+Current SoryOS beta build: **0.8.10.2** (the version in `package.json`), built as an ISO and installed on the maintainer's PC. Earlier LordOS release entries below are retained as project history.
 
 ### Fixed
 

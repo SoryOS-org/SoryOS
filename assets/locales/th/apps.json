@@ -1,14 +1,17 @@
 {
   "about": "เกี่ยวกับ SoryOS",
+  "alma": "Alma",
+  "androidstart": "แอป Android",
   "appabout": "เกี่ยวกับแอป",
   "backup": "การสำรองข้อมูล",
   "calculator": "เครื่องคิดเลข",
   "calendar": "ปฏิทิน",
-  "cleaner": "ตัวล้างข้อมูล",
   "camera": "กล้อง",
   "characters": "อีโมจิและสัญลักษณ์",
+  "cleaner": "ตัวล้างข้อมูล",
   "clock": "นาฬิกา",
   "contacts": "รายชื่อติดต่อ",
+  "databases": "ฐานข้อมูล",
   "disks": "ดิสก์",
   "editor": "ตัวแก้ไขข้อความ",
   "files": "ไฟล์",
@@ -32,10 +35,8 @@
   "screenshots": "ภาพหน้าจอ",
   "settings": "การตั้งค่า",
   "store": "สโตร์",
+  "studio": "SoryOS Studio",
   "sysinfo": "ข้อมูลระบบ",
   "sysprobe": "ทดสอบแซนด์บ็อกซ์",
-  "terminal": "เทอร์มินัล",
-  "databases": "ฐานข้อมูล",
-  "studio": "SoryOS Studio",
-  "androidstart": "แอป Android"
+  "terminal": "เทอร์มินัล"
 }

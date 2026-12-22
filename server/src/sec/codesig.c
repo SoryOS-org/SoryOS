@@ -845,6 +845,15 @@ char *codesig_load(const char *path, size_t max, size_t *len, char *why, size_t 
     }
     buf = read_beneath(rel, max, &n);
     if (!buf) { snprintf(why, whylen, "cannot read it"); return NULL; }   /* missing: not a modification */
+    /* The local development launcher opts into loading freshly rebuilt bundles during a live theme switch. This is
+     * only available to a non-release server whose manifest was already classified as development (unsigned). A
+     * release binary, or a session with a verified manifest, always follows the manifest checks below. */
+    const char *live_dev = getenv("LORD_DEV_LIVE_RELOAD");
+    if (!codesig_release_build() && cs.state == CODE_DEVELOPMENT && live_dev && !strcmp(live_dev, "1")) {
+        add_ms(now_ms() - t0);
+        *len = n;
+        return buf;
+    }
     /* a package update replaced the manifest pair: the new one, if it verifies (codesig_reload) */
     int reloaded = codesig_reload() > 0;
     const CodeManifest *m = cur();

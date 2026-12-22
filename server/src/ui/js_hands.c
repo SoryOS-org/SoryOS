@@ -446,7 +446,7 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
     (void)t;
     if (hands_delivering()) return js_throw_code(c, "hands.refused", NULL);
     if (argc < 3 || !JS_IsArray(c, argv[2])) return alma_no(c, HANDS_E_ARGS, 0, NULL);
-    char *model = alma_str(c, argv[0], 48), *order = alma_str(c, argv[1], LLM_AGENT_ORDER_BYTES);
+    char *model = alma_str(c, argv[0], LLM_MODEL_ID_MAX - 1), *order = alma_str(c, argv[1], LLM_AGENT_ORDER_BYTES);
     char *said[LLM_AGENT_TURNS] = { 0 }, *got[LLM_AGENT_TURNS] = { 0 }, *data[LLM_AGENT_TURNS] = { 0 };
     LlmTurn turns[LLM_AGENT_TURNS];
     int n = 0, bad = !model || !order;
@@ -467,7 +467,7 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
         if (bad) { n++; break; }
     }
     /* (2026-12-04) the fourth argument, the job's context (llm/agent.h LlmAgentCtx): { lang, apps: [{ id, name }],
-     * guide: [line], fresh, look, examples: [four lines] }. Every value is a plain string checked again by llm_agent_body; anything else refuses the ask. */
+     * guide: [line], fresh, look, chat, examples: [five lines] }. Every value is checked again by llm_agent_body; anything else refuses the ask. */
     static char *aid[LLM_AGENT_APPS], *aname[LLM_AGENT_APPS], *gline[LLM_AGENT_GUIDE], *exs[LLM_AGENT_EX];
     LlmAgentApp apps[LLM_AGENT_APPS];
     char *lang = NULL;
@@ -512,6 +512,9 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
         JS_FreeValue(c, vf);
         vf = JS_GetPropertyStr(c, argv[3], "look");
         ctx.look = JS_IsBool(vf) && JS_ToBool(c, vf) > 0;
+        JS_FreeValue(c, vf);
+        vf = JS_GetPropertyStr(c, argv[3], "chat");
+        ctx.chat = JS_IsBool(vf) && JS_ToBool(c, vf) > 0;
         JS_FreeValue(c, vf);
         ctx.lang = lang; ctx.apps = apps; ctx.guide = (const char *const *)gline;
     }

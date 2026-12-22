@@ -4,21 +4,26 @@ The AI page of Settings is a store around **Alma**, built like the wallpaper gal
 capability pages with a breadcrumb, a sheet per model). Code: `apps/settings/AI.jsx`; the pure part, tested by
 `server/tests/ai_store_test.mjs`, is `sdk/aistore.js`. The approved mockup is the maintainer's (2026-11-25).
 
+Alma also has a standalone app (`apps/alma/`), listed in the normal app launcher and opened from the **Talk to Alma**
+button here. The app is a text interface to the same local Hands agent and approval flow as the desktop panel; it does
+not add a separate model runner or permission path. Its replies and proposed actions require an installed Brain model,
+Hands enabled for the session, and Alma enabled in Hands settings. The Ear and Voice are not prerequisites for text chat.
+
 ## Alma and its pieces
 
 At the top the 3D Alma (`sdk/mascot.js`) and the chain of its five pieces, each ✓ when installed:
 
 | Piece | Capability | Today |
 |---|---|---|
-| Ear | speech to text (Whisper, whisper.cpp) | **coming soon**: not inside LordOS yet |
+| Ear | speech to text (Whisper, whisper.cpp) | ✓ when a Whisper model is installed (since 0.8.10) |
 | Brain | the language model (`lordos-llm-*` + the llama.cpp engine, `sdk/llmcatalog.js`) | ✓ with a model and the engine installed |
 | Voice | reading aloud (`lordos-voice-*`, [VOICE.md](VOICE.md)) | ✓ with a language's model installed |
 | Eyes | text recognition (Tesseract in the confined `lord-ocr` helper) | ✓ with Tesseract's English data |
 | Hands | doing things in LordOS with your permission: the agent's tools ([HANDS.md](HANDS.md): `lordos-mcp`, `org.lordos.Hands1`) | ✓ part of LordOS; on only when the person turns it on for a session |
 
 Alma waves when every piece that exists today is installed and sleeps while one you could download is missing.
-**Talk to Alma** stays disabled, with a "coming soon" line, until the Ear exists (Alma's own agent loop comes later and uses
-the Hands' tools).
+**Talk to Alma** opens the standalone app. Alma's text agent uses the Brain and Hands; speech input and output remain
+separate Ear and Voice capabilities.
 
 ## One brain, many functions
 
@@ -157,10 +162,12 @@ Each capability is a collection of models; each model is a card (size, memory, l
 installed, coming soon, the download's progress) and a sheet with its facts, what uses it, **try it** where it really
 works, and its actions.
 
-- **Brain**: Qwen3 1.7B and 4B, and the engine. Install (the engine first when missing), Remove, Use (the model
-  Sentinela and Alma use, `settings.sentinela.model`). Try it: *Translate with Alma* (`translateWithAlma`), when
-  Sentinela is on and the model is the one in use. The engine runs on the graphics card when it can (in development,
-  "The Brain on the GPU" below), else on the processor.
+- **Brain**: local Qwen3 1.7B and 4B models, plus cloud models from Gemini, Groq, OpenRouter, Mistral, and OpenCode
+  Zen. The one selected in `settings.sentinela.model` is shared by Sentinela, Writing, and Alma; their prompts, tools,
+  confirmations, and result checks stay the same. Local models use the existing llama.cpp engine. Cloud keys are kept
+  in the Settings keyring and requests go through the native HTTPS worker to fixed provider hosts. Cloud prompts and
+  relevant context leave this computer for that provider, so the Settings page displays a cloud disclosure. Try it:
+  *Translate with Alma* (`translateWithAlma`), when Sentinela is on and the model is the one in use.
 - **Voice**: one card per language (its standard model and own voice: install standard or HD, remove, listen to the
   recorded sample, try). Its page holds everything the old Voice page had: Read aloud, ❖Esc, the player, Live Speech,
   where speech is made (Auto / CPU / GPU), quality, a language's two models and its voices as cards (▶ sample, Try,
@@ -181,7 +188,8 @@ The space the models take (measured on disk: `/usr/share/lordos/voice`, `~/.loca
 `/usr/share/lordos/llm`, Tesseract's `tessdata`), where they run (the Voice's real Auto / CPU / GPU setting from
 `voice.json`; the Brain's own Auto / CPU / GPU, below, with what the engine really used, and its processor cores ("The
 engine's threads"); Vision on the processor) and the
-privacy note: no model uses the network.
+privacy note: local models remain offline; the selected cloud provider receives prompts and relevant context when a
+cloud model is in use.
 
 ## The Brain on the GPU (in development, awaiting the maintainer's approval)
 

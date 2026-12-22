@@ -1,14 +1,17 @@
 {
   "about": "Despre SoryOS",
+  "alma": "Alma",
+  "androidstart": "Aplicații Android",
   "appabout": "Despre aplicație",
   "backup": "Copii de rezervă",
   "calculator": "Calculator",
   "calendar": "Calendar",
-  "cleaner": "Curățare",
   "camera": "Cameră",
   "characters": "Emoji și simboluri",
+  "cleaner": "Curățare",
   "clock": "Ceas",
   "contacts": "Contacte",
+  "databases": "Baze de date",
   "disks": "Discuri",
   "editor": "Editor de text",
   "files": "Fișiere",
@@ -32,10 +35,8 @@
   "screenshots": "Capturi de ecran",
   "settings": "Setări",
   "store": "Magazin",
+  "studio": "SoryOS Studio",
   "sysinfo": "Informații de sistem",
   "sysprobe": "Test de izolare",
-  "terminal": "Terminal",
-  "databases": "Baze de date",
-  "studio": "SoryOS Studio",
-  "androidstart": "Aplicații Android"
+  "terminal": "Terminal"
 }

@@ -33,12 +33,12 @@ function poll() {
   if (users > 0) timer = setTimeout(poll, raw ? POLL_MS : 250);
 }
 
-// Sentinela's engine (lord.sentinela.state(): its pid and model), read at most every 5 s; only in the desktop's own
+// Sentinela's engine (lord.sentinela.state(): its pid and model), read once per second; only in the desktop's own
 // context (null elsewhere, and while it is off)
 let sstate = null, sAt = 0;
 function sentinelaState() {
   const now = Date.now();
-  if (now - sAt < 5000) return sstate;
+  if (now - sAt < 1000) return sstate;
   sAt = now;
   try { const s = globalThis.lord?.sentinela?.state?.(); sstate = s && s.state !== 'off' && Number.isInteger(s.pid) ? s : null; } catch { sstate = null; }
   return sstate;

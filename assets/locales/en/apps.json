@@ -1,14 +1,17 @@
 {
   "about": "About SoryOS",
+  "alma": "Alma",
+  "androidstart": "Android Apps",
   "appabout": "About App",
   "backup": "Backups",
   "calculator": "Calculator",
   "calendar": "Calendar",
-  "cleaner": "Cleaner",
   "camera": "Camera",
   "characters": "Emoji & Symbols",
+  "cleaner": "Cleaner",
   "clock": "Clock",
   "contacts": "Contacts",
+  "databases": "Databases",
   "disks": "Disks",
   "editor": "Text Editor",
   "files": "Files",
@@ -32,10 +35,8 @@
   "screenshots": "Screenshots",
   "settings": "Settings",
   "store": "Store",
+  "studio": "SoryOS Studio",
   "sysinfo": "System Information",
   "sysprobe": "Sandbox Probe",
-  "terminal": "Terminal",
-  "databases": "Databases",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android Apps"
+  "terminal": "Terminal"
 }

@@ -1,14 +1,17 @@
 {
   "about": "Perihal SoryOS",
+  "alma": "Alma",
+  "androidstart": "Apl Android",
   "appabout": "Perihal Apl",
   "backup": "Sandaran",
   "calculator": "Kalkulator",
   "calendar": "Kalendar",
-  "cleaner": "Pembersih",
   "camera": "Kamera",
   "characters": "Emoji & Simbol",
+  "cleaner": "Pembersih",
   "clock": "Jam",
   "contacts": "Kenalan",
+  "databases": "Pangkalan Data",
   "disks": "Cakera",
   "editor": "Editor Teks",
   "files": "Fail",
@@ -32,10 +35,8 @@
   "screenshots": "Tangkapan Skrin",
   "settings": "Tetapan",
   "store": "Kedai",
+  "studio": "SoryOS Studio",
   "sysinfo": "Maklumat Sistem",
   "sysprobe": "Ujian Kotak Pasir",
-  "terminal": "Terminal",
-  "databases": "Pangkalan Data",
-  "studio": "SoryOS Studio",
-  "androidstart": "Apl Android"
+  "terminal": "Terminal"
 }

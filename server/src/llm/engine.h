@@ -24,6 +24,7 @@
 #define LLM_USER_MAX 8192
 #define LLM_ANSWER_MAX (256 * 1024)               /* the HTTP answer read from the engine */
 #define LLM_CONTENT_MAX 4096                      /* the model's text handed to JS */
+#define LLM_MODEL_ID_MAX 192
 #define LLM_START_MS (120 * 1000)                 /* loading a model from a slow disk */
 #define LLM_REPLY_MS (180 * 1000)
 
@@ -33,7 +34,7 @@ int llm_available(void);
 /* The installed models: [{"id":"qwen3-1.7b","bytes":N}], read from LLM_MODEL_DIR/<id>.gguf (owned by root or the
  * user, not writable by others). malloc'd. */
 char *llm_models_json(void);
-/* A model id: [a-z0-9] then [a-z0-9.-], at most 48, no "..". */
+/* An installed local id, or a fixed-provider cloud id (sdk/llmcloud.js). */
 int llm_model_id_ok(const char *id);
 
 /* Queue an analysis or a facts reading; a job id (> 0), or -1 (errno: EINVAL, EBUSY when 8 are queued). */
@@ -53,6 +54,8 @@ int llm_submit_translate(const char *model, const char *system, const char *text
  * -1 (EINVAL, EBUSY). Its answer is streamed: llm_peek gives the text so far while it runs, llm_take the whole of it at
  * the end: {"ok":true,"content":"…","truncated":b,"ms":N,"startMs":N} or {"ok":false,"error":"llm.<code>"}. */
 int llm_submit_write(const char *model, const char *action, const char *target, const char *text);
+/* Loads a provider's model catalog on the worker; take(id) returns the normalized JSON array. */
+int llm_submit_cloud_catalog(const char *provider);
 /* (2026-12-03, approved by the maintainer) Alma as a Hands client: the one job whose user text is a free order of the
  * person's (agent.h holds everything else of the request, fixed). A job id, or -1 (EINVAL: the model id, the order or a
  * turn is not what it must be; EBUSY). The result as an analysis's; its content is only ever read by the strict step
