@@ -114,7 +114,7 @@ static JSValue f_serve(JSContext *c, JSValueConst t, int argc, JSValueConst *arg
     const char *ptr[HANDS_ALLOW_MAX];
     int n = 0;
     if (argc > 1 && JS_IsArray(c, argv[1])) {
-        for (uint32_t i = 0; i < 64 && n < HANDS_ALLOW_MAX; i++) {
+        for (uint32_t i = 0; i < HANDS_ALLOW_MAX && n < HANDS_ALLOW_MAX; i++) {
             JSValue v = JS_GetPropertyUint32(c, argv[1], i);
             if (JS_IsUndefined(v)) { JS_FreeValue(c, v); break; }
             const char *s = JS_IsString(v) ? JS_ToCString(c, v) : NULL;
@@ -446,7 +446,7 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
     (void)t;
     if (hands_delivering()) return js_throw_code(c, "hands.refused", NULL);
     if (argc < 3 || !JS_IsArray(c, argv[2])) return alma_no(c, HANDS_E_ARGS, 0, NULL);
-    char *model = alma_str(c, argv[0], 48), *order = alma_str(c, argv[1], LLM_AGENT_ORDER_BYTES);
+    char *model = alma_str(c, argv[0], LLM_MODEL_ID_MAX - 1), *order = alma_str(c, argv[1], LLM_AGENT_ORDER_BYTES);
     char *said[LLM_AGENT_TURNS] = { 0 }, *got[LLM_AGENT_TURNS] = { 0 }, *data[LLM_AGENT_TURNS] = { 0 };
     LlmTurn turns[LLM_AGENT_TURNS];
     int n = 0, bad = !model || !order;
@@ -467,9 +467,12 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
         if (bad) { n++; break; }
     }
     /* (2026-12-04) the fourth argument, the job's context (llm/agent.h LlmAgentCtx): { lang, apps: [{ id, name }],
-     * guide: [line], fresh, look, examples: [four lines] }. Every value is a plain string checked again by llm_agent_body; anything else refuses the ask. */
+     * guide: [line], fresh, look, chat, examples: [five lines] }. Every value is checked again by llm_agent_body; anything else refuses the ask. */
     static char *aid[LLM_AGENT_APPS], *aname[LLM_AGENT_APPS], *gline[LLM_AGENT_GUIDE], *exs[LLM_AGENT_EX];
     LlmAgentApp apps[LLM_AGENT_APPS];
+    char *chat_text[LLM_AGENT_CHAT_MESSAGES] = { 0 };
+    LlmAgentChatMessage history[LLM_AGENT_CHAT_MESSAGES];
+    int nhistory = 0;
     char *lang = NULL;
     LlmAgentCtx ctx = { 0 };
     int with = argc > 3 && JS_IsObject(argv[3]);
@@ -513,6 +516,29 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
         vf = JS_GetPropertyStr(c, argv[3], "look");
         ctx.look = JS_IsBool(vf) && JS_ToBool(c, vf) > 0;
         JS_FreeValue(c, vf);
+        vf = JS_GetPropertyStr(c, argv[3], "chat");
+        ctx.chat = JS_IsBool(vf) && JS_ToBool(c, vf) > 0;
+        JS_FreeValue(c, vf);
+        JSValue vh = JS_GetPropertyStr(c, argv[3], "history");
+        if (JS_IsArray(c, vh)) {
+            JSValue hl = JS_GetPropertyStr(c, vh, "length");
+            int32_t hn = 0;
+            if (JS_ToInt32(c, &hn, hl) || hn < 0 || hn > LLM_AGENT_CHAT_MESSAGES) bad = 1;
+            JS_FreeValue(c, hl);
+            for (int i = 0; !bad && i < hn; i++) {
+                JSValue e = JS_GetPropertyUint32(c, vh, (uint32_t)i);
+                JSValue vr = JS_GetPropertyStr(c, e, "role"), vt = JS_GetPropertyStr(c, e, "text");
+                const char *r = JS_IsString(vr) ? JS_ToCString(c, vr) : NULL;
+                const char *role = r && !strcmp(r, "user") ? "user" : r && !strcmp(r, "assistant") ? "assistant" : NULL;
+                chat_text[i] = alma_str(c, vt, LLM_AGENT_CHAT_TEXT);
+                if (!role || !chat_text[i]) bad = 1;
+                else { history[i].role = role; history[i].text = chat_text[i]; nhistory = i + 1; }
+                if (r) JS_FreeCString(c, r);
+                JS_FreeValue(c, vr); JS_FreeValue(c, vt); JS_FreeValue(c, e);
+            }
+        } else if (!JS_IsUndefined(vh) && !JS_IsNull(vh)) bad = 1;
+        JS_FreeValue(c, vh);
+        ctx.history = history; ctx.nhistory = nhistory;
         ctx.lang = lang; ctx.apps = apps; ctx.guide = (const char *const *)gline;
     }
     JSValue out;
@@ -529,6 +555,7 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
     for (int i = 0; i < LLM_AGENT_APPS; i++) { free(aid[i]); free(aname[i]); aid[i] = aname[i] = NULL; }
     for (int i = 0; i < LLM_AGENT_GUIDE; i++) { free(gline[i]); gline[i] = NULL; }
     for (int i = 0; i < LLM_AGENT_EX; i++) { free(exs[i]); exs[i] = NULL; }
+    for (int i = 0; i < LLM_AGENT_CHAT_MESSAGES; i++) free(chat_text[i]);
     free(lang);
     free(model);
     free(order);

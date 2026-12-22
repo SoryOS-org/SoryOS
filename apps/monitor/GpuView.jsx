@@ -379,6 +379,7 @@ function aiTitle(tr, r) {
 }
 
 function aiMeta(tr, r) {
+  if (r.where === 'cloud') return [tr('monitor.gpu.v.sentinelaSub'), 'Cloud', r.model.replace(/^cloud\./, '')].filter(Boolean).join(' · ');
   const api = r.apis.length ? r.apis.map((a) => tr(`monitor.gpu.api.${a}`)).join(', ') : tr('monitor.gpu.v.cpu');
   if (r.kind === 'sentinela') return [tr('monitor.gpu.v.sentinelaSub'), api, r.model].filter(Boolean).join(' · ');
   if (r.kind === 'voice') {
@@ -401,17 +402,20 @@ function AiPanel({ rows, max, style, boxRef, fit }) {
       {!list.length && <Text style={{ fontSize: 12, color: t.textDim, textAlign: 'start' }}>{tr('monitor.gpu.v.noAi')}</Text>}
       {list.map((r) => {
         const gpu = r.where === 'gpu';
+        const cloud = r.where === 'cloud';
         const live = r.state === 'R' || (r.cpu || 0) > 0.02 || (r.compute || 0) > 0.005;
         return (
           <View key={r.key} style={{ borderRadius: 9, border: `1px solid ${t.separator}`, backgroundColor: t.windowBg, paddingHorizontal: 9, paddingVertical: 6, gap: 3 }}>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 7 }}>
               <View style={{ width: 8, height: 8, borderRadius: 4, backgroundColor: live || r.kind !== 'sentinela' ? P.ok : t.textDim }} />
               <Text style={{ flex: 1, minWidth: 0, fontSize: 12, fontWeight: 600, color: t.text, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'start' }}>{aiTitle(tr, r)}</Text>
-              <Pill text={gpu ? tr('monitor.gpu.v.onGpu') : tr('monitor.gpu.v.cpu')} color={gpu ? P.compute : null} />
+              <Pill text={cloud ? 'Cloud' : gpu ? tr('monitor.gpu.v.onGpu') : tr('monitor.gpu.v.cpu')} color={gpu ? P.compute : cloud ? '#bf5af2' : null} />
             </View>
             <Text style={{ fontSize: 10.5, color: t.textDim, whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', textAlign: 'start' }}>{aiMeta(tr, r)}</Text>
             <View style={{ flexDirection: 'row', alignItems: 'center', gap: 10 }}>
-              {gpu ? (
+              {cloud ? (
+                <Text style={{ fontSize: 11, color: P.compute }}>Requête cloud en cours</Text>
+              ) : gpu ? (
                 <>
                   <Text style={{ fontSize: 11, color: t.text, whiteSpace: 'nowrap' }}><Text style={{ fontWeight: 700 }}>{pctText(tr, r.compute || 0)}</Text>{` ${tr('monitor.gpu.v.e.compute')}`}</Text>
                   <Bar value={r.compute || 0} color={P.compute} />
@@ -489,6 +493,7 @@ export function GpuTab({ fit = false }) {
       <View style={{ gap: 10 }}>
         {nvCard}
         <GCard title={tr('monitor.gpu.title')}><Text style={{ fontSize: 13, color: t.textDim }}>{tr('monitor.gpu.none')}</Text></GCard>
+        <AiPanel rows={view.aiRows || []} max={8} fit={false} />
       </View>
     );
   }

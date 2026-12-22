@@ -8,7 +8,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
   HANDS_NAV, HANDS_PAGES, HANDS_SKILL_PAGES, HANDS_LABEL, HANDS_GROUP, isHandsPlace, handsPageOf, handsPlace, handsConnected, handsClientsOf, handsDefaultPage, handsResolve,
-  handsLevelOptions, handsSearchPage,
+  handsLevelOptions, handsAppChecked, toggleHandsApp, handsSearchPage,
 } from '../../apps/settings/handspagemodel.js';
 import { handsSearchFor, handsPageWords, foldSearch, sectionWords } from '../../apps/settings/searchmodel.js';
 import { HANDS_KEYS, SECTION_KEYS } from '../../apps/settings/searchkeys.js';
@@ -50,6 +50,10 @@ eq('Claude Code: every level', handsLevelOptions(L, 'claude', 'approve', true), 
 eq('Alma: Full control is shown and can\'t be chosen', handsLevelOptions(L, 'alma', 'readonly', true), [['readonly', false], ['safe', false], ['approve', false], ['full', true]]);
 eq('Alma: a stored Full control stays the one shown', handsLevelOptions(L, 'alma', 'full', true).find(([l]) => l === 'full'), ['full', false]);
 eq('nothing can confirm: only the level in force', handsLevelOptions(L, 'other', 'safe', false), [['readonly', true], ['safe', false], ['approve', true], ['full', true]]);
+eq('empty allowlist displays every app as allowed', ['notes', 'files'].map((id) => handsAppChecked([], id)), [true, true]);
+eq('removing one app from all-allowed creates the remaining allowlist', toggleHandsApp([], 'notes', false, ['notes', 'files', 'calendar']), ['files', 'calendar']);
+eq('checking an app while all are already allowed changes nothing', toggleHandsApp([], 'notes', true, ['notes', 'files']), []);
+eq('selected allowlist adds and removes only the chosen app', [toggleHandsApp(['notes'], 'files', true, ['notes', 'files']), toggleHandsApp(['notes', 'files'], 'notes', false, ['notes', 'files'])], [['notes', 'files'], ['files']]);
 // the search's rule
 eq('search: the AI page answers first', handsSearchPage('alma', { alma: 'Alma level' }, 'Alma, the soul'), null);
 eq('search: only a Hands page', handsSearchPage('  Audit ', { settings: 'switch', audit: 'Audit trail' }, 'voice brain'), 'audit');

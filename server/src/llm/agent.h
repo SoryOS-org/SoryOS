@@ -20,6 +20,9 @@
 #define LLM_AGENT_OLD_CHARS   900       /* and of each older one: the engine's context is 4096 tokens */
 #define LLM_AGENT_DATA_BYTES  (LLM_AGENT_DATA_CHARS * 4)
 #define LLM_AGENT_TOKENS      512       /* the answer's */
+#define LLM_AGENT_CHAT_TOKENS 2048      /* Gemini's low reasoning budget plus a conversational answer */
+#define LLM_AGENT_CHAT_MESSAGES 6       /* the last three user/Alma exchanges, for an ongoing conversation */
+#define LLM_AGENT_CHAT_TEXT    1600     /* bytes of one clean, one-line chat message */
 #define LLM_AGENT_APPS        64        /* apps the launcher lists, given with the job */
 #define LLM_AGENT_APP_NAME    96        /* bytes of an app's name */
 #define LLM_AGENT_GUIDE       12        /* lines of the apps' own notes given with the job */
@@ -33,6 +36,7 @@
 /* one earlier exchange: what the model answered (said), and what came of it: a tool's result (data, fenced here) or one
  * closed line (got: "refused: <word>", "invalid: <word>", "refused: the person said no"). Exactly one of data and got. */
 typedef struct { const char *said, *got, *data; } LlmTurn;
+typedef struct { const char *role, *text; } LlmAgentChatMessage;
 
 /* (2026-12-04) What the shell gives with a job besides the order and the exchanges, each checked here: the desktop's
  * language (a locale code of assets/locales; any other, or none, reads as "the language of the order"), the apps the
@@ -43,14 +47,25 @@ typedef struct { const char *said, *got, *data; } LlmTurn;
  * fresh: the newest result already shows the window in front as it is now (the shell read it itself after the step), so
  * `windows`, `read_window` and `events` are not offered for this answer: a small model asked again and again for the
  * list it had just been given.
- * look: the order is a question (the shell's reading of it): no acting tool is named or offered for this job, whatever
- * Alma's level. It can only lower what the level allows.
+ * look: the order is a question about the screen: no acting tool is named or offered for this job, whatever Alma's level.
+ * chat: this is a normal conversation, not a computer request; only the conversational `done` answer is available.
  * ex: the five sentences the fixed text's examples hold (the reason of an act, the answer when done, when no app has
  * that name, when it cannot be done, the question for a detail the order lacks) in the desktop's language, from LordOS's own translations; each one clean line
  * with no quote, backslash, brace or angle bracket; NULL: English. A small model writes its reasons in the language
  * its examples are in. */
 typedef struct { const char *id, *name; } LlmAgentApp;
-typedef struct { const char *lang; const LlmAgentApp *apps; int napps; const char *const *guide; int nguide; int fresh; const char *ex[LLM_AGENT_EX]; int look; } LlmAgentCtx;
+typedef struct {
+    const char *lang;
+    const LlmAgentApp *apps;
+    int napps;
+    const char *const *guide;
+    int nguide;
+    int fresh;
+    const char *ex[LLM_AGENT_EX];
+    int look, chat;
+    const LlmAgentChatMessage *history;
+    int nhistory;
+} LlmAgentCtx;
 int llm_agent_ctx_ok(const LlmAgentCtx *ctx);
 const char *llm_agent_lang(const char *code);
 

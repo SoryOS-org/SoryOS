@@ -1,14 +1,17 @@
 {
   "about": "دربارهٔ SoryOS",
+  "alma": "Alma",
+  "androidstart": "برنامه‌های Android",
   "appabout": "دربارهٔ برنامه",
   "backup": "پشتیبان‌ها",
   "calculator": "ماشین‌حساب",
   "calendar": "تقویم",
-  "cleaner": "پاک‌کننده",
   "camera": "دوربین",
   "characters": "شکلک‌ها و نمادها",
+  "cleaner": "پاک‌کننده",
   "clock": "ساعت",
   "contacts": "مخاطبان",
+  "databases": "پایگاه‌های داده",
   "disks": "دیسک‌ها",
   "editor": "ویرایشگر متن",
   "files": "فایل‌ها",
@@ -32,10 +35,8 @@
   "screenshots": "عکس‌های صفحه",
   "settings": "تنظیمات",
   "store": "فروشگاه",
+  "studio": "SoryOS Studio",
   "sysinfo": "اطلاعات سیستم",
   "sysprobe": "آزمون جداسازی",
-  "terminal": "پایانه",
-  "databases": "پایگاه‌های داده",
-  "studio": "SoryOS Studio",
-  "androidstart": "برنامه‌های Android"
+  "terminal": "پایانه"
 }

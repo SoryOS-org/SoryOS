@@ -1,14 +1,17 @@
 {
   "about": "Acerca de SoryOS",
+  "alma": "Alma",
+  "androidstart": "Apps de Android",
   "appabout": "Acerca de la app",
   "backup": "Copias de seguridad",
   "calculator": "Calculadora",
   "calendar": "Calendario",
-  "cleaner": "Limpieza",
   "camera": "Cámara",
   "characters": "Emojis y símbolos",
+  "cleaner": "Limpieza",
   "clock": "Reloj",
   "contacts": "Contactos",
+  "databases": "Bases de datos",
   "disks": "Discos",
   "editor": "Editor de texto",
   "files": "Archivos",
@@ -32,10 +35,8 @@
   "screenshots": "Capturas",
   "settings": "Ajustes",
   "store": "Tienda",
+  "studio": "SoryOS Studio",
   "sysinfo": "Información del sistema",
   "sysprobe": "Prueba del aislamiento",
-  "terminal": "Terminal",
-  "databases": "Bases de datos",
-  "studio": "SoryOS Studio",
-  "androidstart": "Apps de Android"
+  "terminal": "Terminal"
 }

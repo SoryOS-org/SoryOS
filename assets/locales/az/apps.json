@@ -1,14 +1,17 @@
 {
   "about": "SoryOS haqqında",
+  "alma": "Alma",
+  "androidstart": "Android tətbiqləri",
   "appabout": "Tətbiq haqqında",
   "backup": "Ehtiyat nüsxələr",
   "calculator": "Kalkulyator",
   "calendar": "Təqvim",
-  "cleaner": "Təmizləyici",
   "camera": "Kamera",
   "characters": "Emoji və simvollar",
+  "cleaner": "Təmizləyici",
   "clock": "Saat",
   "contacts": "Kontaktlar",
+  "databases": "Verilənlər bazaları",
   "disks": "Disklər",
   "editor": "Mətn redaktoru",
   "files": "Fayllar",
@@ -32,10 +35,8 @@
   "screenshots": "Skrinşotlar",
   "settings": "Parametrlər",
   "store": "Mağaza",
+  "studio": "SoryOS Studio",
   "sysinfo": "Sistem məlumatı",
   "sysprobe": "Qum qutusu yoxlaması",
-  "terminal": "Terminal",
-  "databases": "Verilənlər bazaları",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android tətbiqləri"
+  "terminal": "Terminal"
 }

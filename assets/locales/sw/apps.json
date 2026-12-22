@@ -1,14 +1,17 @@
 {
   "about": "Kuhusu SoryOS",
+  "alma": "Alma",
+  "androidstart": "Programu za Android",
   "appabout": "Kuhusu Programu",
   "backup": "Hifadhi Rudufu",
   "calculator": "Kikokotoo",
   "calendar": "Kalenda",
-  "cleaner": "Kisafishaji",
   "camera": "Kamera",
   "characters": "Emoji na Alama",
+  "cleaner": "Kisafishaji",
   "clock": "Saa",
   "contacts": "Anwani",
+  "databases": "Hifadhidata",
   "disks": "Diski",
   "editor": "Kihariri Maandishi",
   "files": "Faili",
@@ -32,10 +35,8 @@
   "screenshots": "Picha za Skrini",
   "settings": "Mipangilio",
   "store": "Duka",
+  "studio": "SoryOS Studio",
   "sysinfo": "Taarifa za Mfumo",
   "sysprobe": "Jaribio la Sandbox",
-  "terminal": "Terminal",
-  "databases": "Hifadhidata",
-  "studio": "SoryOS Studio",
-  "androidstart": "Programu za Android"
+  "terminal": "Terminal"
 }

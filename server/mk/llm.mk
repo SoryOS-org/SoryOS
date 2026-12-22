@@ -2,10 +2,11 @@
 # stopped when idle, its answers read on its own thread; facts.c: a process's origin), lord.sentinela
 # (src/ui/js_sentinela.c), and lord-llm, the launcher that puts llama-server in its sandbox (launcher.c, llmjail.c).
 # libc only: the engine is a separate program (LordOS's llama.cpp package), never linked into anything here.
-LLM_SRV_SRC := src/llm/engine.c src/llm/agent.c src/llm/writing.c src/llm/alma.c src/ui/writebus.c src/llm/facts.c src/llm/evidence.c src/llm/blockwatch.c src/ui/js_sentinela.c
+LLM_SRV_SRC := src/llm/engine.c src/llm/cloud.c src/mail/net.c src/mail/http.c src/llm/agent.c src/llm/writing.c src/llm/alma.c src/ui/writebus.c src/llm/facts.c src/llm/evidence.c src/llm/blockwatch.c src/ui/js_sentinela.c
 LLM_SRV_OBJ := $(LLM_SRV_SRC:src/%.c=build/obj/%.o)
 $(LLM_SRV_OBJ): src/llm/engine.h src/llm/agent.h src/llm/writing.h src/llm/alma.h src/ui/writebus.h src/llm/llmjail.h src/llm/blockwatch.h src/ui/js_sentinela.h src/sec/json.h
 build/lord-server: $(LLM_SRV_OBJ)
+build/lord-server build/lord-server-test: LDLIBS += -lssl -lcrypto
 build/obj/ui/js.o: src/ui/js_sentinela.h
 
 LLM_LAUNCHER_SRC := src/llm/launcher.c src/llm/llmjail.c src/sec/cgroup.c

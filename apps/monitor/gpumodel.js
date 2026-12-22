@@ -529,6 +529,19 @@ export function aiRows(state, view, raw, sentinela = null) {
       compute: app ? (app.cats.compute || app.total || 0) : null, vram: app ? app.mem : null, cpu, rss: num(a.rss),
     });
   }
+  // Sentinela's public state is authoritative for its own engine. Cloud requests run in lord-server and have no model
+  // helper PID (pid=-1), so process-based GPU sampling alone can never show them. It also covers a local helper that
+  // was missed by this procfs sample; the row carries state/model, while unknown resource usage stays null.
+  const llmState = String(sentinela?.state || '');
+  const llmModel = String(sentinela?.model || '');
+  const cloudRun = llmModel.startsWith('cloud.') && llmState === 'busy';
+  const localRun = !llmModel.startsWith('cloud.') && Number.isInteger(sPid) && sPid > 0 && ['starting', 'ready', 'busy'].includes(llmState);
+  if ((cloudRun || localRun) && !out.some((r) => r.kind === 'sentinela')) {
+    const gpu = localRun && ['vulkan', 'cuda'].includes(String(sentinela.backend || ''));
+    out.push({ key: cloudRun ? 'sentinela:cloud' : `sentinela:${sPid}`, kind: 'sentinela', pid: localRun ? sPid : 0,
+      name: 'Sentinela', own: true, state: llmState === 'busy' || llmState === 'starting' ? 'R' : 'S', model: llmModel,
+      where: cloudRun ? 'cloud' : gpu ? 'gpu' : 'cpu', apis: gpu ? [String(sentinela.backend)] : [], compute: null, vram: null, cpu: null, rss: null });
+  }
   // the user's own processes that map a model runtime and use a GPU
   for (const p of raw?.list || []) {
     if (used.has(p.pid) || !(p.libs || []).some((l) => AI_LIBS.some((re) => re.test(l)))) continue;

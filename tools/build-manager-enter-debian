@@ -24,8 +24,9 @@ case "$STATUS_FILE" in /tmp/lordos-build-manager.*) ;; *) echo 'Chemin de résul
 }
 
 case "$ACTION" in
-  help|--help|-h|plan|doctor|run|resume|status|clean) [ "$#" -eq 0 ] || exit 2 ;;
-  logs) [ "$#" -eq 1 ] && case "$1" in frontend|sources|native|iso) ;; *) exit 2 ;; esac ;;
+  help|--help|-h|doctor|run|resume|packages|packages-status|status|clean) [ "$#" -eq 0 ] || exit 2 ;;
+  plan) [ "$#" -eq 0 ] || { [ "$#" -eq 1 ] && [ "$1" = packages ]; } || exit 2 ;;
+  logs) [ "$#" -eq 1 ] && case "$1" in frontend|sources|native|iso|packages) ;; *) exit 2 ;; esac ;;
   qemu) [ "$#" -eq 0 ] || exit 2 ;;
   *) echo "Commande Build Manager refusée : $ACTION" >&2; exit 2 ;;
 esac

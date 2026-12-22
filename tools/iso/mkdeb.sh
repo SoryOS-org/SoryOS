@@ -74,10 +74,11 @@
 #   /usr/share/fonts/truetype/lordos/     Inter and JetBrains Mono again, where fontconfig and Flatpak apps see them
 #   (not here: /usr/lib/lordos/assets/hwreport/, the signed tested-hardware snapshot, is the lordos-hwdata
 #   package from tools/iso/mkdeb-hwdata.sh, which this one Depends on; docs/BENCHMARK.md)
-#   /usr/lib/lordos/apt/lordos.sources    the signed LordOS archive through the SoryOS APT gateway
+#   /usr/lib/lordos/apt/lordos.sources    the signed SoryOS archive through the SoryOS APT gateway
 #                                         (updates from the Store and apt; docs/UPDATES.md): postinst copies it to
 #                                         /etc/apt/sources.list.d/ when missing, postrm removes it
-#   /usr/share/keyrings/lordos-archive-keyring.gpg   the key that signs that repository
+#   /usr/share/keyrings/soryos-archive-keyring.gpg   the key that signs that repository
+#   /usr/share/keyrings/lordos-archive-keyring.gpg   upstream LordOS compatibility key (legacy sources)
 #   /usr/lib/lordos/migrate, migrations/  version-to-version system migrations, run by postinst
 #   /etc/kernel/postinst.d/zz-lordos-reboot-required  "restart required" after a kernel update
 #   /etc/logrotate.d/lordos              rotation of /var/log/lordos (server/src/lordlog.h); logrotate is a Recommends
@@ -468,6 +469,7 @@ for f in tools/toolkit-audit/*.py; do
 done
 # updates in place (docs/UPDATES.md): the repository, its key, the migrations and the restart notice
 install -D -m 644 packaging/apt/lordos.sources "$L/apt/lordos.sources"
+install -D -m 644 packaging/keys/soryos-archive-keyring.gpg "$PKG/usr/share/keyrings/soryos-archive-keyring.gpg"
 install -D -m 644 packaging/keys/lordos-archive-keyring.gpg "$PKG/usr/share/keyrings/lordos-archive-keyring.gpg"
 install -m 755 packaging/migrations/migrate "$L/migrate"
 install -d "$L/migrations"
@@ -741,6 +743,10 @@ TOOLKITRECS=", python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, python3-pyqt5, python
 # only when the generator is there. Hibernation never uses it (the swap file stays)
 ZRAMDEPS=", systemd-zram-generator"
 SIZE=$(du -sk "$PKG/usr" | awk '{s += $1} END {print s}')
+BREAKS_LINE="Breaks: lordos-web (<< $VERSION), lordos-themes (<< $VERSION), lordos-machines (<< $VERSION), lordos-databases (<< $VERSION)"
+# A binary-only lordos update is compatible with the existing companion packages. The release workflow opts into this
+# only for that partial publication; a complete core release keeps the version lockstep checks below.
+if [ "${LORDOS_PARTIAL_RELEASE:-0}" = 1 ]; then BREAKS_LINE=""; fi
 cat > "$PKG/DEBIAN/control" <<C
 Package: lordos
 Version: $VERSION
@@ -748,7 +754,7 @@ Architecture: ${DEB_ARCH:-$(dpkg --print-architecture)}
 Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec$OPENDEPS$ZRAMDEPS$HWDATADEPS$RCLONEDEPS$GPUDEPS$DOCDEPS$OCRDEPS$TTSDEPS$MEDIADEPS$CASTDEPS$RTCDEPS
-Breaks: lordos-web (<< $VERSION), lordos-themes (<< $VERSION), lordos-machines (<< $VERSION), lordos-databases (<< $VERSION)
+$BREAKS_LINE
 Recommends: lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, pipewire-pulse, pipewire-alsa, wireplumber, alsa-ucm-conf, logrotate, wpasupplicant, openvpn, fonts-noto-core, fonts-noto-cjk, fonts-noto-color-emoji, fonts-dejavu-core, locales, tzdata, sudo, cups, cups-client, avahi-daemon, libnss-mdns, mesa-va-drivers, bluez, libspa-0.2-bluetooth, power-profiles-daemon, systemd-timesyncd, shared-mime-info, gsettings-desktop-schemas, xwayland, pci.ids, usb.ids, curl, wget, rsync, screen, htop, vim, mc, tcpdump, bind9-dnsutils, net-tools, fdisk, rfkill, jq, whiptail, zstd$OCRRECS$MICROCODERECS$FIRMWARERECS$TOOLKITRECS$DISKRECS
 Section: x11
 Priority: optional
@@ -762,6 +768,8 @@ Description: desktop environment for Debian GNU/Linux, built from scratch
  lordos.service service (lord-sessiond) that starts it on tty1. Remote desktop
  (browser, port 5673) ships turned off.
 C
+# An empty BREAKS_LINE in the explicitly compatible partial-release mode must not leave a paragraph separator in control.
+sed -i '/^$/d' "$PKG/DEBIAN/control"
 # lordos.service is enabled by hand (the ISO does it; on an installed system the user decides).
 # lord-fand.service is always enabled (and started on a running system): fans need no choice.
 cat > "$PKG/DEBIAN/postinst" <<'C'
@@ -774,14 +782,21 @@ if [ "$1" = configure ] && command -v systemctl >/dev/null 2>&1; then
     if [ -d /run/systemd/system ]; then systemctl restart systemd-sysctl.service >/dev/null 2>&1 || true; fi
     if [ -d /run/systemd/system ]; then systemctl restart lord-fand.service >/dev/null 2>&1 || true; fi
 fi
-# the signed LordOS archive: install when missing, and migrate only the old default URL on upgrade.
+# the signed SoryOS archive: install when missing, and migrate only the old default sources on upgrade
+# (the upstream LordOS URL and the mid-2026 gateway source pointing at suite stable with the LordOS key).
 # Keep administrator options such as Enabled: no and any other local edits (docs/UPDATES.md).
 if [ "$1" = configure ] && [ -d /etc/apt/sources.list.d ]; then
     SOURCE=/etc/apt/sources.list.d/lordos.sources
     if [ ! -e "$SOURCE" ]; then
         install -m 644 /usr/lib/lordos/apt/lordos.sources "$SOURCE"
-    elif grep -Fqx 'URIs: https://lordos.org/apt' "$SOURCE"; then
-        sed -i 's#^URIs: https://lordos.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' "$SOURCE"
+    elif grep -Eqx 'URIs: https://(lordos\.org/apt|soryos-apt-gateway\.soryos621\.workers\.dev/)' "$SOURCE" &&
+         grep -Fqx 'Suites: stable' "$SOURCE" &&
+         grep -Fqx 'Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg' "$SOURCE"; then
+        sed -i \
+            -e 's#^URIs: https://lordos\.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' \
+            -e 's#^Suites: stable$#Suites: soryos-stable#' \
+            -e 's#^Signed-By: /usr/share/keyrings/lordos-archive-keyring\.gpg$#Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg#' \
+            "$SOURCE"
     fi
 fi
 # pkexec reaches the session's authentication agent through lord-pkexec (docs/PRIVACY.md, "Authentication

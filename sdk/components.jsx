@@ -1026,7 +1026,7 @@ function FieldTip({ text }) {
 // in one piece with the caret and the selection over it. A paste keeps its line breaks. Grows with its rows. A triple
 // click selects the line (up to its line breaks, not the row); Undo, Redo, the right-click menu and the primary selection
 // (select to copy, middle click to paste) work as in a TextInput.
-export function TextArea({ value, onChange, placeholder, onCancel, style, size = 13, minRows = 3, spellCheck = true, writing: allowWriting = true, accessibilityLabel }) {
+export function TextArea({ value, onChange, placeholder, onSubmit, submitOnEnter = false, onCancel, style, size = 13, minRows = 3, spellCheck = true, writing: allowWriting = true, accessibilityLabel }) {
   const rowLabel = useContext(RowLabelContext);
   const t = useTheme();
   const win = useContext(AppWindowContext);
@@ -1082,7 +1082,7 @@ export function TextArea({ value, onChange, placeholder, onCancel, style, size =
     m.set(key, lay);
     return lay;
   };
-  latest.current = { value: value || '', onChange, onCancel, rows };
+  latest.current = { value: value || '', onChange, onSubmit, submitOnEnter, onCancel, rows };
 
   // the position under a pointer (screen coordinates): its row, then the nearest place in it
   const posAtXY = (x, y) => {
@@ -1119,6 +1119,7 @@ export function TextArea({ value, onChange, placeholder, onCancel, style, size =
       const put = (r, step) => { hist.current = record(hist.current, at.current, r, step, lord.now()); show(r); };
       const cur = at.current;
       const mod = (e.ctrl || e.meta) && !e.alt;
+      if (p.submitOnEnter && e.key === 'Enter' && !e.shift) { e.preventDefault?.(); p.onSubmit?.(); setBlink(true); return; }
       const h = historyKey(e);
       if (h) { const r = (h === 'undo' ? undo : redo)(hist.current, cur); if (r) { hist.current = r.h; show(r.s); } setBlink(true); return; }
       if (mod && e.base === 'v') { put(replaceSel(cur, lord.clipboard.get().replace(/\r\n?/g, '\n')), 'paste'); setBlink(true); return; }

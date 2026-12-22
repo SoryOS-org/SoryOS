@@ -1701,9 +1701,10 @@ loop's guards dropped a step, the question is preceded by one fixed sentence for
 `sdk/almahandsmodel.js` `runAlmaHands`. Each piece is a look or a proposal through the same `call` and `confirm` as
 before: nothing runs that was not asked, and no tool was added.
 
-- **It looks first itself.** The windows, then the window in front (two looks, counted as steps like any other, shown
-  in the panel, in the trail as Alma's). The first is what opens the order in lord-server (`almaStep` with the order's
-  text: "The three natives"). The model's first answer can then already be the act or the answer.
+- **It looks only when the order needs it.** A greeting or a general question goes to the model without reading any
+  open window. For a task about the desktop, the model can ask for `windows`, `read_window` or `find`; the first such
+  look opens the order in lord-server (`almaStep` with the order's text: "The three natives"). Each requested look is
+  still checked by lord-server and shown in the panel and audit trail.
 - **The model reads a short view, not the tree** (`compactTree`, `compactWindows`, `compactFind`). Of a window: its
   own controls that have a ref and a name, as `ref_7 button "New Note"`, a state in words (`(selected)`, `(on)`,
   `(off)`), a field's value; a switch, a field or a pop-up that has no name of its own takes **the text on its row**
@@ -1800,6 +1801,18 @@ for it, used for two things only: **picking** which notes go with an order (the 
 for 30 apps: `guideFor` takes the skills the order asks for in somebody's words, of the apps it names first, at most
 3 apps and 8 lines), and letting the guard accept `open_app` for an app the order asks for without naming
 ("how much is 12 times 8"). Only system apps' skills are read (the manifests LordOS is verified with).
+
+Skills are guidance, not an app permission list and not the only route to an app. If an order names an available app by
+its current localized name or id, Alma routes it through Hands even when that app has no matching skill. The model can
+then open it, read its real accessibility tree, and use the same bounded Hands steps as for a skill-backed app. The
+person's Settings → AI → Hands app allowlist is applied before the app catalog and skill lines are sent to Alma; it
+uses the launcher's available app IDs, including installed desktop apps. The model context is capped at 64 apps, with
+an app named in the order placed first so that this bound does not hide the requested target. The server independently
+enforces the allowlist on every open, read, and action. An empty allowlist means all apps; Settings displays that state
+as all checked, and removing one app creates a list of the remaining apps. A question with a matching app skill can
+use the person's configured Hands level to open and read that app; opening or changing controls still requires the
+same Hands approval. Ordinary questions about the current screen remain read-only. This lets a capable cloud model
+handle a named app's unlisted controls without making unverified manifest text executable or bypassing approvals.
 
 **Every native app declares its everyday actions, or is left out on purpose** (the maintainer's order, 2026-12-04;
 57 skills in 23 apps):
@@ -2237,7 +2250,8 @@ Said plainly:
   once, on a machine other work was loading; "after" ran with 4 threads, one model at a time, on a quiet machine (the
   maintainer's limit of 2026-12-05). Median time of an order, before → after: 1.7B 39 → 26 s, 26 → 30 s, 29 → 36 s,
   30 → 31 s and 21 → 43 s for the five sets in the order above; 4B 54 → 62 s, 41 → 56 s, 55 → 67 s, 44 → 58 s and
-  33 → 90 s. An order that ends with a question takes the loop's two looks and one answer of the model.
+  33 → 90 s. An order that ends with a question takes one answer of the model and no window reads unless its wording
+  asks about the desktop.
 - One run per cell, one machine, a model that is not deterministic.
 
 ### Alma is lord-server's own client

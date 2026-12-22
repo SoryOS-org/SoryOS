@@ -18,10 +18,14 @@ const isoWork = path.join(cacheRoot, 'iso');
 // Respect the actual dependency graph and the requested local workflow: pinned sources first,
 // then native executables/libraries, then the app/theme bundles, and only then package the ISO.
 const stages = ['sources', 'native', 'frontend', 'iso'];
+// Publication APT : les mêmes sources, la compilation native et les bundles du bureau,
+// puis uniquement les paquets .deb cœur dans iso/out/, sans chroot ni ISO ni QEMU.
+const packageStages = ['sources', 'native', 'frontend', 'packages'];
 const stageInfo = {
   frontend: { title: 'Préparer le bureau', detail: 'générer les thèmes, assets et manifestes' },
   sources: { title: 'Vérifier les sources lourdes', detail: 'audio.cpp, NCNN et whisper.cpp' },
   native: { title: 'Compiler LordOS', detail: 'un seul job Make/CMake à la fois' },
+  packages: { title: 'Construire les paquets .deb', detail: 'paquets cœur dans iso/out/, sans ISO ni modèle IA' },
   iso: { title: 'Assembler l’ISO', detail: 'construire le système Debian live et vérifier son checksum' },
 };
 const minAvailableMb = Number.parseInt(process.env.LORDOS_BUILD_MIN_AVAILABLE_MB || '768', 10);
@@ -52,12 +56,14 @@ function usage() {
 Usage: ./build-manager <command>
 
 Commands:
-  plan             Afficher les étapes et les limites de ressources
+  plan [packages]  Afficher les étapes (ISO ou paquets seuls) et les limites de ressources
   doctor           Vérifier Debian 13, les outils et les dépendances
   run              Construire les étapes nécessaires, puis proposer QEMU
   resume           Reprendre à l’étape échouée ou modifiée
+  packages         Construire sources, natif, bureau et paquets .deb cœur (sans ISO ni QEMU)
+  packages-status  Afficher l’avancement du build des paquets .deb (sans ISO)
   status           Afficher l’avancement et la prochaine étape
-  logs [étape]     Afficher le journal récent d’une étape
+  logs [étape]     Afficher le journal récent d’une étape (dont packages)
   qemu [iso]       Démarrer une ISO dans QEMU si disponible
   clean            Supprimer l’état et les journaux du manager seulement
 
@@ -257,6 +263,57 @@ function isoArtifactFromDisk() {
   } catch { return null; }
 }
 
+function debArch() {
+  const r = spawnSync('dpkg', ['--print-architecture'], { encoding: 'utf8' });
+  return r.status === 0 && r.stdout.trim() ? r.stdout.trim() : 'amd64';
+}
+
+function hwdataPackageName() {
+  try {
+    const head = fs.readFileSync(path.join(repo, 'assets/hwreport/snapshot.json'), 'utf8').slice(0, 200);
+    const generated = /"generated":"(\d{4}-\d{2}-\d{2})"/.exec(head)?.[1];
+    if (!generated) return null;
+    let version = generated.replace(/-/g, '.');
+    if (process.env.HWDATA_SERIAL) version += `.${process.env.HWDATA_SERIAL}`;
+    return `lordos-hwdata_${version}_all.deb`;
+  } catch { return null; }
+}
+
+// The six core packages built by the publication flow (never an AI model package).
+function packageArtifactsFromDisk() {
+  try {
+    const out = path.join(isoWork, 'out');
+    const names = fs.readdirSync(out);
+    const version = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).version;
+    const arch = debArch();
+    const rcloneSource = fs.readFileSync(path.join(repo, 'tools/iso/mkdeb-rclone.sh'), 'utf8');
+    const rcloneVersion = /^RCLONE_VERSION=(.+)$/m.exec(rcloneSource)?.[1]?.trim();
+    const rcloneRev = process.env.PKG_REV || '1';
+    const themesManifest = fs.readFileSync(path.join(repo, 'code-manifest.d/lordos-themes.json'), 'utf8');
+    const themesVersion = /"version":\s*"([^"]+)"/.exec(themesManifest)?.[1];
+    const themesPackage = themesVersion && (themesVersion === version || themesVersion.startsWith(`${version}+t`))
+      ? `lordos-themes_${themesVersion}_all.deb` : null;
+    const hwdata = hwdataPackageName();
+    if (!version || !rcloneVersion || !hwdata || !themesPackage) return null;
+    const selected = [
+      `lordos_${version}_${arch}.deb`,
+      hwdata,
+      themesPackage,
+      `lordos-rclone_${rcloneVersion}-${rcloneRev}_${arch}.deb`,
+      `lordos-machines_${version}_${arch}.deb`,
+      `lordos-databases_${version}_${arch}.deb`,
+    ];
+    if (selected.length !== 6 || !selected.every((name) => names.includes(name))) return null;
+    return selected.sort().map((name) => {
+      const file = path.join(out, name);
+      const stat = fs.statSync(file);
+      if (!stat.isFile() || stat.size === 0) throw new Error('empty package');
+      const sha256 = crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex');
+      return { name, size: stat.size, mtimeMs: stat.mtimeMs, sha256 };
+    });
+  } catch { return null; }
+}
+
 function frontendTargetIsCurrent(state, target) {
   const row = state.components?.frontend?.[target];
   return !!row && row.status === 'succeeded' && row.fingerprint === frontendTargetFingerprint(target) &&
@@ -273,9 +330,15 @@ function fingerprint(stage) {
     const upstreams = [sourceRevision('third_party/ncnn', '.lordos-ncnn'), ncnnTreeStamp(), sourceRevision('third_party/audiocpp', '.lordos-source'), sourceRevision('third_party/whispercpp', '.lordos-source')].join('\n');
     return crypto.createHash('sha256').update(src).update(buildFlags).update(upstreams).update(toolchain).update(nativeConfigStamp()).digest('hex');
   }
-  const isoInputs = hashFileTree(['tools/iso', 'tools/release', 'packaging', 'assets', 'themes', 'package.json', 'tools/iso/build.sh']);
   const nativeState = fingerprint('native');
   const frontendState = fingerprint('frontend');
+  if (stage === 'packages') {
+    // Publication APT : les scripts de paquets et leurs entrées, jamais tools/iso/build.sh.
+    const packageInputs = hashFileTree(['tools/iso', 'packaging', 'assets', 'themes', 'package.json', 'code-manifest.json', 'code-manifest.d/lordos-themes.json'],
+      new Set(['build.sh', 'build-arm64.sh', 'build-ova.sh']));
+    return crypto.createHash('sha256').update(packageInputs).update(nativeState).update(frontendState).update(rcloneStamp()).update(packageStamp()).digest('hex');
+  }
+  const isoInputs = hashFileTree(['tools/iso', 'tools/release', 'packaging', 'assets', 'themes', 'package.json', 'tools/iso/build.sh']);
   return crypto.createHash('sha256').update(isoInputs).update(nativeState).update(frontendState).update(rcloneStamp()).update(packageStamp()).digest('hex');
 }
 
@@ -330,6 +393,11 @@ function outputs(stage, state = readState()) {
       const stat = fs.statSync(path.join(repo, f), { throwIfNoEntry: false }); return !!stat?.isFile() && stat.size > 0;
     });
   }
+  if (stage === 'packages') {
+    const current = packageArtifactsFromDisk();
+    const saved = state.stages?.packages?.artifacts;
+    return !!current && !!saved && JSON.stringify(current) === JSON.stringify(saved);
+  }
   const artifact = isoArtifactFromDisk();
   const saved = state.stages?.iso?.artifact;
   return !!artifact && !!saved && saved.name === artifact.name && saved.size === artifact.size && saved.mtimeMs === artifact.mtimeMs && saved.sha256 === artifact.sha256;
@@ -362,8 +430,8 @@ function ttsVulkanMode() {
   return totalMemoryMb() >= 8192 && memoryAvailableMb() >= 6144 ? '1' : '0';
 }
 
-function stageRows(state, verifyFreshness = false) {
-  return stages.map((name) => {
+function stageRows(state, verifyFreshness = false, flow = stages) {
+  return flow.map((name) => {
     const row = state.stages?.[name];
     if (!row || row.status !== 'succeeded') return { name, status: row?.status || 'pending', row };
     if (!verifyFreshness) return { name, status: outputs(name, state) ? 'succeeded' : 'stale', row };
@@ -374,22 +442,27 @@ function stageRows(state, verifyFreshness = false) {
   });
 }
 
-function printPlan(state) {
+function printPlan(state, packagesOnly = false) {
+  const flow = packagesOnly ? packageStages : stages;
   console.log(`Dépôt : ${repo}`);
   let debianVersion = 'pas Debian';
   try { debianVersion = fs.readFileSync('/etc/debian_version', 'utf8').trim(); } catch { /* host */ }
   console.log(`Node : ${commandVersion('node')} | Debian : ${debianVersion}`);
   console.log(`Mémoire disponible : ${memoryAvailableMb()} MiB | réserve : ${minAvailableMb} MiB | compilateurs actifs : 1 | jobs Make/CMake : 1`);
   console.log(`Vulkan pour la voix audio.cpp : ${ttsVulkanMode() === '1' ? 'activé' : 'désactivé automatiquement pour limiter la RAM (backend CPU conservé)'}`);
-  console.log('\nÉtapes exécutées l’une après l’autre (Make conserve le graphe interne des dépendances) :');
-  for (const [i, row] of stageRows(state, true).entries()) {
+  console.log(`\nÉtapes exécutées l’une après l’autre${packagesOnly ? ' (paquets cœur seulement, sans ISO)' : ''} (Make conserve le graphe interne des dépendances) :`);
+  for (const [i, row] of stageRows(state, true, flow).entries()) {
     const info = stageInfo[row.name];
-    console.log(`  ${i + 1}/4  ${info.title} — ${info.detail} [${stateWord(row.status)}]`);
+    console.log(`  ${i + 1}/${flow.length}  ${info.title} — ${info.detail} [${stateWord(row.status)}]`);
   }
   const targets = frontendTargetNames();
   const rebuild = targets.filter((target) => !frontendTargetIsCurrent(state, target));
   console.log(`  Bundles du bureau : ${rebuild.length}/${targets.length} à reconstruire${rebuild.length ? ` (${rebuild.join(', ')})` : ''}.`);
-  console.log('  Après l’ISO : test QEMU interactif facultatif.');
+  if (packagesOnly) {
+    console.log('  Sortie : les six paquets cœur .deb dans iso/out/ — aucune ISO, aucun QEMU, aucun modèle IA.');
+  } else {
+    console.log('  Après l’ISO : test QEMU interactif facultatif.');
+  }
   console.log('Parallélisme : 1 compilation; le nproc privé limite aussi les appels CMake imbriqués.');
 }
 
@@ -403,18 +476,21 @@ function commandExists(command) {
   return r.status === 0;
 }
 
-function doctor() {
+function doctor({ packagesOnly = false } = {}) {
   const debianRoot = '/opt/sory-runtime/rootfs';
   const installedDebian = (() => {
     try { return fs.readFileSync(path.join(debianRoot, 'etc/debian_version'), 'utf8').trim(); }
     catch { return ''; }
   })();
   const runningDebian13 = fs.existsSync('/etc/debian_version') && fs.readFileSync('/etc/debian_version', 'utf8').startsWith('13');
+  const packageTools = ['dpkg-deb', 'gpg', 'unzip', 'curl', 'git', 'sha256sum', 'objdump', 'strip'];
   const isoCommands = ['debootstrap', 'mksquashfs', 'xorriso', 'grub-mkrescue', 'mformat', 'dpkg-deb', 'lintian', 'gpg', 'unzip', 'curl', 'git', 'sha256sum', 'objdump', 'strip'];
-  const missingIsoCommands = isoCommands.filter((command) => !commandExists(command));
-  const missingGrubDirs = ['/usr/lib/grub/x86_64-efi', '/usr/lib/grub/i386-pc'].filter((dir) => !fs.existsSync(dir));
+  const missingPackageTools = packageTools.filter((command) => !commandExists(command));
+  const missingIsoCommands = packagesOnly ? [] : isoCommands.filter((command) => !commandExists(command));
+  const missingGrubDirs = packagesOnly ? [] : ['/usr/lib/grub/x86_64-efi', '/usr/lib/grub/i386-pc'].filter((dir) => !fs.existsSync(dir));
   const mingwCommands = ['x86_64-w64-mingw32-gcc-posix', 'x86_64-w64-mingw32-gcc'];
   const missingMingwCommands = mingwCommands.filter((command) => !commandExists(command));
+  const vulkanRequired = ttsVulkanMode() === '1';
   const checks = [
     ['Node.js', checkCommand('node')], ['npm', checkCommand('npm')], ['GNU Make', checkCommand('make')],
     ['compilateurs C/C++', checkCommand('cc') && checkCommand('c++')], ['CMake', checkCommand('cmake')],
@@ -427,17 +503,25 @@ function doctor() {
     ['dépendances FreeRDP 3', checkCommand('pkg-config', ['--exists', 'freerdp3', 'freerdp-client3', 'winpr3'])],
     ['dépendances FFmpeg et VA', checkCommand('pkg-config', ['--exists', 'libavcodec', 'libavformat', 'libavutil', 'libswscale', 'libswresample', 'libva', 'libva-drm'])],
     ['dépendances document/OCR/PipeWire/systemd', checkCommand('pkg-config', ['--exists', 'poppler-glib', 'libarchive', 'cairo-pdf', 'cairo-ft', 'freetype2', 'fontconfig', 'tesseract', 'libpipewire-0.3', 'libsystemd'])],
-    ['outils Vulkan/glslc', checkCommand('pkg-config', ['--exists', 'vulkan']) && checkCommand('glslc', ['--version'])],
-    ['outils ISO et paquet rclone signé', missingIsoCommands.length === 0 && missingGrubDirs.length === 0],
+    ['outils Vulkan/glslc', !vulkanRequired || (checkCommand('pkg-config', ['--exists', 'vulkan']) && checkCommand('glslc', ['--version']))],
+    ...(packagesOnly
+      ? [['outils de paquetage Debian', missingPackageTools.length === 0]]
+      : [['outils ISO et paquet rclone signé', missingIsoCommands.length === 0 && missingGrubDirs.length === 0]]),
     ['compilateur MinGW pour outils Windows', missingMingwCommands.length < mingwCommands.length],
   ];
   for (const [name, ok] of checks) console.log(`${ok ? 'OK      ' : 'MANQUE  '} ${name}`);
+  if (!vulkanRequired) console.log('INFO     Backend Vulkan TTS désactivé (mémoire limitée) : backend CPU utilisé, glslc/libvulkan-dev non requis.');
+  if (packagesOnly) console.log('INFO     Mode paquets cœur : les outils ISO et GRUB ne sont pas requis.');
   console.log(`${sourcePresent() ? 'OK       Sources lourdes épinglées présentes (compilation hors ligne possible)' : 'INFO     Sources manquantes : elles seront téléchargées à l’étape 2'}`);
   console.log(`Dépôt : ${repo}`);
   console.log(`Contexte : ${fs.existsSync('/.dockerenv') ? 'conteneur' : 'hôte/chroot'} ; uid=${process.getuid?.() ?? '?'}`);
   const missing = checks.filter(([, ok]) => !ok);
   if (missing.length) {
     console.log('\nDiagnostic bloquant : les étapes de compilation ne démarreront pas tant que ces prérequis manquent.');
+    if (missingPackageTools.length) {
+      console.log(`Outils de paquetage absents : ${missingPackageTools.join(', ')}`);
+      console.log('Paquets Debian correspondants : dpkg-dev gnupg unzip curl git coreutils binutils.');
+    }
     if (missingIsoCommands.length || missingGrubDirs.length) {
       console.log(`Outils ISO absents : ${missingIsoCommands.join(', ') || 'aucune commande'}`);
       if (missingGrubDirs.length) console.log(`Répertoires GRUB absents : ${missingGrubDirs.join(', ')}`);
@@ -648,6 +732,7 @@ function validateStage(stage, state) {
   if (stage === 'frontend') return outputs('frontend', state);
   if (stage === 'sources') return sourcePresent();
   if (stage === 'native') return outputs('native', state);
+  if (stage === 'packages') return outputs('packages', state);
   if (stage === 'iso') {
     return outputs('iso', state);
   }
@@ -658,6 +743,24 @@ function stageCommand(stage) {
   if (stage === 'sources') return { cmd: 'sh', args: ['-eu', '-c',
     'echo "Sources 1/3 (0%) — audio.cpp"; sh tools/tts/fetch-audiocpp.sh; echo "Sources 1/3 (33%) terminé — Sources 2/3 (33%) NCNN"; sh tools/upscale/fetch-ncnn.sh; echo "Sources 2/3 (67%) terminé — Sources 3/3 (67%) whisper.cpp"; sh tools/stt/fetch-whispercpp.sh; echo "Sources 3/3 (100%) terminé"' ] };
   if (stage === 'native') return { cmd: 'make', args: ['-C', 'server', '-j1', `TTS_VULKAN=${ttsVulkanMode()}`], memory: true };
+  if (stage === 'packages') {
+    const version = JSON.parse(fs.readFileSync(path.join(repo, 'package.json'), 'utf8')).version;
+    if (!version) throw new Error('version absente de package.json');
+    const arch = debArch();
+    return {
+      cmd: 'sh',
+      args: ['-eu', '-c',
+        'out=$1; arch=$2; version=$3; export DEB_ARCH="$arch"; mkdir -p "$out"; ' +
+        'sh tools/iso/mkdeb.sh "$out/lordos_${version}_${arch}.deb"; ' +
+        'sh tools/iso/mkdeb-hwdata.sh "$out"; ' +
+        'sh tools/iso/mkdeb-themes.sh "$out"; ' +
+        'sh tools/iso/mkdeb-machines.sh "$out"; ' +
+        'sh tools/iso/mkdeb-databases.sh "$out"; ' +
+        'rv=$(sed -n "s/^RCLONE_VERSION=//p" tools/iso/mkdeb-rclone.sh); rr=${PKG_REV:-1}; pkg="$out/lordos-rclone_${rv}-${rr}_${arch}.deb"; if [ ! -f "$pkg" ]; then sh tools/iso/mkdeb-rclone.sh "$out" "$arch"; fi; ' +
+        'test -s "$out/lordos_${version}_${arch}.deb"',
+        'lordos-build-manager', path.join(isoWork, 'out'), arch, version],
+    };
+  }
   const work = isoWork;
   return {
     cmd: 'sudo',
@@ -706,16 +809,18 @@ async function runFrontend(state, record) {
   return { code: 0, log: record.log };
 }
 
-async function runBuild() {
-  console.log('Contrôle des prérequis (aucune compilation ne démarre avant la fin de ce contrôle).');
-  const diagnosis = doctor();
+async function runBuild({ packagesOnly = false } = {}) {
+  const flow = packagesOnly ? packageStages : stages;
+  const resumeCommand = packagesOnly ? './build-manager packages' : './build-manager resume';
+  console.log(`Contrôle des prérequis${packagesOnly ? ' (paquets cœur, sans ISO)' : ''} (aucune compilation ne démarre avant la fin de ce contrôle).`);
+  const diagnosis = doctor({ packagesOnly });
   if (diagnosis !== 0) {
-    console.error('\nConstruction arrêtée avant toute compilation. Corrige les prérequis manquants, puis relance ./build-manager run.');
+    console.error(`\nConstruction arrêtée avant toute compilation. Corrige les prérequis manquants, puis relance ${packagesOnly ? './build-manager packages' : './build-manager run'}.`);
     return 1;
   }
   if (memoryAvailableMb() < minAvailableMb) {
     console.error(`\nConstruction non démarrée : ${memoryAvailableMb()} MiB disponibles, mais la réserve configurée est ${minAvailableMb} MiB.`);
-    console.error('Ferme des applications ou attends que la mémoire se libère, puis relance ./build-manager run.');
+    console.error(`Ferme des applications ou attends que la mémoire se libère, puis relance ${packagesOnly ? './build-manager packages' : './build-manager run'}.`);
     return 1;
   }
   const releaseLock = acquireLock();
@@ -725,12 +830,12 @@ async function runBuild() {
     state.version = 2; state.repo = repo; state.started = new Date().toISOString();
     writeState(state);
     let completed = 0;
-    console.log(`\nProgression du build : ${bar(completed)} — ${stages.length} étapes, séquentielles.`);
-    for (const [index, stage] of stages.entries()) {
+    console.log(`\nProgression du build${packagesOnly ? ' des paquets cœur (sans ISO)' : ''} : ${bar(completed, flow.length)} — ${flow.length} étapes, séquentielles.`);
+    for (const [index, stage] of flow.entries()) {
       const info = stageInfo[stage];
       if (signalRequested) {
         state.current = null; writeState(state);
-        console.error(`\nBuild interrompu avant l’étape ${index + 1}/4. Les étapes terminées restent conservées.`);
+        console.error(`\nBuild interrompu avant l’étape ${index + 1}/${flow.length}. Les étapes terminées restent conservées.`);
         return 128;
       }
       const expected = stageFingerprint(stage);
@@ -751,7 +856,7 @@ async function runBuild() {
       }
       if (old?.fingerprint === expected && old.status === 'succeeded' && validateStage(stage, state)) {
         completed++;
-        console.log(`\n${bar(completed)}  ✓ ${index + 1}/4 — ${info.title} : déjà à jour, étape ignorée.`);
+        console.log(`\n${bar(completed, flow.length)}  ✓ ${index + 1}/${flow.length} — ${info.title} : déjà à jour, étape ignorée.`);
         continue;
       }
       let blocked = '';
@@ -764,8 +869,8 @@ async function runBuild() {
       if (blocked) {
         state.stages[stage] = { status: 'failed', fingerprint: expected, started: new Date().toISOString(), ended: new Date().toISOString(), error: blocked, log: path.join(logsDir, `${stage}.log`) };
         state.current = stage; state.failed = stage; writeState(state);
-        console.error(`\n${bar(completed)}  ⛔ ${index + 1}/4 — ${info.title} : bloqué. ${blocked}`);
-        console.error('Libère les ressources ou corrige le prérequis, puis lance : ./build-manager resume');
+        console.error(`\n${bar(completed, flow.length)}  ⛔ ${index + 1}/${flow.length} — ${info.title} : bloqué. ${blocked}`);
+        console.error(`Libère les ressources ou corrige le prérequis, puis lance : ${resumeCommand}`);
         return 1;
       }
       const step = stage === 'frontend' ? { cmd: 'node', args: ['tools/build-theme.mjs', '<composants modifiés>'] } : stageCommand(stage);
@@ -773,7 +878,7 @@ async function runBuild() {
       if (forceNative) step.args = ['-B', ...step.args];
       const record = { status: 'running', fingerprint: expected, configFingerprint: nativeConfig || old?.configFingerprint, started: new Date().toISOString(), log: path.join(logsDir, `${stage}.log`) };
       state.stages[stage] = record; state.current = stage; writeState(state);
-      console.log(`\n${bar(completed)}  ▶ ${index + 1}/4 — ${info.title}`);
+      console.log(`\n${bar(completed, flow.length)}  ▶ ${index + 1}/${flow.length} — ${info.title}`);
       console.log(`  ${info.detail}${forceNative ? ' (configuration modifiée : Make revérifie toutes ses cibles)' : ''}`);
       console.log(`  Commande : ${step.cmd} ${step.args.join(' ')}`);
       console.log(`  Journal  : ${record.log}`);
@@ -783,6 +888,7 @@ async function runBuild() {
       if (stage === 'sources') ncnnTreeHashCache = undefined;
       record.ended = new Date().toISOString();
       if (stage === 'iso' && result.code === 0) record.artifact = isoArtifactFromDisk();
+      if (stage === 'packages' && result.code === 0) record.artifacts = packageArtifactsFromDisk();
       if (result.code !== 0 || !validateStage(stage, state)) {
         const stageLog = (() => { try { return fs.readFileSync(record.log, 'utf8'); } catch { return ''; } })();
         const failure = result.error || (result.code !== 0
@@ -792,9 +898,9 @@ async function runBuild() {
           : 'fichiers produits attendus absents ou invalides');
         record.status = 'failed'; record.exitCode = result.code; record.error = signalRequested ? `interrompu par ${signalRequested}` : failure;
         state.current = stage; state.failed = stage; writeState(state);
-        console.error(`\n${bar(completed)}  ✗ ${index + 1}/4 — ${info.title} : échec (${record.error}).`);
+        console.error(`\n${bar(completed, flow.length)}  ✗ ${index + 1}/${flow.length} — ${info.title} : échec (${record.error}).`);
         console.error(`  Résumé du journal : ./build-manager logs ${stage}`);
-        console.error('  Pour reprendre   : ./build-manager resume');
+        console.error(`  Pour reprendre   : ${resumeCommand}`);
         return 1;
       }
       record.status = 'succeeded';
@@ -802,13 +908,19 @@ async function runBuild() {
       if (stage === 'native') record.configFingerprint = nativeConfigStamp();
       state.current = null; state.failed = null; writeState(state);
       completed++;
-      console.log(`${bar(completed)}  ✓ ${index + 1}/4 — ${info.title} terminé en ${elapsed(record.started)}.`);
+      console.log(`${bar(completed, flow.length)}  ✓ ${index + 1}/${flow.length} — ${info.title} terminé en ${elapsed(record.started)}.`);
     }
     state.finished = new Date().toISOString(); state.current = null; state.failed = null; writeState(state);
+    if (packagesOnly) {
+      const artifacts = packageArtifactsFromDisk() || [];
+      console.log(`\n${bar(flow.length, flow.length)}  ✓ Paquets cœur construits dans ${path.join(isoWork, 'out')} (sans ISO ni QEMU).`);
+      for (const artifact of artifacts) console.log(`  - ${artifact.name} (${artifact.size} octets)`);
+      return 0;
+    }
     const dir = isoWork;
     const isoName = fs.readdirSync(path.join(dir, 'out')).find((f) => /^lordos-live-.*-amd64\.iso$/.test(f));
     const iso = path.join(dir, 'out', isoName);
-    console.log(`\n${bar(stages.length)}  ✓ ISO construite : ${iso}`);
+    console.log(`\n${bar(flow.length, flow.length)}  ✓ ISO construite : ${iso}`);
     console.log('Le test QEMU est facultatif et sera proposé ci-dessous.');
     return await offerQemu(iso);
   } finally { releaseLock(); }
@@ -864,35 +976,37 @@ function qemu(isoArg) {
   return r.status ?? 1;
 }
 
-function showStatus() {
+function showStatus(flow = stages) {
   const state = readState();
   let processAlive = false;
   try {
     const pid = Number(fs.readFileSync(path.join(cacheRoot, 'run.lock'), 'utf8').trim());
     if (pid > 0) { process.kill(pid, 0); processAlive = true; }
   } catch { /* no live manager */ }
-  const rows = stageRows(state, true);
+  const rows = stageRows(state, true, flow);
   for (const row of rows) {
     if (!processAlive && state.current === row.name && row.row?.status === 'running') row.status = 'interrupted';
   }
   const done = rows.filter((r) => ['valid', 'succeeded'].includes(r.status)).length;
-  console.log(`Avancement enregistré : ${bar(done)} (${done}/${stages.length} étapes terminées)`);
+  console.log(`Avancement enregistré : ${bar(done, flow.length)} (${done}/${flow.length} étapes terminées)`);
   for (const [i, row] of rows.entries()) {
     const duration = row.row?.ended ? elapsed(row.row.started, new Date(row.row.ended).getTime()) : '';
-    console.log(`${i + 1}/4  ${stageInfo[row.name].title.padEnd(28)} ${stateWord(row.status)}${duration ? ` — ${duration}` : ''}`);
+    console.log(`${i + 1}/${flow.length}  ${stageInfo[row.name].title.padEnd(28)} ${stateWord(row.status)}${duration ? ` — ${duration}` : ''}`);
     if (row.row?.error) console.log(`     Cause : ${row.row.error}`);
     if (row.row?.log && ['failed', 'interrupted', 'running'].includes(row.status)) console.log(`     Journal : ./build-manager logs ${row.name}`);
   }
-  if (state.current === 'iso') printIsoProgress(processAlive ? 'Progression ISO' : 'Dernière progression ISO');
+  if (flow.includes('iso') && state.current === 'iso') printIsoProgress(processAlive ? 'Progression ISO' : 'Dernière progression ISO');
   const next = rows.find((r) => !['valid', 'succeeded'].includes(r.status));
   console.log(next ? `Prochaine étape : ${stageInfo[next.name].title}.` : 'Toutes les étapes ont un résultat enregistré. Le prochain run vérifiera les empreintes avant de les sauter.');
   return 0;
 }
 
+const knownStages = [...new Set([...stages, ...packageStages])];
+
 function showLogs(stage) {
-  const names = stage ? [stage] : stages;
+  const names = stage ? [stage] : knownStages;
   for (const name of names) {
-    if (!stages.includes(name)) { console.error(`Étape inconnue : ${name}`); return 2; }
+    if (!knownStages.includes(name)) { console.error(`Étape inconnue : ${name}`); return 2; }
     const file = path.join(logsDir, `${name}.log`);
     if (!fs.existsSync(file)) { console.log(`${stageInfo[name].title} : aucun journal pour l’instant`); continue; }
     console.log(`\n===== ${stageInfo[name].title} : ${file} =====`);
@@ -916,13 +1030,18 @@ function clean() {
 async function main() {
   const [command = 'help', arg] = process.argv.slice(2);
   if (command === 'help' || command === '--help' || command === '-h') { usage(); return 0; }
-  if (command === 'plan') { printPlan(readState()); return 0; }
+  if (command === 'plan') {
+    if (arg && arg !== 'packages') { console.error('Usage : ./build-manager plan [packages]'); return 2; }
+    printPlan(readState(), arg === 'packages'); return 0;
+  }
   if (command === 'doctor') return doctor();
   if (command === 'status') return showStatus();
+  if (command === 'packages-status') return showStatus(packageStages);
   if (command === 'logs') return showLogs(arg);
   if (command === 'clean') return clean();
   if (command === 'qemu') return qemu(arg);
   if (command === 'run' || command === 'resume') return runBuild();
+  if (command === 'packages') return runBuild({ packagesOnly: true });
   usage(); return 2;
 }
 

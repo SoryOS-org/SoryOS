@@ -1,14 +1,17 @@
 {
   "about": "Apie SoryOS",
+  "alma": "Alma",
+  "androidstart": "Android programos",
   "appabout": "Apie programą",
   "backup": "Atsarginės kopijos",
   "calculator": "Skaičiuotuvas",
   "calendar": "Kalendorius",
-  "cleaner": "Valymas",
   "camera": "Kamera",
   "characters": "Jaustukai ir simboliai",
+  "cleaner": "Valymas",
   "clock": "Laikrodis",
   "contacts": "Kontaktai",
+  "databases": "Duomenų bazės",
   "disks": "Diskai",
   "editor": "Teksto rengyklė",
   "files": "Failai",
@@ -32,10 +35,8 @@
   "screenshots": "Ekrano kopijos",
   "settings": "Nustatymai",
   "store": "Parduotuvė",
+  "studio": "SoryOS Studio",
   "sysinfo": "Sistemos informacija",
   "sysprobe": "Smėlio dėžės patikra",
-  "terminal": "Terminalas",
-  "databases": "Duomenų bazės",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android programos"
+  "terminal": "Terminalas"
 }

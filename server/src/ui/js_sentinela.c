@@ -65,6 +65,18 @@ static JSValue f_models(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
     return JS_IsNull(v) ? JS_NewArray(c) : v;
 }
 
+static const char *str_arg(JSContext *c, JSValueConst v, size_t max);
+static JSValue f_cloud_catalog(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
+    (void)t;
+    if (argc < 1) return js_throw_code(c, "sys.badArgument", NULL);
+    const char *provider = str_arg(c, argv[0], 16);
+    int id = provider ? llm_submit_cloud_catalog(provider) : -1;
+    int e = errno;
+    if (provider) JS_FreeCString(c, provider);
+    if (id < 0) return js_throw_code(c, e == EBUSY ? "llm.busy" : "sys.badArgument", NULL);
+    return JS_NewInt32(c, id);
+}
+
 /* a string argument of at most max bytes, or NULL */
 static const char *str_arg(JSContext *c, JSValueConst v, size_t max) {
     if (!JS_IsString(v)) return NULL;
@@ -77,7 +89,7 @@ static const char *str_arg(JSContext *c, JSValueConst v, size_t max) {
 static JSValue f_analyze(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     if (argc < 3) return js_throw_code(c, "sys.badArgument", NULL);
-    const char *model = str_arg(c, argv[0], 48), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *user = str_arg(c, argv[2], LLM_USER_MAX);
+    const char *model = str_arg(c, argv[0], LLM_MODEL_ID_MAX - 1), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *user = str_arg(c, argv[2], LLM_USER_MAX);
     int id = model && system && user ? llm_submit_analyze(model, system, user) : (errno = EINVAL, -1);
     int e = errno;
     if (model) JS_FreeCString(c, model);
@@ -104,7 +116,7 @@ static JSValue f_investigate(JSContext *c, JSValueConst t, int argc, JSValueCons
     double st;
     if (argc < 5 || JS_ToInt32(c, &pid, argv[3]) || JS_ToFloat64(c, &st, argv[4]) || pid < 1 || !isfinite(st) || st < 0 || st != floor(st))
         return js_throw_code(c, "sys.badArgument", NULL);
-    const char *model = str_arg(c, argv[0], 48), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *user = str_arg(c, argv[2], LLM_USER_MAX);
+    const char *model = str_arg(c, argv[0], LLM_MODEL_ID_MAX - 1), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *user = str_arg(c, argv[2], LLM_USER_MAX);
     int id = model && system && user ? llm_submit_investigate(model, system, user, pid, (unsigned long long)st) : (errno = EINVAL, -1);
     int e = errno;
     if (model) JS_FreeCString(c, model);
@@ -117,7 +129,7 @@ static JSValue f_investigate(JSContext *c, JSValueConst t, int argc, JSValueCons
 static JSValue f_translate(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     if (argc < 3) return js_throw_code(c, "sys.badArgument", NULL);
-    const char *model = str_arg(c, argv[0], 48), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *text = str_arg(c, argv[2], LLM_TRANSLATE_MAX);
+    const char *model = str_arg(c, argv[0], LLM_MODEL_ID_MAX - 1), *system = str_arg(c, argv[1], LLM_SYSTEM_MAX), *text = str_arg(c, argv[2], LLM_TRANSLATE_MAX);
     int id = model && system && text ? llm_submit_translate(model, system, text) : (errno = EINVAL, -1);
     int e = errno;
     if (model) JS_FreeCString(c, model);
@@ -208,7 +220,7 @@ static JSValue f_threads(JSContext *c, JSValueConst t, int argc, JSValueConst *a
 static JSValue w_start(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     if (argc < 4) return js_throw_code(c, "sys.badArgument", NULL);
-    const char *model = str_arg(c, argv[0], 48), *action = str_arg(c, argv[1], 16), *text = str_arg(c, argv[3], LLM_WRITE_MAX);
+    const char *model = str_arg(c, argv[0], LLM_MODEL_ID_MAX - 1), *action = str_arg(c, argv[1], 16), *text = str_arg(c, argv[3], LLM_WRITE_MAX);
     const char *target = JS_IsString(argv[2]) ? str_arg(c, argv[2], 15) : NULL;
     int id = model && action && text ? llm_submit_write(model, action, target ? target : "", text) : (errno = EINVAL, -1);
     int e = errno;
@@ -238,7 +250,7 @@ static JSValue w_cancel(JSContext *c, JSValueConst t, int argc, JSValueConst *ar
 static JSValue w_serve(JSContext *c, JSValueConst t, int argc, JSValueConst *argv) {
     (void)t;
     if (argc < 1) return JS_FALSE;
-    const char *chosen = argc > 1 && JS_IsString(argv[1]) ? str_arg(c, argv[1], 48) : NULL;
+    const char *chosen = argc > 1 && JS_IsString(argv[1]) ? str_arg(c, argv[1], LLM_MODEL_ID_MAX - 1) : NULL;
     writebus_serve(JS_ToBool(c, argv[0]), chosen);
     if (chosen) JS_FreeCString(c, chosen);
     return JS_TRUE;
@@ -255,6 +267,7 @@ static const JSCFunctionListEntry wfuncs[] = {
 static const JSCFunctionListEntry funcs[] = {
     JS_CFUNC_DEF("available", 0, f_available),
     JS_CFUNC_DEF("models", 0, f_models),
+    JS_CFUNC_DEF("cloudCatalog", 1, f_cloud_catalog),
     JS_CFUNC_DEF("analyze", 3, f_analyze),
     JS_CFUNC_DEF("facts", 2, f_facts),
     JS_CFUNC_DEF("investigate", 5, f_investigate),

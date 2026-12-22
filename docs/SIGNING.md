@@ -171,9 +171,11 @@ in `SHA256SUMS`, and `SHA256SUMS` is signed with the LordOS release key:
   or on a build VM. Keep an offline backup of it.
 - The Debian installer refuses to install when the signature is missing or invalid, before the
   `.deb` is downloaded.
-- Installed systems update from the signed APT repository on lordos.org (0.8.1), which has its own
-  OpenPGP key (`packaging/keys/lordos-archive-keyring.gpg`), because APT needs OpenPGP; see
-  [UPDATES.md](UPDATES.md).
+- Installed systems update from the signed SoryOS APT repository through the SoryOS gateway
+  (`soryos-stable` suite), signed by the SoryOS archive key
+  (`packaging/keys/soryos-archive-keyring.gpg`), because APT needs OpenPGP. The upstream
+  LordOS-signed `stable` snapshot and its key (`packaging/keys/lordos-archive-keyring.gpg`) are
+  retained for compatibility; see [UPDATES.md](UPDATES.md).
 
 Checking a download by hand (OpenSSL 3):
 
@@ -348,7 +350,9 @@ See [RELEASING.md](RELEASING.md), "lordos-themes".
   not older (dpkg's order) than the one in use. Each pair on disk is read at most once, reads are at
   least a second apart, and at most 32 manifests replace the login one in a session. Otherwise the
   manifest read before stays and the refusal says why. The bundle is checked once more with the bytes
-  already read. A development session (unsigned manifest) never reads a changed one: log in again.
+  already read. A development session (unsigned manifest) normally never reads a changed one. The local
+  `run-dev-desktop.sh` launcher explicitly enables live loading of rebuilt bundles for non-release development builds;
+  release builds and sessions with a verified manifest cannot enable that path.
 - **Per bundle, lazily, when it is loaded:** the file is opened under the LordOS folder with
   `openat2(RESOLVE_BENEATH)` (no `..`, no link out of it), read whole from that one descriptor, and
   the SHA-256 of **exactly those bytes** is compared with the manifest; the same buffer is what

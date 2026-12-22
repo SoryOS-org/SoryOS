@@ -1,14 +1,17 @@
 {
   "about": "SoryOS について",
+  "alma": "Alma",
+  "androidstart": "Android アプリ",
   "appabout": "アプリについて",
   "backup": "バックアップ",
   "calculator": "計算機",
   "calendar": "カレンダー",
-  "cleaner": "クリーナー",
   "camera": "カメラ",
   "characters": "絵文字と記号",
+  "cleaner": "クリーナー",
   "clock": "時計",
   "contacts": "連絡先",
+  "databases": "データベース",
   "disks": "ディスク",
   "editor": "テキストエディタ",
   "files": "ファイル",
@@ -32,10 +35,8 @@
   "screenshots": "スクリーンショット",
   "settings": "設定",
   "store": "ストア",
+  "studio": "SoryOS Studio",
   "sysinfo": "システム情報",
   "sysprobe": "サンドボックステスト",
-  "terminal": "ターミナル",
-  "databases": "データベース",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android アプリ"
+  "terminal": "ターミナル"
 }

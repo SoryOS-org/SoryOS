@@ -1,14 +1,17 @@
 {
   "about": "Tentang SoryOS",
+  "alma": "Alma",
+  "androidstart": "Aplikasi Android",
   "appabout": "Tentang Aplikasi",
   "backup": "Cadangan",
   "calculator": "Kalkulator",
   "calendar": "Kalender",
-  "cleaner": "Pembersih",
   "camera": "Kamera",
   "characters": "Emoji & Simbol",
+  "cleaner": "Pembersih",
   "clock": "Jam",
   "contacts": "Kontak",
+  "databases": "Basis Data",
   "disks": "Disk",
   "editor": "Editor Teks",
   "files": "Berkas",
@@ -32,10 +35,8 @@
   "screenshots": "Tangkapan Layar",
   "settings": "Pengaturan",
   "store": "Toko",
+  "studio": "SoryOS Studio",
   "sysinfo": "Informasi Sistem",
   "sysprobe": "Uji Sandbox",
-  "terminal": "Terminal",
-  "databases": "Basis Data",
-  "studio": "SoryOS Studio",
-  "androidstart": "Aplikasi Android"
+  "terminal": "Terminal"
 }

@@ -1,14 +1,17 @@
 {
   "about": "Σχετικά με το SoryOS",
+  "alma": "Alma",
+  "androidstart": "Εφαρμογές Android",
   "appabout": "Σχετικά με την εφαρμογή",
   "backup": "Αντίγραφα ασφαλείας",
   "calculator": "Αριθμομηχανή",
   "calendar": "Ημερολόγιο",
-  "cleaner": "Καθαρισμός",
   "camera": "Κάμερα",
   "characters": "Emoji και σύμβολα",
+  "cleaner": "Καθαρισμός",
   "clock": "Ρολόι",
   "contacts": "Επαφές",
+  "databases": "Βάσεις δεδομένων",
   "disks": "Δίσκοι",
   "editor": "Επεξεργαστής κειμένου",
   "files": "Αρχεία",
@@ -32,10 +35,8 @@
   "screenshots": "Στιγμιότυπα οθόνης",
   "settings": "Ρυθμίσεις",
   "store": "Κατάστημα",
+  "studio": "SoryOS Studio",
   "sysinfo": "Πληροφορίες συστήματος",
   "sysprobe": "Έλεγχος απομόνωσης",
-  "terminal": "Τερματικό",
-  "databases": "Βάσεις δεδομένων",
-  "studio": "SoryOS Studio",
-  "androidstart": "Εφαρμογές Android"
+  "terminal": "Τερματικό"
 }

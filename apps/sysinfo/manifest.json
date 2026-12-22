@@ -1,6 +1,6 @@
 {
   "id": "sysinfo",
-  "version": "0.8.7",
+  "version": "0.8.10",
   "name": "System Information",
   "description": "Every piece of hardware detected and what SoryOS makes of it",
   "size": [
@@ -20,13 +20,31 @@
     {
       "id": "show",
       "risk": "write",
-      "how": "Its tabs are \"{t:sysinfo.tab.overview}\", \"{t:sysinfo.tab.hardware}\", \"{t:sysinfo.tab.compat}\", \"{t:sysinfo.tab.checks}\", \"{t:sysinfo.tab.perf}\" and \"{t:sysinfo.tab.report}\": open_app sysinfo, then click the tab the order names. Then done.",
+      "how": "To answer a question about this computer's system or hardware, open_app sysinfo and read the \"{t:sysinfo.tab.overview}\" tab. If the order asks for a specific component, read \"{t:sysinfo.tab.hardware}\"; for compatibility or checks, read the matching tab. Report only values shown in the app, then done.",
       "say": {
         "en": [
           "hardware information",
           "hardware details",
           "hardware compatibility",
-          "system checks"
+          "system checks",
+          "computer information",
+          "system information",
+          "computer hardware"
+        ],
+        "fr": [
+          "informations système",
+          "infos système",
+          "infos du système",
+          "informations matérielles",
+          "matériel de l'ordinateur",
+          "configuration matérielle",
+          "infos du système de notre machine",
+          "informations de mon ordinateur",
+          "information sur notre système",
+          "informations sur notre système",
+          "donne-moi les informations sur le système",
+          "toutes les informations sur ce système d'exploitation",
+          "informations sur le système d'exploitation"
         ],
         "es": [
           "información del hardware",

@@ -1,5 +1,6 @@
 /* engine.c — Sentinela's local model engine, started on demand in its sandbox (see engine.h and docs/SENTINELA.md). */
 #include "engine.h"
+#include "cloud.h"
 #include "llmjail.h"
 #include "writing.h"
 #include "../sec/json.h"
@@ -29,8 +30,10 @@
 #define QUEUE 8
 #define RESULTS 16
 
-enum { J_ANALYZE = 1, J_FACTS, J_INVESTIGATE, J_TRANSLATE, J_WRITE, J_AGENT };
-typedef struct { int id, kind; char model[64]; char *system, *user; int pid; unsigned long long start; int action; char target[16]; } Job;
+static char *errjson(const char *code);
+
+enum { J_ANALYZE = 1, J_FACTS, J_INVESTIGATE, J_TRANSLATE, J_WRITE, J_AGENT, J_CATALOG };
+typedef struct { int id, kind; char model[LLM_MODEL_ID_MAX]; char *system, *user; int pid; unsigned long long start; int action; char target[16]; } Job;
 typedef struct { int id; char *json; } Result;
 
 static struct {
@@ -44,7 +47,7 @@ static struct {
     /* the engine: its process, model, state */
     pid_t pid;
     int dirfd;
-    char model[64];
+    char model[LLM_MODEL_ID_MAX];
     const char *state;          /* "off", "starting", "ready", "busy" */
     double last_used;
     int idle_ms;
@@ -217,11 +220,84 @@ static int gpu_avail(int backend) {
 
 int llm_model_id_ok(const char *id) {
     size_t n = id ? strlen(id) : 0;
-    if (!n || n > 48 || strstr(id, "..")) return 0;
+    if (!n || n > LLM_MODEL_ID_MAX - 1) return 0;
+    if (!strncmp(id, "cloud.", 6)) {
+        char provider[24], model[161];
+        return llm_cloud_model_parts(id, provider, sizeof provider, model, sizeof model) == 0;
+    }
+    if (n > 48 || strstr(id, "..")) return 0;
     if (!((id[0] >= 'a' && id[0] <= 'z') || (id[0] >= '0' && id[0] <= '9'))) return 0;
     for (size_t i = 0; i < n; i++)
         if (!((id[i] >= 'a' && id[i] <= 'z') || (id[i] >= '0' && id[i] <= '9') || id[i] == '.' || id[i] == '-')) return 0;
     return 1;
+}
+
+/* Keep the existing capability payloads and schemas byte-for-byte except for llama.cpp-only sampling options, then add
+ * the provider's model id. Model ids are data, never paths. */
+static char *cloud_body(const char *id, const char *src, int writing) {
+    char provider[24], model[161];
+    if (llm_cloud_model_parts(id, provider, sizeof provider, model, sizeof model) || !src || src[0] != '{') return NULL;
+    size_t n = strlen(src), mc = strlen(model) * 6 + 3;
+    char *quoted = malloc(mc), *clean = malloc(n + 2), *out = NULL;
+    if (!quoted || !clean) { free(quoted); free(clean); return NULL; }
+    json_quote(quoted, mc, model);
+    /* These exact fields are emitted only by our fixed local prompts; remove llama.cpp-only options before forwarding. */
+    size_t k = 0;
+    for (size_t i = 0; i < n;) {
+        static const char *const drop[] = { ",\"cache_prompt\":false", ",\"chat_template_kwargs\":{\"enable_thinking\":false}",
+                                               ",\"top_k\":20,\"top_p\":0.8,\"min_p\":0" };
+        int removed = 0;
+        for (size_t d = 0; d < sizeof drop / sizeof drop[0]; d++) {
+            size_t z = strlen(drop[d]);
+            if (!strncmp(src + i, drop[d], z)) { i += z; removed = 1; break; }
+        }
+        if (removed) continue;
+        if (writing && !strncmp(src + i, "\"stream\":true", 13)) {
+            memcpy(clean + k, "\"stream\":false", 14); k += 14; i += 13; continue;
+        }
+        clean[k++] = src[i++];
+    }
+    clean[k] = 0;
+    if (!k || clean[0] != '{') { free(quoted); free(clean); return NULL; }
+    const char *effort = !strcmp(provider, "gemini") ? "\"reasoning_effort\":\"low\"," : "";
+    size_t cap = k + strlen(quoted) + strlen(effort) + 16;
+    out = malloc(cap);
+    if (out) snprintf(out, cap, "{\"model\":%s,%s%s", quoted, effort, clean + 1);
+    free(quoted); free(clean);
+    return out;
+}
+
+static char *cloud_content(Job *j, const char *body, int writing, double t0) {
+    char provider[24], remote[161];
+    if (llm_cloud_model_parts(j->model, provider, sizeof provider, remote, sizeof remote)) return errjson("llm.model");
+    char *request = cloud_body(j->model, body, writing);
+    if (!request) return errjson("llm.answer");
+    int status = 0;
+    char *answer = NULL;
+    size_t answer_len = 0;
+    int rc = llm_cloud_http(provider, "chat", request, strlen(request), &status, &answer, &answer_len);
+    free(request);
+    if (rc || status != 200 || !answer) { free(answer); return errjson(rc && errno == EACCES ? "llm.cloudKey" : "llm.cloudAnswer"); }
+    JDoc d;
+    if (json_parse(answer, answer_len, &d, NULL, 0)) { free(answer); return errjson("llm.cloudAnswer"); }
+    const JVal *choices = json_get(d.root, "choices");
+    const JVal *c0 = choices && choices->type == J_ARR ? choices->kid : NULL;
+    const JVal *msg = c0 ? json_get(c0, "message") : NULL;
+    const char *content = msg ? json_str(msg, "content") : NULL;
+    size_t cn = content ? strlen(content) : LLM_CONTENT_MAX + 1;
+    char *out = NULL;
+    if (content && cn <= LLM_CONTENT_MAX) {
+        size_t cap = cn * 6 + 192;
+        out = malloc(cap);
+        if (out) {
+            int at = snprintf(out, cap, "{\"ok\":true,\"ms\":%.0f,\"startMs\":0,\"tokens\":0,\"truncated\":false,\"content\":", now_ms() - t0);
+            size_t q = json_quote(out + at, cap - (size_t)at - 2, content);
+            snprintf(out + at + q, cap - (size_t)at - q, "}");
+        }
+    }
+    json_free(&d);
+    free(answer);
+    return out ? out : errjson("llm.cloudAnswer");
 }
 
 /* the model file, opened without following a link: a regular file owned by root or the user, writable by no one else */
@@ -362,7 +438,7 @@ static int http(const char *method, const char *path, const char *body, int time
         if (pr < 0 && errno == EINTR) continue;
         if (pr == 0) {
             pthread_mutex_lock(&E.mu);
-            int stop = E.stop_now;
+            int stop = E.stop_now || (E.run_id > 0 && E.cancel_id == E.run_id);
             pthread_mutex_unlock(&E.mu);
             if (stop) { free(buf); close(fd); errno = ECANCELED; return -1; }
             continue;
@@ -789,6 +865,22 @@ static int gpu_gave_up(void) {
 }
 
 static char *run_analyze(Job *j) {
+    char provider[24], remote[161];
+    if (!llm_cloud_model_parts(j->model, provider, sizeof provider, remote, sizeof remote)) {
+        double t0 = now_ms();
+        char *body = j->kind == J_AGENT ? strdup(j->user) : request_body(j->system, j->user, j->kind);
+        pthread_mutex_lock(&E.mu); E.state = "busy"; pthread_mutex_unlock(&E.mu);
+        char *res = body ? cloud_content(j, body, 0, t0) : errjson("llm.answer");
+        free(body);
+        pthread_mutex_lock(&E.mu);
+        int cancelled = j->id > 0 && E.cancel_id == j->id;
+        if (cancelled) E.cancel_id = 0;
+        E.state = E.pid > 0 ? "ready" : "off";
+        E.last_used = now_ms();
+        pthread_mutex_unlock(&E.mu);
+        if (cancelled) { free(res); return errjson("llm.cancelled"); }
+        return res;
+    }
     for (int attempt = 0;; attempt++) {
         double t0 = now_ms(), started = t0;
         char *e = ensure_engine(j, &started);
@@ -805,9 +897,12 @@ static char *run_analyze(Job *j) {
         int timed_out = r && errno == ETIMEDOUT;
         free(body);
         pthread_mutex_lock(&E.mu);
+        int cancelled = j->id > 0 && E.cancel_id == j->id;
+        if (cancelled) E.cancel_id = 0;
         E.state = "ready";
         E.last_used = now_ms();
         pthread_mutex_unlock(&E.mu);
+        if (cancelled) { free(ans); return errjson("llm.cancelled"); }
         if (r || status != 200) {
             free(ans);
             if (timed_out) engine_kill();
@@ -868,6 +963,38 @@ static char *run_investigate(Job *j) {
 /* (0.8.9.6.2) "✨ AI" on selected text: the fixed request (writing.c), the answer streamed into E.wr_text so the shell
  * shows it as it comes (llm_peek); cancelled by llm_cancel or llm_stop */
 static char *run_write_once(Job *j, int attempt) {
+    char provider[24], remote[161];
+    if (!llm_cloud_model_parts(j->model, provider, sizeof provider, remote, sizeof remote)) {
+        (void)attempt;
+        double t0 = now_ms();
+        uint8_t rnd[8] = { 0 };
+        char nonce[17];
+        if (getrandom(rnd, sizeof rnd, 0) != (ssize_t)sizeof rnd) return errjson("llm.failed");
+        for (int i = 0; i < 8; i++) snprintf(nonce + 2 * i, 3, "%02x", rnd[i]);
+        char *body = wr_request(j->action, j->target, j->user, nonce);
+        if (!body) return errjson("llm.failed");
+        pthread_mutex_lock(&E.mu); E.state = "busy"; pthread_mutex_unlock(&E.mu);
+        char *res = cloud_content(j, body, 1, t0);
+        free(body);
+        JDoc d;
+        const char *content = NULL;
+        if (res && !json_parse(res, strlen(res), &d, NULL, 0)) {
+            content = json_str(d.root, "content");
+            pthread_mutex_lock(&E.mu);
+            if (E.cancel_id == j->id || E.stop_now) {
+                pthread_mutex_unlock(&E.mu);
+                json_free(&d); free(res);
+                pthread_mutex_lock(&E.mu); E.cancel_id = 0; E.state = "off"; pthread_mutex_unlock(&E.mu);
+                return errjson("llm.cancelled");
+            }
+            char *copy = content ? strdup(content) : NULL;
+            if (copy) { free(E.wr_text); E.wr_text = copy; }
+            pthread_mutex_unlock(&E.mu);
+            json_free(&d);
+        }
+        pthread_mutex_lock(&E.mu); E.state = "off"; E.last_used = now_ms(); pthread_mutex_unlock(&E.mu);
+        return res;
+    }
     double t0 = now_ms(), started = t0;
     char *e = ensure_engine(j, &started);
     if (e) return e;
@@ -1061,7 +1188,12 @@ static void *worker(void *arg) {
         snprintf(info, sizeof info, "%s", E.dpkg_info);
         pthread_mutex_unlock(&E.mu);
         char *res = NULL;
-        if (j.kind == J_WRITE) {
+        if (j.kind == J_CATALOG) {
+            pthread_mutex_lock(&E.mu); E.state = "busy"; pthread_mutex_unlock(&E.mu);
+            res = llm_cloud_catalog(j.system);
+            pthread_mutex_lock(&E.mu); E.state = E.pid > 0 ? "ready" : "off"; E.last_used = now_ms(); pthread_mutex_unlock(&E.mu);
+            if (!res) res = errjson("llm.cloudCatalog");
+        } else if (j.kind == J_WRITE) {
             pthread_mutex_lock(&E.mu);
             E.wr_id = j.id;
             free(E.wr_text);
@@ -1166,6 +1298,16 @@ int llm_submit_write(const char *model, const char *action, const char *target, 
     return id;
 }
 
+int llm_submit_cloud_catalog(const char *provider) {
+    if (!llm_cloud_provider_ok(provider)) { errno = EINVAL; return -1; }
+    Job j = { .kind = J_CATALOG };
+    j.system = strdup(provider);
+    if (!j.system) { errno = ENOMEM; return -1; }
+    int id = submit(&j);
+    if (id < 0) free(j.system);
+    return id;
+}
+
 /* (2026-12-03) Alma as a Hands client (agent.h): the person's order, the fixed system text, at most LLM_AGENT_TURNS
  * earlier exchanges with what a tool returned fenced as data, the answer held to the tools' schema. acts 0: only the
  * looking tools (Alma at `readonly`). Its result is an analysis's: {"ok":true,"content":"…",…}. */
@@ -1221,7 +1363,7 @@ void llm_cancel(int id) {
             E.nq--;
             break;
         }
-    if (id > 0 && E.wr_id == id) E.cancel_id = id;
+    if (id > 0 && (E.wr_id == id || E.run_id == id)) E.cancel_id = id;
     pthread_mutex_unlock(&E.mu);
 }
 

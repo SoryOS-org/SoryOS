@@ -1,14 +1,17 @@
 {
   "about": "Om SoryOS",
+  "alma": "Alma",
+  "androidstart": "Android-appar",
   "appabout": "Om appen",
   "backup": "Säkerhetskopior",
   "calculator": "Kalkylator",
   "calendar": "Kalender",
-  "cleaner": "Rensning",
   "camera": "Kamera",
   "characters": "Emoji och symboler",
+  "cleaner": "Rensning",
   "clock": "Klocka",
   "contacts": "Kontakter",
+  "databases": "Databaser",
   "disks": "Skivor",
   "editor": "Textredigerare",
   "files": "Filer",
@@ -32,10 +35,8 @@
   "screenshots": "Skärmdumpar",
   "settings": "Inställningar",
   "store": "Butik",
+  "studio": "SoryOS Studio",
   "sysinfo": "Systeminformation",
   "sysprobe": "Sandlådetest",
-  "terminal": "Terminal",
-  "databases": "Databaser",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android-appar"
+  "terminal": "Terminal"
 }

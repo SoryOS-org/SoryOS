@@ -35,6 +35,14 @@ export const LLM_MODELS = [
 
 export const llmModel = (id) => LLM_MODELS.find((m) => m.id === id) || null;
 
+// A selected cloud model is an explicit route, not a preference to replace with the first local GGUF when the
+// cached provider catalog is temporarily absent. The server validates cloud.* ids and reports provider errors.
+export function selectedLlmModel(chosen, available = []) {
+  if (typeof chosen === 'string' && chosen.startsWith('cloud.')) return chosen;
+  const ids = (Array.isArray(available) ? available : []).map((m) => typeof m === 'string' ? m : m && m.id).filter((id) => typeof id === 'string' && id);
+  return ids.includes(chosen) ? chosen : ids[0] || '';
+}
+
 // the model recommended for Alma to act on the computer (`hands: 'recommended'`), or null
 export const llmHandsModel = () => LLM_MODELS.find((m) => m.hands === 'recommended') || null;
 

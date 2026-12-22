@@ -33,7 +33,7 @@ typedef struct { int id; char owner[64]; } Job;
 static Caller callers[WRITEBUS_CALLERS];
 static Job jobs[WRITEBUS_JOBS];
 static int serve_known, serve_on;
-static char serve_chosen[64];
+static char serve_chosen[LLM_MODEL_ID_MAX];
 
 void writebus_serve(int on, const char *chosen) {
     serve_known = 1;
@@ -104,7 +104,7 @@ int writebus_model_now(char out[64], const char **why) {
 }
 
 static void status(DConn *c, const DMsg *m) {
-    char model[64] = "";
+    char model[LLM_MODEL_ID_MAX] = "";
     const char *why;
     writebus_model_now(model, &why);
     char *sj = llm_state_json();
@@ -142,7 +142,7 @@ static void start(DConn *c, const DMsg *m) {
         dbus_error(c, m, "org.freedesktop.DBus.Error.InvalidArgs", "arguments");
         return;
     }
-    char model[64];
+    char model[LLM_MODEL_ID_MAX];
     const char *why;
     if (writebus_model_now(model, &why)) {
         dbus_error(c, m, !strcmp(why, "off") ? ALMA_ERR_OFF : !strcmp(why, "no-engine") ? ALMA_ERR_NO_ENGINE : ALMA_ERR_NO_MODEL, why);

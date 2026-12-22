@@ -226,6 +226,13 @@ OBJ := $(SRC:src/%.c=build/obj/%.o)
 HDR += $(wildcard src/tp/*.h)
 
 .PHONY: all clean test test-full drag-golden
+
+test: build/agent-chat-tokens-test
+build/agent-chat-tokens-test: tests/agent_chat_tokens_test.c src/llm/agent.c src/llm/agent.h src/sec/json.c src/sec/json.h
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/agent_chat_tokens_test.c src/llm/agent.c src/sec/json.c
+	./$@ || { rm -f $@; exit 1; }
+
 # lord-sessiond: sessions, login screen and remote desktop (docs/SESSIONS.md). It's the
 # only one that links OpenSSL (TLS), and with it libsrtp2 and usrsctp (the remote desktop's WebRTC);
 # without libssl-dev, only lord-server is built.
@@ -533,7 +540,7 @@ test: build/codesig-test
 build/codesig-test: tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -DLORD_CODESIG_TEST -o $@ tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c -lpthread
-	./$@ ../tools/release/lordos-release.pub.pem || { rm -f $@; exit 1; }
+	env -u LORD_DEV_LIVE_RELOAD ./$@ ../tools/release/lordos-release.pub.pem || { rm -f $@; exit 1; }
 # (0.8.9.6.3) the code manifests' parser, core and package ones, under random and mutated input (ASan, UBSan)
 test: build/codesig-fuzz
 build/codesig-fuzz: tests/codesig_fuzz.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h

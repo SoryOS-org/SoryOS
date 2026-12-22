@@ -665,6 +665,7 @@ export function Dropdown({ value, options, onChange, width = 180, placeholder, s
   const btn = useRef(null), list = useRef(null), scroll = useRef(null), trig = useRef(null);
   const [open, setOpen] = useState(false);
   const [lit, setLit] = useState(-1);
+  const scrollLit = useRef(false);
   const typed = useRef(null);
   const current = options.findIndex((o) => o[0] === value);
   const latest = useRef(null);
@@ -682,7 +683,10 @@ export function Dropdown({ value, options, onChange, width = 180, placeholder, s
     if (ch) {
       typed.current = typeAhead(searching ? typed.current : null, ch, now);
       const i = matchIndex(L.options.map((o) => ({ label: String(o[1] ?? '') })), L.open ? L.lit : L.current, typed.current.buf);
-      if (i >= 0) { if (L.open) setLit(i); else if (!agentRefused(trig.current)) choose(i); }
+      if (i >= 0) {
+        if (L.open) { scrollLit.current = true; setLit(i); }
+        else if (!agentRefused(trig.current)) choose(i);
+      }
       return true;
     }
     const r = dropdownKey(e, { open: L.open, lit: L.lit, current: L.current, count: L.options.length });
@@ -692,7 +696,10 @@ export function Dropdown({ value, options, onChange, width = 180, placeholder, s
     // pointer, the list takes the keys as a listener with no node focused)
     if (r.choose != null) { if (!agentRefused(trig.current)) choose(r.choose); return true; }
     setOpen(r.open);
-    if (r.lit != null) setLit(r.lit);
+    if (r.lit != null) {
+      scrollLit.current = true;
+      setLit(r.lit);
+    }
     return !r.pass;
   };
   // opened with the pointer: the keys reach it as a listener (with the keyboard focus on it they come first)
@@ -703,7 +710,12 @@ export function Dropdown({ value, options, onChange, width = 180, placeholder, s
   usePopup(open, list, btn, () => setOpen(false));
   // the lit row comes into sight in a long list
   useEffect(() => {
-    if (open && lit >= 0 && options.length > DROP_ROWS) scroll.current?.scrollTo(Math.max(0, (lit - DROP_ROWS + 3) * DROP_ROW));
+    // Keep keyboard navigation's highlighted row visible, but don't move the list beneath the pointer
+    // when hover merely updates the highlight.
+    if (open && lit >= 0 && options.length > DROP_ROWS && scrollLit.current) {
+      scrollLit.current = false;
+      scroll.current?.scrollTo(Math.max(0, (lit - DROP_ROWS + 3) * DROP_ROW));
+    }
   }, [open, lit]);
   const h = small ? controlSize.small : controlSize.regular - 2;
   const cur = current >= 0 ? options[current][1] : placeholder ?? tr('shell.control.choose');
@@ -712,7 +724,7 @@ export function Dropdown({ value, options, onChange, width = 180, placeholder, s
     const on = lit === i;
     const fill = on && t.menuHighlight !== 'subtle';
     return (
-      <View key={String(v)} onClick={() => choose(i)} onMouseEnter={() => setLit(i)} accessibilityRole="option" accessibilityState={{ selected: v === value }} handsFinal={finalOf(final)}
+      <View key={String(v)} onClick={() => choose(i)} onMouseEnter={() => { scrollLit.current = false; setLit(i); }} accessibilityRole="option" accessibilityState={{ selected: v === value }} handsFinal={finalOf(final)}
         style={{ height: DROP_ROW, paddingHorizontal: 8, borderRadius: t.menuItemRadius, flexDirection: 'row', alignItems: 'center', gap: 6,
           backgroundColor: fill ? t.accent : on ? t.hover : 'transparent' }}>
         <Text style={{ width: 12, fontSize: 11, color: fill ? '#fff' : t.text }}>{v === value ? '✓' : ''}</Text>

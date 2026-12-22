@@ -55,7 +55,7 @@
 #define HANDS_QUERY_MAX   200       /* bytes of a Find query, an AppLog pattern */
 #define HANDS_ID_MAX      128       /* a window id, an app id or name, a ref */
 #define HANDS_PATH_MAX    4096
-#define HANDS_ALLOW_MAX   16        /* apps in the allowlist */
+#define HANDS_ALLOW_MAX   2048      /* apps in the allowlist; the launcher can include installed desktop apps */
 #define HANDS_YIELD_MS    3000      /* the person's input wins for this long */
 #define HANDS_IDLE_MS     20000     /* no call from any agent for this long: the banner folds into its small pill */
 #define HANDS_SHOT_MAXDIM 1568      /* a screenshot's longest side by default (and at most 2560) */

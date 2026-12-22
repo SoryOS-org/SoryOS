@@ -1,14 +1,17 @@
 {
   "about": "A SoryOS névjegye",
+  "alma": "Alma",
+  "androidstart": "Android-appok",
   "appabout": "Alkalmazás névjegye",
   "backup": "Biztonsági mentések",
   "calculator": "Számológép",
   "calendar": "Naptár",
-  "cleaner": "Tisztító",
   "camera": "Kamera",
   "characters": "Emodzsik és szimbólumok",
+  "cleaner": "Tisztító",
   "clock": "Óra",
   "contacts": "Névjegyek",
+  "databases": "Adatbázisok",
   "disks": "Lemezek",
   "editor": "Szövegszerkesztő",
   "files": "Fájlok",
@@ -32,10 +35,8 @@
   "screenshots": "Képernyőképek",
   "settings": "Beállítások",
   "store": "Áruház",
+  "studio": "SoryOS Studio",
   "sysinfo": "Rendszerinformáció",
   "sysprobe": "Elszigetelés-próba",
-  "terminal": "Terminál",
-  "databases": "Adatbázisok",
-  "studio": "SoryOS Studio",
-  "androidstart": "Android-appok"
+  "terminal": "Terminál"
 }

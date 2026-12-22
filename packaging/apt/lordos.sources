@@ -1,8 +1,8 @@
-# LordOS updates: the signed package archive served through the SoryOS APT gateway (docs/UPDATES.md).
+# SoryOS updates: the signed package archive served through the SoryOS APT gateway (docs/UPDATES.md).
 # Store → Updates and apt both read this file. The lordos package adds it when it is missing
-# and removes it with the package; to stop LordOS updates, add the line "Enabled: no".
+# and removes it with the package; to stop SoryOS updates, add the line "Enabled: no".
 Types: deb
 URIs: https://soryos-apt-gateway.soryos621.workers.dev/
-Suites: stable
+Suites: soryos-stable
 Components: main
-Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg

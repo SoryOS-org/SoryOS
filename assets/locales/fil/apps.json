@@ -1,14 +1,17 @@
 {
   "about": "Tungkol sa SoryOS",
+  "alma": "Alma",
+  "androidstart": "Mga app ng Android",
   "appabout": "Tungkol sa App",
   "backup": "Mga Backup",
   "calculator": "Calculator",
   "calendar": "Kalendaryo",
-  "cleaner": "Panlinis",
   "camera": "Camera",
   "characters": "Emoji at Simbolo",
+  "cleaner": "Panlinis",
   "clock": "Orasan",
   "contacts": "Mga Contact",
+  "databases": "Mga Database",
   "disks": "Mga Disk",
   "editor": "Text Editor",
   "files": "Mga File",
@@ -32,10 +35,8 @@
   "screenshots": "Mga Screenshot",
   "settings": "Mga Setting",
   "store": "Store",
+  "studio": "SoryOS Studio",
   "sysinfo": "Impormasyon ng System",
   "sysprobe": "Pagsusuri ng Sandbox",
-  "terminal": "Terminal",
-  "databases": "Mga Database",
-  "studio": "SoryOS Studio",
-  "androidstart": "Mga app ng Android"
+  "terminal": "Terminal"
 }

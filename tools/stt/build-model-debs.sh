@@ -41,9 +41,20 @@ echo "$MODELS" | while IFS='|' read -r pkg file bytes sha what; do
     src="$WORK/src/$file"
     url="https://huggingface.co/ggerganov/whisper.cpp/resolve/$REV/$file"
     if ! { [ -s "$src" ] && echo "$sha  $src" | sha256sum -c --quiet - 2>/dev/null; }; then
-        curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -o "$src.part" "$url"
-        [ "$(stat -c %s "$src.part")" = "$bytes" ] || { echo "$file: wrong size (pinned $bytes)" >&2; rm -f "$src.part"; exit 1; }
-        echo "$sha  $src.part" | sha256sum -c --quiet - || { echo "$file: wrong SHA-256 (pinned $sha)" >&2; rm -f "$src.part"; exit 1; }
+        # Keep an interrupted download and resume it on the next invocation. This matters for
+        # the 488 MB and 574 MB models on slow links. curl refuses a server that cannot honor
+        # the requested range, so a partial file is never silently appended to a full response.
+        if ! curl -fsSL --proto '=https' --tlsv1.2 --retry 3 -C - -o "$src.part" "$url"; then
+            echo "$file: download failed; any partial file is kept at $src.part for resume" >&2
+            exit 1
+        fi
+        actual=$(stat -c %s "$src.part")
+        if [ "$actual" != "$bytes" ]; then
+            echo "$file: download has $actual bytes, expected $bytes; partial file kept at $src.part" >&2
+            [ "$actual" -le "$bytes" ] || rm -f "$src.part"
+            exit 1
+        fi
+        echo "$sha  $src.part" | sha256sum -c --quiet - || { echo "$file: wrong SHA-256 (pinned $sha); removing invalid download" >&2; rm -f "$src.part"; exit 1; }
         mv "$src.part" "$src"
     fi
     "$RUN" "$HELPER" "$src" "$SAMPLE" en 4 > "$WORK/$file.check" 2>&1 || true

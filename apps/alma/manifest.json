@@ -1,0 +1,16 @@
+{
+  "id": "alma",
+  "version": "0.8.12",
+  "name": "Alma",
+  "description": "Your local SoryOS assistant",
+  "size": [
+    720,
+    620
+  ],
+  "minSize": [
+    520,
+    420
+  ],
+  "permissions": ["microphone"],
+  "category": "Utility"
+}
