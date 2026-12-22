@@ -171,6 +171,7 @@ jobs:
 
       - name: Validate only lordos
         if: inputs.package_scope == 'lordos-only'
+        shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
