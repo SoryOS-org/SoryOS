@@ -96,6 +96,7 @@ jobs:
           test -s "$out/lordos-rclone_1.75.2-1_${arch}.deb"
 
       - name: Validate only the six core packages
+        shell: bash
         run: |
           set -euo pipefail
           shopt -s nullglob
@@ -106,14 +107,14 @@ jobs:
             package="$(dpkg-deb -f "$file" Package)"
             arch="$(dpkg-deb -f "$file" Architecture)"
             case "$package" in
-              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
-              *) echo "unexpected package in core package release: $package" >&2; exit 1 ;;
-            esac
-            case "$package" in
               lordos-ai-*|lordos-llm-*|lordos-voice-*)
                 echo "AI model package must never be built or published: $package" >&2
                 exit 1
                 ;;
+            esac
+            case "$package" in
+              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
+              *) echo "unexpected package in core package release: $package" >&2; exit 1 ;;
             esac
             case "$arch" in amd64|arm64|all) ;; *) echo "unexpected architecture: $arch" >&2; exit 1 ;; esac
             key="$package:$arch"
