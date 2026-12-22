@@ -20,7 +20,7 @@
 // password) Hands is this session's only.
 import {
   View, Text, Button, Toggle, Segmented, Checkbox, CommandBlock, ConfirmDialog, ScrollView, SidebarItem, SectionTitle, Hairline, useTheme, useLocale, useStore, useNarrow,
-  direction, settings, formatBytes, formatNumber, spacing, typeScale, wm, listApps, appName,
+  direction, settings, formatBytes, formatNumber, spacing, typeScale, wm, appName, useLauncherApps,
   handsStatus, setHandsOn, setHandsAllow, handsAllowSaved, openAlmaPanel, handsMotionSaved, setHandsMotion, stopHands, refreshHands, HANDS_LEVELS,
   handsPersist, confirmHands, handsConfirmResult, handsStopped, handsGrantChange, handsGrantPaused, handsPausedNotice, HandsPausedBox, handsPeerOf, handsAuditInfo, setHandsAudit, clearHandsAudit,
   LLM_MODELS, llmHandsModel,
@@ -37,7 +37,7 @@ import { Section, SettingRow, ValueRow, Note, Actions, tint } from './ui.jsx';
 import { subPage } from './subpage.js';
 import { handsLast } from './handsnav.js';
 import { HandsInstalled, HandsAvailable, skillCountLabel } from './HandsSkills.jsx';
-import { HANDS_NAV, HANDS_LABEL, HANDS_GROUP, HANDS_SKILL_PAGES, handsPageOf, handsPlace, handsConnected, handsClientsOf, handsLevelOptions } from './handspagemodel.js';
+import { HANDS_NAV, HANDS_LABEL, HANDS_GROUP, HANDS_SKILL_PAGES, handsPageOf, handsPlace, handsConnected, handsClientsOf, handsLevelOptions, handsAppChecked, toggleHandsApp } from './handspagemodel.js';
 
 // the commands the Claude Code page shows, each with Copy (docs/HANDS.md): -s user adds lordos-mcp for every project,
 // not only the folder the command runs in
@@ -298,14 +298,16 @@ function useHandsAudit(st) {
 function HandsGeneral({ g }) {
   const t = useTheme();
   const { t: tr } = useLocale();
+  const launcherApps = useLauncherApps();
   const { st, persist, shown, paused } = g;
   const { audit, set: auditSet } = useHandsAudit(st);
   const allow = handsAllowSaved();
   const motion = handsMotionSaved();
   // the apps an agent may be kept to: never one that no level opens (sdk/handsdeny.js NEVER_APPS: Passwords, and the
   // Camera, LordOS Studio and the Voice Recorder), which a tick here would only seem to allow
-  const apps = listApps().filter((a) => !appNever(a.id)).map((a) => ({ id: a.id, name: appName(a) || a.name || a.id })).sort((a, b) => a.name.localeCompare(b.name));
-  const toggleApp = (id, on) => setHandsAllow(on ? [...new Set([...allow, id])] : allow.filter((x) => x !== id));
+  const apps = launcherApps.filter((a) => !appNever(a.id)).map((a) => ({ id: a.id, name: appName(a) || a.name || a.id })).sort((a, b) => a.name.localeCompare(b.name));
+  const allIds = apps.map((a) => a.id);
+  const toggleApp = (id, on) => setHandsAllow(toggleHandsApp(allow, id, on, allIds));
   const list = (title, keys) => (
     <View style={{ flex: 1, minWidth: 240, gap: 4 }}>
       <Text style={{ fontSize: typeScale.body, fontWeight: 600, color: t.text, textAlign: 'start' }}>{title}</Text>
@@ -347,7 +349,7 @@ function HandsGeneral({ g }) {
       </Section>
       <Section title={tr('hands.settings.allowTitle')} footer={allow.length ? tr('hands.settings.allowSome', { count: allow.length }) : tr('hands.settings.allowAll')}>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10, paddingVertical: 12 }}>
-          {apps.map((a) => <View key={a.id} style={{ width: 180 }}><Checkbox checked={allow.includes(a.id)} label={a.name} onChange={(v) => toggleApp(a.id, v)} /></View>)}
+          {apps.map((a) => <View key={a.id} style={{ width: 180 }}><Checkbox checked={handsAppChecked(allow, a.id)} label={a.name} onChange={(v) => toggleApp(a.id, v)} /></View>)}
         </View>
       </Section>
       <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: spacing.l, paddingHorizontal: spacing.xs }}>

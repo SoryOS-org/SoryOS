@@ -91,7 +91,7 @@ handsStatus.subscribe(() => {
 
 export const handsAllowSaved = () => {
   const a = (settings.get().hands || {}).allow;
-  return Array.isArray(a) ? a.filter((x) => typeof x === 'string' && /^[A-Za-z0-9._:#@+-]{1,128}$/.test(x)).slice(0, 16) : [];
+  return Array.isArray(a) ? [...new Set(a.filter((x) => typeof x === 'string' && /^[A-Za-z0-9._:#@+-]{1,128}$/.test(x)))].slice(0, 2048) : [];
 };
 // serving in this session: lord-server refuses on where a login screen can confirm and the person's grant is off; off is
 // a pause (the grant stays, and the next session serves again)
@@ -102,7 +102,7 @@ export function setHandsOn(on, allow = handsAllowSaved()) {
   refreshHands();
 }
 export function setHandsAllow(list) {
-  const allow = (list || []).slice(0, 16);
+  const allow = [...new Set((Array.isArray(list) ? list : []).filter((x) => typeof x === 'string' && /^[A-Za-z0-9._:#@+-]{1,128}$/.test(x)))].slice(0, 2048);
   settings.set((s) => ({ ...s, hands: { ...(s.hands || {}), allow } }));
   const st = handsStatus.get();
   if (st.on) setHandsOn(true, allow);

@@ -15,16 +15,16 @@
 // whatever else ran in the same tick. A promise's continuation has no such guarantee, so the loop's awaits only leave
 // a request here (`op`) and the interval carries it out.
 import { createStore } from './store.js';
-import { runAlmaHands, nativeTurns, nativeResult, cardView, almaLevel, answerOrder, ALMA_TOOLS, ALMA_ORDER_MAX, ALMA_STEPS_DEFAULT, ALMA_EXAMPLE_KEYS, WINDOW_BUTTON_KEYS } from './almahandsmodel.js';
+import { runAlmaHands, nativeTurns, nativeResult, cardView, almaLevel, answerOrder, appsAllowedByHands, appsForAlma, ALMA_TOOLS, ALMA_ORDER_MAX, ALMA_STEPS_DEFAULT, ALMA_EXAMPLE_KEYS, WINDOW_BUTTON_KEYS } from './almahandsmodel.js';
 import { guideFor, appWords, declaredSkills } from './almaskills.js';
-import { llmHandsSmall } from './llmcatalog.js';
-import { listApps, getApp } from './windows.js';
+import { llmHandsSmall, selectedLlmModel } from './llmcatalog.js';
+import { getApp } from './windows.js';
+import { launcherAppsNow } from './apps.js';
 import { t, appName, locale } from './i18n.js';
-import { handsStatus, refreshHands } from './hands.jsx';
+import { handsStatus, handsAllowSaved, refreshHands } from './hands.jsx';
 import { pausedNotice } from './handsmodel.js';
 import { clearTextFocus } from './components.jsx';
 import { settings } from './settings.js';
-import { isAppOff } from './appsoff.js';
 
 const api = () => (typeof lord !== 'undefined' && lord.hands && typeof lord.hands.almaStep === 'function' ? lord.hands : null);
 const llm = () => (typeof lord !== 'undefined' && lord.sentinela && typeof lord.sentinela.take === 'function' ? lord.sentinela : null);
@@ -53,12 +53,14 @@ export function almaHandsModel() {
   const a = llm();
   if (!a) return '';
   const chosen = (settings.get().sentinela || {}).model;
+  // Never let a missing/stale cloud catalog silently select the first local model (usually Qwen).
+  if (typeof chosen === 'string' && chosen.startsWith('cloud.')) return chosen;
   const cached = Object.values((settings.get().brain || {}).cloudCatalogs || {}).flatMap((v) => Array.isArray(v && v.models) ? v.models : []);
   if (cached.some((m) => m.id === chosen)) return chosen;
   let ok = false, models = [];
   try { ok = !!a.available(); models = a.models() || []; } catch (e) { return ''; }
   if (!ok || !models.length) return '';
-  return models.some((m) => m.id === chosen) ? chosen : String(models[0].id || '');
+  return selectedLlmModel(chosen, models);
 }
 
 // Is the installed model below what this mode needs (sdk/llmcatalog.js `hands`)? Measured with tests/alma_eval.mjs
@@ -122,7 +124,7 @@ function tick() {
 const request = (o) => new Promise((resolve, reject) => { op = { ...o, resolve, reject }; });
 
 // The person's own press on Send (call it only from that handler): one order, served until the loop ends.
-export function startAlmaOrder(text, modelOverride) {
+export function startAlmaOrder(text, modelOverride, conversation = []) {
   const a = api();
   const typed = String(text || '').trim().slice(0, ALMA_ORDER_MAX);
   // the answer to Alma's question: the order it asked about, with the answer (both the person's own words)
@@ -130,6 +132,11 @@ export function startAlmaOrder(text, modelOverride) {
   const order = link ? answerOrder(link.order, typed) : typed;
   const st = handsStatus.get();
   const model = String(modelOverride || almaHandsModel());
+  const history = (Array.isArray(conversation) ? conversation : []).slice(-6).flatMap((message) => {
+    if (!message || (message.role !== 'user' && message.role !== 'alma') || typeof message.text !== 'string') return [];
+    const text = message.text.replace(/\s+/g, ' ').trim().slice(-300);
+    return text ? [{ role: message.role === 'user' ? 'user' : 'assistant', text }] : [];
+  });
   if (!a || !order || almaHands.get().running || !st.alma || !st.alma.use) return false;
   // Hands is paused (the person's Stop) or off: no order is taken at all, nothing is asked of lord-server or the model.
   // The panel says so with the way back (Resume) and keeps what was typed.
@@ -146,13 +153,12 @@ export function startAlmaOrder(text, modelOverride) {
   const level = almaLevel(st.alma.level);
   // (a later state of a step keeps the name the card gave it)
   const lineOf = (line) => almaHands.set((s) => { const was = s.lines.find((l) => l.n === line.n); return { ...s, lines: [...s.lines.filter((l) => l.n !== line.n), was && was.tool === line.tool && !line.name ? { ...line, name: was.name, role: was.role } : line] }; });
-  // what goes with the order (lord.hands.almaAsk's context; lord-server checks each again): the apps the launcher lists
-  // by id and name, the desktop's language, and the notes of the apps this order may need (their declared skills)
-  // The model only gets apps the person has left enabled. listApps() is the registry, not the Store's enabled-app
-  // view; passing its full result here used to let Alma suggest or inspect a deactivated app such as Mail.
-  const apps = listApps().filter((x) => !isAppOff(x.id))
-    .map((x) => ({ id: x.id, name: appName(x), skills: declaredSkills(x) }))
-    .map((x) => ({ ...x, words: appWords(x) }));
+  // what goes with the order (lord.hands.almaAsk's context; lord-server checks each action again): launchable apps the
+  // person has allowed, their IDs and localized names, and the declared skills of built-in apps. The model sees at most
+  // ALMA_APPS_MAX entries; apps named in the order and skill-backed apps take priority over the rest.
+  const apps = appsForAlma(appsAllowedByHands(launcherAppsNow(), handsAllowSaved()).map((x) => ({
+    id: x.id, name: appName(x) || x.name || x.id, skills: declaredSkills(x),
+  })).map((x) => ({ ...x, words: appWords(x) })), order);
   const prior = before && Date.now() - before.at < PRIOR_MS ? before.did : '';
   runAlmaHands({
     order, level,
@@ -171,7 +177,8 @@ export function startAlmaOrder(text, modelOverride) {
     model: async (messages, ctx) => {
       asked0 = true;
       patch({ thinking: true });
-      try { return await request({ kind: 'ask', model, order, turns: nativeTurns(ctx.turns), extra: ctx.extra }); } finally { patch({ thinking: false }); }
+      const extra = ctx.extra && ctx.extra.chat ? { ...ctx.extra, history } : ctx.extra;
+      try { return await request({ kind: 'ask', model, order, turns: nativeTurns(ctx.turns), extra }); } finally { patch({ thinking: false }); }
     },
     call: async (mcp, step) => {
       const first = !asked0 && ALMA_TOOLS[step.tool].risk === 'read';

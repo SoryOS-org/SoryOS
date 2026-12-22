@@ -6,7 +6,7 @@ import fs from 'node:fs';
 import * as A from '../../sdk/almahandsmodel.js';
 import * as K from '../../sdk/almaskills.js';
 import * as D from '../../sdk/handsdeny.js';
-import { LLM_MODELS, llmHandsModel, llmHandsSmall } from '../../sdk/llmcatalog.js';
+import { LLM_MODELS, llmHandsModel, llmHandsSmall, selectedLlmModel } from '../../sdk/llmcatalog.js';
 
 let pass = 0, fail = 0;
 const ok = (c, name) => { if (c) pass++; else { fail++; console.log(`FAIL ${name}`); } };
@@ -21,7 +21,14 @@ for (const gone of ['key', 'screenshot', 'scroll', 'open_path', 'close_window', 
 eq(A.almaLevel('full'), 'approve', 'never above approve, whatever the ceiling');
 eq([A.almaLevel('approve'), A.almaLevel('safe'), A.almaLevel('readonly'), A.almaLevel('root'), A.almaLevel(undefined)], ['approve', 'safe', 'readonly', 'readonly', 'readonly'], 'the level asked for');
 eq(A.toolsFor('readonly'), ['windows', 'read_window', 'find', 'events', 'done'], 'readonly is offered no acting tool');
-ok(A.toolsFor('approve').includes('click') && A.toolsFor('full').length === 9, 'approve is offered all nine');
+  ok(A.toolsFor('approve').includes('click') && A.toolsFor('full').length === 9, 'approve is offered all nine');
+  eq(A.appsAllowedByHands([{ id: 'sysinfo' }, { id: 'settings' }], ['sysinfo']).map((x) => x.id), ['sysinfo'], 'Hands app allow-list: Alma is only offered the checked app');
+  eq(A.appsAllowedByHands([{ id: 'sysinfo' }, { id: 'settings' }], []).map((x) => x.id), ['sysinfo', 'settings'], 'Hands app allow-list: empty means all apps');
+  const manyApps = Array.from({ length: 24 }, (_, i) => ({ id: `app-${i}` }));
+  eq(A.appsAllowedByHands(manyApps, manyApps.map((x) => x.id)).length, 24, 'Hands app allow-list: more than 16 checked apps remain selectable');
+  const catalog = Array.from({ length: 80 }, (_, i) => ({ id: `desktop-${i}`, name: `Desktop App ${i}` }));
+  eq(A.appsForAlma(catalog, 'ouvre Desktop App 79').map((x) => x.id).slice(0, 2), ['desktop-79', 'desktop-0'],
+    'launcher catalog: a named app stays in Alma’s bounded model catalog');
 
 // ---- parseStep ----
 const P = (o, lv) => A.parseStep(typeof o === 'string' ? o : J(o), lv);
@@ -105,6 +112,18 @@ const run = (o) => A.runAlmaHands({ order: 'open Notes and make a note', nonce: 
   eq([r.end, call.calls.length, lines.map((l) => l.state)], ['done', 0, ['asking', 'declined']], 'loop: a no means the call is never made');
   eq(lines[0].text, 'rm -rf ~', 'loop: what would be typed is shown whole');
 }
+{ // cloud chat prose is an answer, but only when no desktop tools are offered
+  const call = fakeHands();
+  const r = await run({ order: 'salut', model: async () => 'Bonjour ! Comment puis-je t’aider ?', call });
+  eq([r.end, r.answer, call.calls.length], ['done', 'Bonjour ! Comment puis-je t’aider ?', 0], 'chat: plain text is shown as an answer and never becomes a desktop action');
+  const action = await run({ order: 'ouvre Notes', model: async () => 'J’ouvre Notes.', call: fakeHands() });
+  eq([action.end, action.answer], ['model-error', ''], 'action: plain text is never accepted as a step');
+  const look = await run({ order: 'Quelles applications sont autorisées ?', question: true,
+    model: async () => 'Les applications autorisées sont celles sélectionnées dans les réglages Hands.',
+    call: fakeHands() });
+  eq([look.end, look.answer, look.steps], ['done', 'Les applications autorisées sont celles sélectionnées dans les réglages Hands.', 0],
+    'read-only question: a natural-language answer is accepted without enabling desktop actions');
+}
 { // no confirm at all, a confirm that throws, one that answers something else than true
   for (const confirm of [undefined, async () => { throw new Error('x'); }, async () => 'yes', async () => 1]) {
     const call = fakeHands();
@@ -146,11 +165,11 @@ const run = (o) => A.runAlmaHands({ order: 'open Notes and make a note', nonce: 
   // (2026-12-04) each way an order can't be asked, or the model doesn't answer, ends with its own closed word: before,
   // all of them read "The model could not answer", also when lord-server refused the order and the model was never asked
   const ends = { stopped: 'paused', off: 'off', asking: 'off', denied: 'alma-off', 'person-only': 'person-only', 'hands.refused': 'person-only', 'rate-limited': 'step-limit',
-    'llm.busy': 'busy', busy: 'busy', 'llm.noModel': 'no-model', 'llm.noEngine': 'no-engine', 'llm.start': 'no-engine', 'llm.timeout': 'model-failed', 'llm.failed': 'model-failed',
-    'llm.answer': 'model-failed', 'sys.badArgument': 'model-failed', failed: 'model-failed', gone: 'model-failed', '': 'model-failed', toString: 'model-failed', constructor: 'model-failed' };
+    'llm.busy': 'busy', busy: 'busy', 'llm.noModel': 'no-model', 'llm.noEngine': 'no-engine', 'llm.start': 'no-engine', 'llm.timeout': 'model-error', 'llm.failed': 'model-error',
+    'llm.answer': 'model-error', 'llm.cloudKey': 'model-error', 'llm.cloudAnswer': 'model-error', 'sys.badArgument': 'model-failed', failed: 'model-failed', gone: 'model-failed', '': 'model-failed', toString: 'model-failed', constructor: 'model-failed' };
   for (const [word, want] of Object.entries(ends)) eq(A.askEnd(word), want, `askEnd: ${word || '(nothing)'}`);
   eq([A.askEnd(null), A.askEnd(undefined), A.askEnd(7), A.askEnd({})], ['model-failed', 'model-failed', 'model-failed', 'model-failed'], 'askEnd: anything that is no word');
-  for (const [word, want] of [['stopped', 'paused'], ['off', 'off'], ['denied', 'alma-off'], ['llm.noModel', 'no-model'], ['llm.timeout', 'model-failed']]) {
+  for (const [word, want] of [['stopped', 'paused'], ['off', 'off'], ['denied', 'alma-off'], ['llm.noModel', 'no-model'], ['llm.timeout', 'model-error']]) {
     const c = fakeHands();
     const r = await run({ model: async () => { throw new Error(word); }, call: c });
     eq([r.end, r.steps, c.calls.length], [want, 0, 0], `loop: the ask refused as ${word} ends as ${want}, nothing run`);
@@ -162,7 +181,7 @@ const run = (o) => A.runAlmaHands({ order: 'open Notes and make a note', nonce: 
   { // the model fails after steps were taken: still the job's failure, with the steps counted
     let n = 0;
     const r = await run({ model: async () => { if (n++) throw new Error('llm.timeout'); return J({ tool: 'windows' }); }, call: fakeHands() });
-    eq([r.end, r.steps], ['model-failed', 1], 'loop: a job that times out after a step');
+    eq([r.end, r.steps], ['model-error', 1], 'loop: a job that times out after a step');
   }
   eq((await A.runAlmaHands({ order: '  ', model: script([]), call })).end, 'model-error', 'loop: no order');
 }
@@ -507,6 +526,31 @@ const full = (o) => A.runAlmaHands({ nonce: '9', apps: APPS, lang: 'es', ...o })
   const root = new URL('../../', import.meta.url);
   const langs = fs.readdirSync(new URL('assets/locales', root)).sort();
   const label = (lang) => (key) => { const i = key.indexOf('.'); let o = null; try { o = JSON.parse(fs.readFileSync(new URL(`assets/locales/${lang}/${key.slice(0, i)}.json`, root), 'utf8')); } catch (e) { o = null; } return o && typeof o[key.slice(i + 1)] === 'string' ? o[key.slice(i + 1)] : null; };
+  const sysinfo = JSON.parse(fs.readFileSync(new URL('apps/sysinfo/manifest.json', root), 'utf8'));
+  const sysinfoApp = { id: sysinfo.id, name: 'Informations système', skills: sysinfo.skills };
+  const frGuide = K.guideFor('tu peux me dire les infos du system de notre machine ici', [sysinfoApp], { t: label('fr') });
+  ok(frGuide.some((line) => line.startsWith('sysinfo:')) && A.needsAlmaTools('tu peux me dire les infos du system de notre machine ici', frGuide, [sysinfoApp]),
+    'French system-information request: a checked sysinfo skill routes Alma to the desktop instead of generic chat');
+  const screenshotOrder = 'tu peux me donner une information sur notre système ici';
+  const screenshotGuide = K.guideFor(screenshotOrder, [sysinfoApp], { t: label('fr') });
+  ok(screenshotGuide.some((line) => line.startsWith('sysinfo:')) && A.needsAlmaTools(screenshotOrder, screenshotGuide, [sysinfoApp]),
+    'French request shown in the Alma screenshot routes through the sysinfo skill instead of generic chat');
+  const machineOrder = 'Quelles informations de mon ordinateur sont disponibles ?';
+  const machineGuide = K.guideFor(machineOrder, [sysinfoApp], { t: label('fr') });
+  let machineCtx = null, machinePrompt = '';
+  const machineRun = await A.runAlmaHands({ order: machineOrder, level: 'approve', apps: [sysinfoApp], guide: () => machineGuide,
+    prestep: false, compact: false, hint: false, autoread: false, guards: false,
+    model: async (messages, ctx) => { machineCtx = ctx; machinePrompt = messages.map((m) => m.content).join('\n'); return J({ tool: 'done', answer: 'Je peux vérifier les informations affichées.' }); },
+    call: fakeHands() });
+  ok(machineGuide.some((line) => line.startsWith('sysinfo:')) && machineCtx?.extra?.chat === false && !machineCtx.extra.look
+      && machinePrompt.includes('"tool":"open_app"') && machineRun.end === 'done',
+    'French system question with a matching skill uses the configured Hands level, not the look-only schema');
+  ok(A.needsAlmaTools('cherche le fichier dans Files', [], [{ id: 'files', name: 'Files' }]),
+    'available app id: an app name routes to Hands even without a matching declared skill');
+  ok(!A.needsAlmaTools('salut, comment vas-tu ?', [], [{ id: 'files', name: 'Files' }]),
+    'ordinary conversation: an unrelated greeting stays in chat');
+  ok(!A.needsAlmaTools('parle-moi de Photoshop', [], [{ id: 'files', name: 'Files' }]),
+    'unknown app: an unlisted app name is not mistaken for an available app');
   // Every native app declares its everyday actions (the maintainer's order, 2026-12-04), except these, on purpose. A
   // skill may only describe what an agent at Alma's level (`approve` at most) may already do through the app's visible
   // controls, so an app that is the person's alone, or whose controls Alma is refused, declares none. A new app is
@@ -526,7 +570,8 @@ const full = (o) => A.runAlmaHands({ nonce: '9', apps: APPS, lang: 'es', ...o })
     // preview starts the camera) or for the Voice Recorder
     // (maintainer, 2026-12-04) and they are never an agent's at any level, like Passwords (sdk/handsdeny.js CAPTURE_APPS):
     // open_app is refused as person-only for Alma as for every agent, and the natives refuse an agent's input
-    camera: 'never an agent\'s: opening it turns the camera on and its one action is a capture',
+     alma: 'the assistant is the person-facing chat, not an app whose desktop controls another agent needs to operate',
+     camera: 'never an agent\'s: opening it turns the camera on and its one action is a capture',
     studio: 'never an agent\'s: opening it turns the camera on (the live preview)',
     recorder: 'never an agent\'s: its one everyday action turns the microphone on (as Mail\'s Dictate)',
     databases: 'everything in it starts with a connection: a password field and a Connect that reaches a server',
@@ -705,7 +750,10 @@ const full = (o) => A.runAlmaHands({ nonce: '9', apps: APPS, lang: 'es', ...o })
 }
 
 // ---- which model for acting (sdk/llmcatalog.js `hands`): the panel's notice and Settings' "Recommended for acting" ----
-eq(LLM_MODELS.map((m) => [m.id, m.hands]), [['qwen3-1.7b', 'limited'], ['qwen3-4b', 'recommended']], 'catalog: 1.7B limited, 4B recommended for acting');
+  eq(LLM_MODELS.map((m) => [m.id, m.hands]), [['qwen3-1.7b', 'limited'], ['qwen3-4b', 'recommended']], 'catalog: 1.7B limited, 4B recommended for acting');
+  eq(selectedLlmModel('cloud.gemini.gemini-3.5-flash', ['qwen3-1.7b']), 'cloud.gemini.gemini-3.5-flash', 'a selected cloud model never falls back to local Qwen when the cloud catalog is missing');
+  eq(selectedLlmModel('qwen3-4b', ['qwen3-1.7b', 'qwen3-4b']), 'qwen3-4b', 'a selected installed local model is kept');
+  eq(selectedLlmModel('missing', ['qwen3-1.7b']), 'qwen3-1.7b', 'an unavailable local selection falls back to first available model');
 eq(LLM_MODELS.filter((m) => m.recommended).map((m) => m.id), ['qwen3-1.7b'], 'catalog: the general mark stays the light model\'s');
 eq([llmHandsModel().id, llmHandsModel().name, llmHandsModel().ramMb], ['qwen3-4b', 'Qwen3 4B', 4200], 'the model recommended for acting, with its memory');
 eq(llmHandsSmall('qwen3-4b', ['qwen3-1.7b', 'qwen3-4b']), null, 'no small-model notice with the 4B in use');

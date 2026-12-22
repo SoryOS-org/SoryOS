@@ -540,7 +540,7 @@ test: build/codesig-test
 build/codesig-test: tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h
 	@mkdir -p build
 	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -DLORD_CODESIG_TEST -o $@ tests/codesig_test.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c -lpthread
-	./$@ ../tools/release/lordos-release.pub.pem || { rm -f $@; exit 1; }
+	env -u LORD_DEV_LIVE_RELOAD ./$@ ../tools/release/lordos-release.pub.pem || { rm -f $@; exit 1; }
 # (0.8.9.6.3) the code manifests' parser, core and package ones, under random and mutated input (ASan, UBSan)
 test: build/codesig-fuzz
 build/codesig-fuzz: tests/codesig_fuzz.c src/sec/codesig.c src/sec/json.c src/pkg/crypto.c src/sec/codesig.h src/sec/json.h src/pkg/crypto.h build/gen/codesig_build.h

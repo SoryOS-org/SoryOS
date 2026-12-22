@@ -61,6 +61,15 @@ export function handsLevelOptions(levels, agent, current, lockable) {
   return levels.map((l) => [l, (!lockable && l !== current) || (agent === 'alma' && l === 'full' && l !== current)]);
 }
 
+// Hands represents "all apps" with an empty allowlist. Settings must render that as checked and convert the
+// first removal into an explicit allowlist of the remaining launcher apps.
+export const handsAppChecked = (allow, id) => !Array.isArray(allow) || !allow.length || allow.includes(id);
+export function toggleHandsApp(allow, id, checked, allIds) {
+  const current = Array.isArray(allow) ? [...new Set(allow.filter((x) => typeof x === 'string'))] : [];
+  if (!current.length) return checked ? [] : (Array.isArray(allIds) ? [...new Set(allIds.filter((x) => typeof x === 'string' && x !== id))] : []);
+  return checked ? [...new Set([...current, id])] : current.filter((x) => x !== id);
+}
+
 // Settings' search (searchmodel.js): the Hands page a query belongs to, or null. words: { page: text } of what each page
 // shows, own: the AI section's own text (without Hands' pages). A query the AI page itself answers opens that page, as
 // before; one found only in Hands' pages opens the first of them, in the column's order.

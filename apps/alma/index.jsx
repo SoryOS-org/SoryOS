@@ -1,7 +1,8 @@
 import {
   View, Text, useTheme, useStore, useAppWindow, useLocale, t, TextArea, Button, ScrollView, Dropdown,
   handsStatus, refreshHands, almaHands, almaHandsModel, startAlmaOrder, answerAlmaCard, stopAlma, newAlmaConversation, ALMA_TOOLS, ALMA_ORDER_MAX, wm,
-  sentinelaEngine, refreshSentinelaEngine, setSentinelaPrefs, dictation, dictationAvailable, startDictation, stopDictation, cancelDictation, speak,
+  sentinelaEngine, refreshSentinelaEngine, setSentinelaPrefs, dictation, dictationAvailable, startDictation, stopDictation, cancelDictation, speak, Markdown,
+  codeStatus,
 } from '@lordos/sdk';
 import { useEffect, useRef, useState } from 'react';
 
@@ -17,15 +18,39 @@ const endKey = (end) => ({
   'no-engine': 'hands.alma.end.engine',
   busy: 'hands.alma.end.busy',
   'model-error': 'hands.alma.end.error',
+  'model-failed': 'hands.alma.end.error',
 }[end?.end] || 'hands.alma.end.answer');
 
+function answerText(end, lines) {
+  if (!end) return '';
+  if (end.end === 'done') {
+    if (end.say === 'did') {
+      const list = lines.filter((line) => line.state === 'ok' && ALMA_TOOLS[line.tool]?.risk === 'write')
+        .map((line) => t(`hands.alma.card.${line.tool}`)).filter(Boolean).join('; ');
+      return t('hands.alma.end.did', { list });
+    }
+    if (end.say === 'only-opened') return t('hands.alma.end.onlyOpened', { app: end.opened || '' });
+    if (end.say === 'none') return t('hands.alma.end.none');
+    return end.answer || t('hands.alma.state.ok');
+  }
+  if (end.end === 'asked') return end.answer || t('hands.alma.end.error');
+  return end.answer || t(endKey(end), { max: end.steps || 12 });
+}
+
 export function Icon({ size: s }) {
+  const dev = codeStatus().state === 'development';
   return (
-    <View style={{ width: s, height: s, borderRadius: s * 0.23, background: 'linear-gradient(145deg, #d6a8ff, #7c3aed 58%, #37205b)',
-      alignItems: 'center', justifyContent: 'center', boxShadow: `0 ${s * 0.05}px ${s * 0.13}px rgba(68,32,112,0.38)` }}>
+    <View accessibilityLabel={dev ? t('about.codeDevelopment') : undefined}
+      style={{ width: s, height: s, borderRadius: s * 0.23, background: 'linear-gradient(145deg, #d6a8ff, #7c3aed 58%, #37205b)',
+        alignItems: 'center', justifyContent: 'center', boxShadow: `0 ${s * 0.05}px ${s * 0.13}px rgba(68,32,112,0.38)` }}>
       <View style={{ width: s * 0.64, height: s * 0.64, borderRadius: s * 0.24, backgroundColor: 'rgba(255,255,255,0.16)', border: `${Math.max(1, s * 0.035)}px solid rgba(255,255,255,0.8)`, alignItems: 'center', justifyContent: 'center' }}>
         <Text style={{ fontSize: s * 0.43, fontWeight: 700, color: '#fff' }}>A</Text>
       </View>
+      {dev ? <View style={{ position: 'absolute', right: -s * 0.08, top: -s * 0.05, paddingHorizontal: Math.max(2, s * 0.06),
+        paddingVertical: Math.max(1, s * 0.025), borderRadius: Math.max(2, s * 0.08), backgroundColor: '#ff9f0a',
+        border: `${Math.max(1, s * 0.025)}px solid #fff` }}>
+        <Text style={{ fontSize: Math.max(6, s * 0.18), lineHeight: Math.max(8, s * 0.22), fontWeight: 800, color: '#241600' }}>DEV</Text>
+      </View> : null}
     </View>
   );
 }
@@ -97,7 +122,9 @@ function ConversationMessage({ message, theme }) {
       {!mine ? <Icon size={28} /> : null}
       <View style={{ maxWidth: mine ? '82%' : undefined, minWidth: 0, flex: mine ? undefined : 1, padding: mine ? 12 : 0,
         borderRadius: 15, backgroundColor: mine ? (theme.mode === 'dark' ? theme.control : '#e9eaf0') : 'transparent' }}>
-        <Text style={{ color: theme.text, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.text}</Text>
+        {mine
+          ? <Text style={{ color: theme.text, lineHeight: 1.55, whiteSpace: 'pre-wrap', overflowWrap: 'anywhere' }}>{message.text}</Text>
+          : <Markdown source={message.text} size={14} color={theme.text} style={{ lineHeight: 1.55, overflowWrap: 'anywhere' }} />}
       </View>
     </View>
   );
@@ -125,7 +152,7 @@ export default function Alma() {
   useEffect(() => {
     if (!current.end || addedEnd.current === current.end || current.running) return;
     addedEnd.current = current.end;
-    const answer = current.end.answer || (current.end.end === 'done' ? t('hands.alma.state.ok') : t(endKey(current.end), { max: current.end.steps || current.max }));
+    const answer = answerText(current.end, current.lines);
     if (answer) setMessages((items) => [...items, { role: 'alma', text: answer }]);
     if (answer && voiceReply.current) { voiceReply.current = false; speak(answer, undefined, 'Alma'); }
   }, [current.end, current.running, current.max, lang]);
@@ -134,7 +161,7 @@ export default function Alma() {
   const sendOrder = (raw, vocal = false) => {
     const order = String(raw || '').trim();
     if (!order || current.running || !hands.alma?.use) return;
-    if (startAlmaOrder(order)) {
+    if (startAlmaOrder(order, '', messages.slice(-6))) {
       setTraceOpen(true);
       if (vocal) voiceReply.current = true;
       setMessages((items) => [...items, { role: 'user', text: order }]);

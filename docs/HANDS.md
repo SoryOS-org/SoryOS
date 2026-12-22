@@ -1802,6 +1802,18 @@ for 30 apps: `guideFor` takes the skills the order asks for in somebody's words,
 3 apps and 8 lines), and letting the guard accept `open_app` for an app the order asks for without naming
 ("how much is 12 times 8"). Only system apps' skills are read (the manifests LordOS is verified with).
 
+Skills are guidance, not an app permission list and not the only route to an app. If an order names an available app by
+its current localized name or id, Alma routes it through Hands even when that app has no matching skill. The model can
+then open it, read its real accessibility tree, and use the same bounded Hands steps as for a skill-backed app. The
+person's Settings → AI → Hands app allowlist is applied before the app catalog and skill lines are sent to Alma; it
+uses the launcher's available app IDs, including installed desktop apps. The model context is capped at 64 apps, with
+an app named in the order placed first so that this bound does not hide the requested target. The server independently
+enforces the allowlist on every open, read, and action. An empty allowlist means all apps; Settings displays that state
+as all checked, and removing one app creates a list of the remaining apps. A question with a matching app skill can
+use the person's configured Hands level to open and read that app; opening or changing controls still requires the
+same Hands approval. Ordinary questions about the current screen remain read-only. This lets a capable cloud model
+handle a named app's unlisted controls without making unverified manifest text executable or bypassing approvals.
+
 **Every native app declares its everyday actions, or is left out on purpose** (the maintainer's order, 2026-12-04;
 57 skills in 23 apps):
 
