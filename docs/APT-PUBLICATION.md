@@ -377,6 +377,7 @@ tools/release/soryos-apt-publish.sh --help
 | `--source-release TAG` | Release `soryos-pkgs-*` source | Dernière publiée |
 | `--release-tag TAG` | Tag cible `soryos-local-*` | Calculé automatiquement |
 | `--mirror-tag TAG` | Miroir de base ou nouveau miroir | `apt-mirror-2026.12.17-1` en mode `soryos` ; calculé en mode `mirror`/`all` |
+| `--pages-upstream-base-url URL` | Base https des index signés reconstruits par Pages. Par défaut l’index LordOS live ; `https://soryos-org.github.io/soryos-apt-pages/` reconstruit depuis le snapshot Pages déjà publié, identique au miroir immuable (utile quand LordOS publie de nouveaux fichiers avant un refresh explicite du miroir) | `https://lordos.org/apt/` (live) |
 | `--build-manager packages\|run\|resume` | Exécute `./build-manager packages` (paquets cœur, sans ISO ; alias `run`/`resume` acceptés) avant le contrôle local et la publication (modes `soryos`/`all`) | Désactivé |
 | `--skip-build-check` | Ignore le contrôle `./build-manager packages-status` 4/4 et la vérification des six `.deb` cœur | Désactivé (contrôle actif en modes `soryos`/`all`) |
 | `--deploy-gateway` | Redéploie le Worker | Désactivé |
@@ -576,7 +577,8 @@ En cas de propagation Pages légèrement retardée, la vérification de
 | `Tag ... existe deja` | Tag immuable déjà publié | Utiliser le prochain numéro ou laisser le calcul automatique |
 | `Version ... deja publiee` | Même version dpkg dans une ancienne release locale | Vérifier le build puis ajouter `--allow-same-version` |
 | Run paquets en échec | Validation amont ou téléversement | `gh run view <id> --repo SoryOS-org/soryos-apt --log-failed` |
-| Run Pages en échec | Signature, fusion ou déploiement Pages | `gh run view <id> --repo SoryOS-org/soryos-apt-pages --log-failed`, puis relancer avec `--resume --release-tag <tag>` |
+| Run Pages en échec (`release contains N assets; expected M`) | LordOS a publié de nouveaux fichiers après le snapshot du miroir immuable | Reconstruire depuis le snapshot Pages déjà publié avec `--pages-upstream-base-url https://soryos-org.github.io/soryos-apt-pages/`, ou faire un refresh explicite du miroir |
+| Run Pages en échec (autre) | Signature, fusion ou déploiement Pages | `gh run view <id> --repo SoryOS-org/soryos-apt-pages --log-failed`, puis relancer avec `--resume --release-tag <tag>` |
 | `asset-map.json ne reflete pas encore...` | Propagation Pages en cours | Attendre puis relancer le contrôle ou vérifier le run Pages |
 | Redirection Qwen incorrecte | Configuration Worker modifiée | Vérifier `worker/index.mjs` et redéployer le Worker |
 | Timeout miroir | Transfert volumineux toujours en cours | Relancer avec un timeout adapté ou reprendre le brouillon |

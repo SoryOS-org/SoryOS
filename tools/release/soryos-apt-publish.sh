@@ -85,6 +85,7 @@ LOCK_HELD=false
 DETECTED_VERSION=""
 EXISTING_SAME_VERSION_TAGS=()
 PAGES_LOCAL_TAG=""
+PAGES_UPSTREAM_BASE_URL=""
 LOCAL_ASSET_KEY=""
 LOCAL_ASSET_URL=""
 WORKFLOW_SUMMARY=()
@@ -144,6 +145,12 @@ OPTIONS
   --source-release TAG   Release source dans $PROJECT_REPO (defaut: derniere soryos-pkgs-*)
   --release-tag TAG      Tag immuable de destination soryos-local-* (defaut: calcule)
   --mirror-tag TAG       Release miroir de base, ou nouveau tag en mode mirror/all
+  --pages-upstream-base-url URL
+                         Base https des index signes reconstruits par Pages
+                         (defaut: https://lordos.org/apt/, index live). Utiliser
+                         https://soryos-org.github.io/soryos-apt-pages/ pour
+                         reconstruire depuis le snapshot Pages deja publie,
+                         identique au miroir immuable.
   --build-manager MODE   Execute ./build-manager packages (sans ISO) avant de publier
                          (MODE: packages, ou alias run|resume)
   --skip-build-check     Ignore le controle ./build-manager packages-status et des six .deb locaux
@@ -214,6 +221,9 @@ parse_args() {
       --mirror-tag)
         [[ $# -ge 2 ]] || die "--mirror-tag attend une valeur"
         MIRROR_TAG="$2"; shift 2 ;;
+      --pages-upstream-base-url)
+        [[ $# -ge 2 ]] || die "--pages-upstream-base-url attend une URL https"
+        PAGES_UPSTREAM_BASE_URL="$2"; shift 2 ;;
       --build-manager)
         [[ $# -ge 2 ]] || die "--build-manager attend packages, run ou resume"
         BUILD_MANAGER_ACTION="$2"; shift 2 ;;
@@ -247,6 +257,13 @@ parse_args() {
   fi
   if [[ ! "$POLL_INTERVAL" =~ ^[0-9]+$ ]] || (( POLL_INTERVAL < 1 )); then
     die "POLL_INTERVAL doit etre un entier >= 1"
+  fi
+  if [[ -n "$PAGES_UPSTREAM_BASE_URL" ]]; then
+    [[ "$PAGES_UPSTREAM_BASE_URL" == https://* ]] \
+      || die "--pages-upstream-base-url doit commencer par https://"
+    [[ "$PAGES_UPSTREAM_BASE_URL" != *[[:space:]]* ]] \
+      || die "--pages-upstream-base-url ne doit pas contenir d'espace"
+    [[ "$PAGES_UPSTREAM_BASE_URL" == */ ]] || PAGES_UPSTREAM_BASE_URL="$PAGES_UPSTREAM_BASE_URL/"
   fi
 }
 
@@ -638,6 +655,7 @@ show_plan() {
     printf '  %-26s %s\n' "ISO live" "jamais construite ni publiee par ce script"
   fi
   printf '  %-26s %s\n' "Release miroir" "$MIRROR_TAG"
+  printf '  %-26s %s\n' "Source index Pages" "${PAGES_UPSTREAM_BASE_URL:-https://lordos.org/apt/ (live)}"
   printf '  %-26s %s\n' "Paquets Qwen (LordOS)" "${QWEN_PACKAGES[*]}"
   printf '  %-26s %s\n' "Deploiement Worker" "$DEPLOY_GATEWAY"
   printf '  %-26s %s\n' "Verification post-run" "$([[ "$SKIP_VERIFY" == true ]] && echo desactivee || echo activee)"
@@ -863,14 +881,14 @@ NODE
 
   local code redirect qwen_path
   qwen_path="pool/main/l/${QWEN_PACKAGES[0]}/${QWEN_PACKAGES[0]}_verification_amd64.deb"
-  IFS=$'\t' read -r code redirect < <(curl -sS -m 20 -o /dev/null -w '%{http_code}\t%{redirect_url}' "$WORKER_BASE_URL/$qwen_path")
+  IFS=$'\t' read -r code redirect < <(curl -sS -m 20 -o /dev/null -w '%{http_code}\t%{redirect_url}' "$WORKER_BASE_URL/$qwen_path") || true
   if [[ "$code" != "302" || "$redirect" != "https://lordos.org/apt/pool/"* ]]; then
     die "Le Worker ne redirige pas ${QWEN_PACKAGES[0]} vers LordOS (code=$code, location=$redirect)"
   fi
   log_ok "Exception Qwen verifiee: ${QWEN_PACKAGES[0]} -> LordOS (302), jamais miroite"
 
   if [[ -n "$LOCAL_ASSET_KEY" ]]; then
-    IFS=$'\t' read -r code redirect < <(curl -sS -m 30 -o /dev/null -w '%{http_code}\t%{redirect_url}' "$WORKER_BASE_URL/$LOCAL_ASSET_KEY")
+    IFS=$'\t' read -r code redirect < <(curl -sS -m 30 -o /dev/null -w '%{http_code}\t%{redirect_url}' "$WORKER_BASE_URL/$LOCAL_ASSET_KEY") || true
     if [[ "$code" != "302" || "$redirect" != "$LOCAL_ASSET_URL" ]]; then
       die "Le Worker ne redirige pas $LOCAL_ASSET_KEY vers $LOCAL_ASSET_URL (code=$code, location=$redirect)"
     fi
@@ -905,6 +923,9 @@ run_step_pages() {
   local -a args=(-f "release_tag=$MIRROR_TAG")
   if [[ -n "$PAGES_LOCAL_TAG" ]]; then
     args+=(-f "package_release_tag=$PAGES_LOCAL_TAG")
+  fi
+  if [[ -n "$PAGES_UPSTREAM_BASE_URL" ]]; then
+    args+=(-f "upstream_base_url=$PAGES_UPSTREAM_BASE_URL")
   fi
   dispatch_workflow "$PAGES_REPO" "$WF_PAGES" "${args[@]}"
   wait_for_run "$PAGES_REPO" "$RUN_ID" "$timeout" "Deploiement Pages"
