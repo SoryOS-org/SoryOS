@@ -699,11 +699,12 @@ dispatch_workflow() {
   local repo="$1" workflow="$2"; shift 2
   local before_id run_id="" i url
   before_id="$(gh run list --repo "$repo" --workflow "$workflow" --limit 1 --json databaseId --jq '.[0].databaseId // 0')"
+  [[ "$before_id" =~ ^[0-9]+$ ]] || before_id=0
   log_info "Declenchement de $workflow sur $repo (ref main)..."
   gh workflow run "$workflow" --repo "$repo" --ref main "$@" >/dev/null
   for ((i = 1; i <= 45; i++)); do
     run_id="$(gh run list --repo "$repo" --workflow "$workflow" --limit 20 --json databaseId \
-      --jq --argjson prev "$before_id" '[.[] | select(.databaseId > $prev)] | sort_by(.databaseId) | .[-1].databaseId // empty')"
+      --jq "[.[] | select(.databaseId > $before_id)] | sort_by(.databaseId) | .[-1].databaseId // empty")"
     [[ -n "$run_id" ]] && break
     sleep 2
   done
