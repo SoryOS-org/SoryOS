@@ -10,9 +10,13 @@ of the matching [GitHub release](https://github.com/lordbasex/LordOS/releases), 
 
 ## [Unreleased]
 
-Current SoryOS beta build: **0.8.10.3** (the version in `package.json`), published as signed core `.deb` packages from the packages-only release workflow (no ISO built for this version). Earlier LordOS release entries below are retained as project history.
+Current SoryOS beta build: **0.8.10.4** (the version in `package.json`), published as a signed `lordos` `.deb` package from the packages-only release workflow (no ISO or AI model package built for this version). Earlier LordOS release entries below are retained as project history.
 
 ### Fixed
+
+- **Alma answers normal conversation with Gemini.** Conversational Alma requests now allow enough output tokens for
+  Gemini's low reasoning budget and the JSON reply; computer-action requests keep their existing bound. Verified by
+  `make -C server build/agent-chat-tokens-test`.
 
 - **APT updates use the SoryOS gateway.** The `lordos` package now configures the signed stable
   archive through the deployed SoryOS APT Worker and migrates only the previous default LordOS URL

@@ -743,6 +743,10 @@ TOOLKITRECS=", python3-gi, gir1.2-gtk-3.0, gir1.2-gtk-4.0, python3-pyqt5, python
 # only when the generator is there. Hibernation never uses it (the swap file stays)
 ZRAMDEPS=", systemd-zram-generator"
 SIZE=$(du -sk "$PKG/usr" | awk '{s += $1} END {print s}')
+BREAKS_LINE="Breaks: lordos-web (<< $VERSION), lordos-themes (<< $VERSION), lordos-machines (<< $VERSION), lordos-databases (<< $VERSION)"
+# A binary-only lordos update is compatible with the existing companion packages. The release workflow opts into this
+# only for that partial publication; a complete core release keeps the version lockstep checks below.
+if [ "${LORDOS_PARTIAL_RELEASE:-0}" = 1 ]; then BREAKS_LINE=""; fi
 cat > "$PKG/DEBIAN/control" <<C
 Package: lordos
 Version: $VERSION
@@ -750,7 +754,7 @@ Architecture: ${DEB_ARCH:-$(dpkg --print-architecture)}
 Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
 Depends: libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libcrypt1, libssl3t64 | libssl3, ca-certificates, passwd, procps, xkb-data, libfreerdp3-3, libfreerdp-client3-3, libwinpr3-3, fuse3, openssh-client, openssl, polkitd, pkexec$OPENDEPS$ZRAMDEPS$HWDATADEPS$RCLONEDEPS$GPUDEPS$DOCDEPS$OCRDEPS$TTSDEPS$MEDIADEPS$CASTDEPS$RTCDEPS
-Breaks: lordos-web (<< $VERSION), lordos-themes (<< $VERSION), lordos-machines (<< $VERSION), lordos-databases (<< $VERSION)
+$BREAKS_LINE
 Recommends: lordos-themes, lordos-machines, lordos-databases, qemu-guest-agent, pipewire-pulse, pipewire-alsa, wireplumber, alsa-ucm-conf, logrotate, wpasupplicant, openvpn, fonts-noto-core, fonts-noto-cjk, fonts-noto-color-emoji, fonts-dejavu-core, locales, tzdata, sudo, cups, cups-client, avahi-daemon, libnss-mdns, mesa-va-drivers, bluez, libspa-0.2-bluetooth, power-profiles-daemon, systemd-timesyncd, shared-mime-info, gsettings-desktop-schemas, xwayland, pci.ids, usb.ids, curl, wget, rsync, screen, htop, vim, mc, tcpdump, bind9-dnsutils, net-tools, fdisk, rfkill, jq, whiptail, zstd$OCRRECS$MICROCODERECS$FIRMWARERECS$TOOLKITRECS$DISKRECS
 Section: x11
 Priority: optional

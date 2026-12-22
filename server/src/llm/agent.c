@@ -463,8 +463,9 @@ char *llm_agent_body(const char *order, const LlmTurn *turns, int nturns, int ac
     free(b.p);
     b = o;
     char params[160];
+    int tokens = ctx && ctx->chat ? LLM_AGENT_CHAT_TOKENS : LLM_AGENT_TOKENS;
     snprintf(params, sizeof params, "],\"max_tokens\":%d,\"temperature\":0.2,\"cache_prompt\":false,\"stream\":false,"
-                                    "\"chat_template_kwargs\":{\"enable_thinking\":false},", LLM_AGENT_TOKENS);
+                                    "\"chat_template_kwargs\":{\"enable_thinking\":false},", tokens);
     put(&b, params);
     put(&b, "\"response_format\":{\"type\":\"json_schema\",\"json_schema\":{\"schema\":");
     put_schema(&b, turns, nturns, acts, ctx);

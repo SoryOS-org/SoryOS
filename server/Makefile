@@ -226,6 +226,13 @@ OBJ := $(SRC:src/%.c=build/obj/%.o)
 HDR += $(wildcard src/tp/*.h)
 
 .PHONY: all clean test test-full drag-golden
+
+test: build/agent-chat-tokens-test
+build/agent-chat-tokens-test: tests/agent_chat_tokens_test.c src/llm/agent.c src/llm/agent.h src/sec/json.c src/sec/json.h
+	@mkdir -p build
+	$(CC) $(CPPFLAGS) $(CFLAGS) $(WARN) -std=c11 -o $@ tests/agent_chat_tokens_test.c src/llm/agent.c src/sec/json.c
+	./$@ || { rm -f $@; exit 1; }
+
 # lord-sessiond: sessions, login screen and remote desktop (docs/SESSIONS.md). It's the
 # only one that links OpenSSL (TLS), and with it libsrtp2 and usrsctp (the remote desktop's WebRTC);
 # without libssl-dev, only lord-server is built.

@@ -20,6 +20,7 @@
 #define LLM_AGENT_OLD_CHARS   900       /* and of each older one: the engine's context is 4096 tokens */
 #define LLM_AGENT_DATA_BYTES  (LLM_AGENT_DATA_CHARS * 4)
 #define LLM_AGENT_TOKENS      512       /* the answer's */
+#define LLM_AGENT_CHAT_TOKENS 2048      /* Gemini's low reasoning budget plus a conversational answer */
 #define LLM_AGENT_APPS        64        /* apps the launcher lists, given with the job */
 #define LLM_AGENT_APP_NAME    96        /* bytes of an app's name */
 #define LLM_AGENT_GUIDE       12        /* lines of the apps' own notes given with the job */

@@ -75,6 +75,8 @@ the active model/provider must remain visible in the AI settings. Local mode mus
 - Route the same existing job kinds through a provider adapter; do not add capability-specific provider settings.
 - Do not require a provider's native tool-calling feature for Alma. Alma's existing prompt asks for the current closed
   JSON step format; the native loop remains authoritative.
+- Alma's normal conversational replies allow 2,048 output tokens. Gemini's low reasoning budget can consume tokens
+  before the short JSON reply is produced; computer-action requests retain their 512-token output bound.
 - Retain strict body, timeout, model-ID, response-size, and answer-length bounds. Never accept a base URL from user input.
 - Do not automatically retry another provider or switch from a failed cloud model to local; report the failure.
 - Do not claim an API is free just because a model is open-weight. Display provider-reported pricing/offer metadata when

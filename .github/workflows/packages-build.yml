@@ -1,13 +1,23 @@
 name: SoryOS core packages build (no ISO)
 
-# Construit et signe uniquement les six paquets .deb cœur, puis les publie dans
-# une release source soryos-pkgs-*. Ce workflow ne construit jamais l'ISO live,
-# n'appelle pas tools/iso/build.sh, ne lance pas QEMU et ne construit aucun
-# paquet de modèle IA. Il est déclenché manuellement, jamais par un push, afin
-# de ne pas lancer le workflow ISO existant.
+# Construit et signe les six paquets .deb cœur, ou uniquement lordos pour une
+# mise à jour native compatible, puis les publie dans une release source
+# soryos-pkgs-*. Ce workflow ne construit jamais l'ISO live, n'appelle pas
+# tools/iso/build.sh, ne lance pas QEMU et ne construit aucun paquet de modèle
+# IA. Il est déclenché manuellement, jamais par un push, afin de ne pas lancer
+# le workflow ISO existant.
 
 on:
   workflow_dispatch:
+    inputs:
+      package_scope:
+        description: Build all core packages or only the compatible lordos binary package
+        required: true
+        type: choice
+        options:
+          - all
+          - lordos-only
+        default: all
 
 permissions:
   contents: write
@@ -70,17 +80,22 @@ jobs:
             tools/release/sign-code.sh "$PWD" "$RUNNER_TEMP/soryos-code-signing-key.pem"
 
       - name: Fetch pinned helper sources and rclone
+        env:
+          PACKAGE_SCOPE: ${{ inputs.package_scope }}
         run: |
           sh tools/tts/fetch-audiocpp.sh
           sh tools/upscale/fetch-ncnn.sh
           sh tools/stt/fetch-whispercpp.sh
           mkdir -p /tmp/lordos-packages/out
-          sh tools/iso/mkdeb-rclone.sh /tmp/lordos-packages/out amd64
+          if [ "$PACKAGE_SCOPE" = all ]; then
+            sh tools/iso/mkdeb-rclone.sh /tmp/lordos-packages/out amd64
+          fi
 
       - name: Build LordOS native components
         run: make -C server RELEASE=1 -j"$(nproc)"
 
-      - name: Build the six core Debian packages (no ISO)
+      - name: Build all six core Debian packages (no ISO)
+        if: inputs.package_scope == 'all'
         run: |
           set -euo pipefail
           version="$(node -p "require('./package.json').version")"
@@ -102,7 +117,26 @@ jobs:
           test -s "$check/usr/share/keyrings/lordos-archive-keyring.gpg"
           rm -rf "$check"
 
+      - name: Build only the lordos Debian package (no ISO)
+        if: inputs.package_scope == 'lordos-only'
+        run: |
+          set -euo pipefail
+          version="$(node -p "require('./package.json').version")"
+          arch=amd64
+          out=/tmp/lordos-packages/out
+          export DEB_ARCH="$arch"
+          export LORDOS_PARTIAL_RELEASE=1
+          sh tools/iso/mkdeb.sh "$out/lordos_${version}_${arch}.deb"
+          test -s "$out/lordos_${version}_${arch}.deb"
+          test "$(dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Package)" = lordos
+          test "$(dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Version)" = "$version"
+          if dpkg-deb -f "$out/lordos_${version}_${arch}.deb" Breaks | grep -Eq 'lordos-(themes|machines|databases)'; then
+            echo 'partial lordos package must not break compatible companion packages' >&2
+            exit 1
+          fi
+
       - name: Validate only the six core packages
+        if: inputs.package_scope == 'all'
         shell: bash
         run: |
           set -euo pipefail
@@ -134,14 +168,26 @@ jobs:
             ((found)) || { echo "required core package missing: $package" >&2; exit 1; }
           done
 
+      - name: Validate only lordos
+        if: inputs.package_scope == 'lordos-only'
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          files=(/tmp/lordos-packages/out/*.deb)
+          ((${#files[@]} == 1))
+          test "$(dpkg-deb -f "${files[0]}" Package)" = lordos
+          case "$(dpkg-deb -f "${files[0]}" Architecture)" in amd64) ;; *) exit 1 ;; esac
+          case "$(dpkg-deb -f "${files[0]}" Version)" in 0.8.10.4) ;; *) exit 1 ;; esac
+
       - name: Publish signed core packages release
         env:
           GH_TOKEN: ${{ github.token }}
           PACKAGE_RELEASE_TAG: soryos-pkgs-${{ github.run_id }}-${{ github.run_attempt }}
+          PACKAGE_SCOPE: ${{ inputs.package_scope }}
         run: |
           set -euo pipefail
           gh release create "$PACKAGE_RELEASE_TAG" /tmp/lordos-packages/out/*.deb \
             --repo "$GITHUB_REPOSITORY" \
-            --title "SoryOS core packages $PACKAGE_RELEASE_TAG" \
-            --notes "Signed core Debian packages built from SoryOS commit $GITHUB_SHA. No ISO and no AI model package was built."
+            --title "SoryOS packages ($PACKAGE_SCOPE) $PACKAGE_RELEASE_TAG" \
+            --notes "Signed SoryOS Debian package(s), scope: $PACKAGE_SCOPE, built from commit $GITHUB_SHA. No ISO and no AI model package was built."
           echo "PACKAGE_RELEASE_TAG=$PACKAGE_RELEASE_TAG" >> "$GITHUB_STEP_SUMMARY"
