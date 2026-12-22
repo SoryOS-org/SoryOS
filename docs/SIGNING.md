@@ -171,9 +171,11 @@ in `SHA256SUMS`, and `SHA256SUMS` is signed with the LordOS release key:
   or on a build VM. Keep an offline backup of it.
 - The Debian installer refuses to install when the signature is missing or invalid, before the
   `.deb` is downloaded.
-- Installed systems update from the signed APT repository on lordos.org (0.8.1), which has its own
-  OpenPGP key (`packaging/keys/lordos-archive-keyring.gpg`), because APT needs OpenPGP; see
-  [UPDATES.md](UPDATES.md).
+- Installed systems update from the signed SoryOS APT repository through the SoryOS gateway
+  (`soryos-stable` suite), signed by the SoryOS archive key
+  (`packaging/keys/soryos-archive-keyring.gpg`), because APT needs OpenPGP. The upstream
+  LordOS-signed `stable` snapshot and its key (`packaging/keys/lordos-archive-keyring.gpg`) are
+  retained for compatibility; see [UPDATES.md](UPDATES.md).
 
 Checking a download by hand (OpenSSL 3):
 

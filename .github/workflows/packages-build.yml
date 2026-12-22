@@ -94,6 +94,13 @@ jobs:
           sh tools/iso/mkdeb-databases.sh "$out"
           test -s "$out/lordos_${version}_${arch}.deb"
           test -s "$out/lordos-rclone_1.75.2-1_${arch}.deb"
+          check="$(mktemp -d)"
+          dpkg-deb -x "$out/lordos_${version}_${arch}.deb" "$check"
+          grep -Fqx 'Suites: soryos-stable' "$check/usr/lib/lordos/apt/lordos.sources"
+          grep -Fqx 'Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg' "$check/usr/lib/lordos/apt/lordos.sources"
+          test -s "$check/usr/share/keyrings/soryos-archive-keyring.gpg"
+          test -s "$check/usr/share/keyrings/lordos-archive-keyring.gpg"
+          rm -rf "$check"
 
       - name: Validate only the six core packages
         shell: bash

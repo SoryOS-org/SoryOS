@@ -9,12 +9,12 @@ a server or VPS, and `apt` sees the same repository.
 
 | Piece | Where |
 |---|---|
-| The APT base URL | `https://soryos-apt-gateway.soryos621.workers.dev/`, suite `stable`, component `main`, amd64 and arm64 |
-| Signed metadata | GitHub Pages (`soryos-apt-pages`), signed by the LordOS archive key |
+| The APT base URL | `https://soryos-apt-gateway.soryos621.workers.dev/`, suite `soryos-stable`, component `main`, amd64 and arm64 (the LordOS-signed `stable` suite stays available for upstream compatibility) |
+| Signed metadata | GitHub Pages (`soryos-apt-pages`); `soryos-stable` is signed by the SoryOS archive key, while the upstream `stable` snapshot keeps the LordOS signature |
 | Package files | Immutable GitHub Release assets; the two Qwen model packages continue to download from LordOS |
-| Its source on every system | `/etc/apt/sources.list.d/lordos.sources` (deb822, `Signed-By:`) |
-| Its key on every system | `/usr/share/keyrings/lordos-archive-keyring.gpg` (in the `lordos` package) |
-| Building, signing and uploading it | `tools/release/apt-repo.sh` (on the maintainer's LordOS machine) |
+| Its source on every system | `/etc/apt/sources.list.d/lordos.sources` (deb822, `Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg`) |
+| Its key on every system | `/usr/share/keyrings/soryos-archive-keyring.gpg` (in the `lordos` package; the LordOS keyring stays installed for legacy sources) |
+| Building, signing and uploading it | the `lordos` package (`tools/iso/mkdeb.sh`) and the SoryOS APT publication workflow (`tools/release/soryos-apt-publish.sh`, `SoryOS-org/soryos-apt`, `SoryOS-org/soryos-apt-pages`); `tools/release/apt-repo.sh` remains the upstream LordOS repository tool |
 | The Store's side | `apps/store/debian.js` (`Updates`), `sdk/updates.js`, `lord.pkg.releaseNotes` and `lord.pkg.rebootRequired` (`server/src/ui/js_pkg.c`) |
 | Version-to-version changes | `packaging/migrations/` (system, as root) and `MIGRATIONS` in `sdk/settings.js` (each user's settings) |
 | The tested-hardware snapshot (0.8.7) | the `lordos-hwdata` package (`tools/iso/mkdeb-hwdata.sh`), which `lordos` depends on; published with a release or alone between releases (below) |
@@ -25,24 +25,30 @@ a server or VPS, and `apt` sees the same repository.
 
 ```
 https://soryos-apt-gateway.soryos621.workers.dev/
-  dists/stable/InRelease               signed (clear-signed Release)
-  dists/stable/Release, Release.gpg    the same, with a detached signature
-  dists/stable/main/binary-amd64/Packages(.xz, .gz)
-  dists/stable/main/binary-arm64/Packages(.xz, .gz)
-  dists/stable/main/notes/ReleaseNotes(.xz)   release notes of each lordos version (below)
+  dists/soryos-stable/InRelease           signed by the SoryOS archive key (clear-signed Release)
+  dists/soryos-stable/Release, Release.gpg    the same, with a detached signature
+  dists/soryos-stable/main/binary-amd64/Packages(.xz, .gz)
+  dists/soryos-stable/main/binary-arm64/Packages(.xz, .gz)
+  dists/soryos-stable/main/notes/ReleaseNotes(.xz)   release notes of each lordos version (below)
+  dists/stable/InRelease                  upstream LordOS-signed snapshot (compatibility only)
+  dists/stable/Release, Release.gpg
+  dists/stable/main/...                    upstream indexes, notes and featured files
   pool/main/l/lordos/lordos_<version>_<arch>.deb
   pool/main/l/lordos-hwdata/lordos-hwdata_<YYYY.MM.DD[.N]>_all.deb   (0.8.7) the signed tested-hardware snapshot
   pool/main/l/lordos-disk-formats/lordos-disk-formats_<version>_<arch>.deb   (0.8.7) the Store's Disk Formats item
   pool/main/l/lordos-themes/lordos-themes_<version>[+t<N>]_all.deb   (0.8.9.6.3) Classic, Workspaces and Luna
-  lordos.sources                       the same file the package installs
-https://soryos-org.github.io/soryos-apt-pages/keyrings/lordos-archive-keyring.gpg   the public key
+https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg   the SoryOS public key
+https://soryos-org.github.io/soryos-apt-pages/keyrings/lordos-archive-keyring.gpg   the upstream LordOS public key
 https://lordos.org/apt-staging/        LordOS staging (separate from SoryOS stable)
 ```
 
-- **One suite, `stable`,** with every published release (until 1.0 every release is a beta, and the
-  betas are what users run). Origin and Label are `LordOS`; the original signed metadata is served
-  through the SoryOS gateway. The SoryOS mirror does not publish a staging suite. LordOS's separate
-  `apt-staging` remains its own test repository. A SoryOS `testing` suite can be added later for opt-in previews.
+- **`soryos-stable` is the SoryOS installation suite**, with every published SoryOS release
+  (until 1.0 every release is a beta, and the betas are what users run). Origin and Label are
+  `SoryOS`; it is built from the verified upstream inventory plus the SoryOS-built packages and
+  signed by the SoryOS archive key. The upstream `stable` suite retains LordOS's Origin, Label and
+  signature and is kept for compatibility only; a SoryOS source must not point at it. The SoryOS
+  mirror does not publish a staging suite. LordOS's separate `apt-staging` remains its own test
+  repository. A SoryOS `testing` suite can be added later for opt-in previews.
 - **The pool only grows.** A published `.deb` is never replaced (`apt-repo.sh` refuses a version that
   already exists with other contents); the previous versions stay, so `apt install lordos=<version>`
   can go back. Versions follow dpkg's order, so a test build named `0.8.1~staging1` sorts after
@@ -85,11 +91,12 @@ script (`tools/web/deploy.sh`) never touches `apt/`, `apt-staging/` or `keys/`.
 
 | Key | Private part | Public part |
 |---|---|---|
-| **APT archive key** (signs `InRelease`/`Release.gpg`): OpenPGP v4, Ed25519, sign only, `LordOS Archive Signing Key`, fingerprint `1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336`, expires 2031-10-18 | the maintainer's Mac only: GnuPG home `~/.config/lordos-release/apt-gnupg` (0700) and an armored export `~/.config/lordos-release/apt-archive-signing.secret.asc` (0600); backup copies of both in `~/.ssh/ssh/lordos-release/`, the same place as the release key's | `packaging/keys/lordos-archive-keyring.gpg` (and `.asc`), installed as `/usr/share/keyrings/lordos-archive-keyring.gpg`, published at `https://lordos.org/keys/` |
+| **SoryOS APT archive key** (signs the `soryos-stable` `InRelease`/`Release.gpg`): OpenPGP v4, Ed25519, `SoryOS APT Archive Signing Key <apt-signing@soryos.org>`, fingerprint `395DD88C70AA76ED36E4240F318A9977982707F9` | GitHub encrypted secrets `SORYOS_APT_SIGNING_KEY` and `SORYOS_APT_SIGNING_PASSPHRASE` in `SoryOS-org/soryos-apt-pages`, used only by the publication workflow; never written into the repository or a release | `packaging/keys/soryos-archive-keyring.gpg` (and `.asc`), installed as `/usr/share/keyrings/soryos-archive-keyring.gpg`, published at `https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg` |
+| **Upstream LordOS APT archive key** (signs the retained `stable` snapshot): OpenPGP v4, Ed25519, sign only, `LordOS Archive Signing Key`, fingerprint `1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336`, expires 2031-10-18 | the maintainer's Mac only: GnuPG home `~/.config/lordos-release/apt-gnupg` (0700) and an armored export `~/.config/lordos-release/apt-archive-signing.secret.asc` (0600); backup copies of both in `~/.ssh/ssh/lordos-release/`, the same place as the release key's | `packaging/keys/lordos-archive-keyring.gpg` (and `.asc`), installed as `/usr/share/keyrings/lordos-archive-keyring.gpg` for legacy sources, published at `https://lordos.org/keys/` and on the SoryOS Pages `keyrings/` |
 | **Release key** (signs `SHA256SUMS` of a GitHub release; raw Ed25519) | `~/.config/lordos-release/release-ed25519.key.pem` | see [SIGNING.md](SIGNING.md) |
 
 APT needs OpenPGP, so the repository has its own key instead of reusing the raw Ed25519 release key.
-Neither private key is ever copied to a VM, a build machine, a server or the repository. Keep an
+None of the private keys is ever copied to a VM, a build machine, a server or the repository. Keep an
 offline copy of `~/.config/lordos-release/` (the whole folder) as well.
 
 **Before 2031-10-18**, extend the key's expiry on the maintainer's LordOS machine (`gpg --quick-set-expire <fingerprint> 5y`
@@ -100,42 +107,63 @@ at least one release before signing with it.
 
 ## How a system gets the repository
 
-- **The `lordos` package** carries the source as `/usr/lib/lordos/apt/lordos.sources`. Its
-  `postinst` copies it to `/etc/apt/sources.list.d/lordos.sources` when that file is missing, and
-  migrates the exact old LordOS URI to the SoryOS gateway on upgrade. It leaves `Enabled: no` and
-  other administrator edits intact, and
-  its `postrm` removes it with the package (otherwise `apt update` would fail on a repository whose
-  key is gone). It is not a conffile: an administrator's change, such as `Enabled: no` to stop
-  LordOS updates, is kept on every upgrade.
-- **New installs** from the 0.8.1 ISO, the Raspberry Pi image and `install.sh` get it with the
-  package; none of them needs a step of its own.
-- **LordOS 0.8.0** (one time): its package has no repository yet. Either run the installer again,
-  which upgrades in place (it keeps the login setup, the users and their settings). A system
-  installed from the 0.8.0 ISO has no `curl`, so install it first:
+- **The `lordos` package** carries the SoryOS suite source as `/usr/lib/lordos/apt/lordos.sources`
+  together with `/usr/share/keyrings/soryos-archive-keyring.gpg` (and keeps the old
+  `/usr/share/keyrings/lordos-archive-keyring.gpg` for legacy sources). Its `postinst` copies the
+  source to `/etc/apt/sources.list.d/lordos.sources` when that file is missing, and migrates only
+  the old default source (the LordOS URL or the SoryOS gateway URL, suite `stable`, with the LordOS
+  keyring) to suite `soryos-stable` and the SoryOS keyring on upgrade. It leaves `Enabled: no` and
+  other administrator edits intact, and its `postrm` removes the source with the package
+  (otherwise `apt update` would fail on a repository whose key is gone). It is not a conffile: an
+  administrator's change, such as `Enabled: no` to stop updates, is kept on every upgrade.
+- **New installs** from an ISO or image built with this package, and from `install.sh` when it
+  installs this package, get it automatically; none of them needs a step of its own.
+- **Existing 0.8.10.2 and older installations** still have the old default source pointing at the
+  LordOS-signed `stable` suite with `lordos-archive-keyring.gpg`; because that suite is signed by
+  LordOS, it can only see the upstream snapshot, not the SoryOS-built 0.8.10.3 packages. Migrate
+  once by hand (preserve `Enabled: no` if you set it) and then update normally:
+
+  ```sh
+  sudo curl -fsSLo /usr/share/keyrings/soryos-archive-keyring.gpg \
+    https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg
+  gpg --show-keys /usr/share/keyrings/soryos-archive-keyring.gpg
+  # SoryOS APT Archive Signing Key: 395DD88C70AA76ED36E4240F318A9977982707F9
+  sudo sed -i \
+    -e 's#^URIs: https://lordos\.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' \
+    -e 's#^Suites: stable$#Suites: soryos-stable#' \
+    -e 's#^Signed-By: /usr/share/keyrings/lordos-archive-keyring\.gpg$#Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg#' \
+    /etc/apt/sources.list.d/lordos.sources
+  sudo apt update && sudo apt full-upgrade
+  ```
+
+  The `lordos` 0.8.10.3 package repeats that migration in its `postinst` if the old default is
+  still present, so the explicit edit is only the bootstrap for systems that cannot see 0.8.10.3
+  yet.
+- **LordOS 0.8.0** (one time): its package has no repository yet. Add the repository by hand and
+  upgrade with apt (or with Store → Updates afterwards). Such a system has no `curl`; install it
+  first:
 
   ```sh
   sudo apt update && sudo apt install -y curl
-  curl -fsSL https://lordos.org/install.sh | sh
-  ```
-
-  or add the repository by hand and upgrade with apt (or with Store → Updates afterwards):
-
-  ```sh
-  sudo curl -fsSLo /usr/share/keyrings/lordos-archive-keyring.gpg https://lordos.org/keys/lordos-archive-keyring.gpg
-  gpg --show-keys /usr/share/keyrings/lordos-archive-keyring.gpg    # 1DDA F390 107D F264 FA8A  0918 3972 CC6D E4DA 2336
-  sudo curl -fsSLo /etc/apt/sources.list.d/lordos.sources https://lordos.org/apt/lordos.sources
+  sudo curl -fsSLo /usr/share/keyrings/soryos-archive-keyring.gpg https://soryos-org.github.io/soryos-apt-pages/keyrings/soryos-archive-keyring.gpg
+  gpg --show-keys /usr/share/keyrings/soryos-archive-keyring.gpg    # 395D D88C 70AA 76ED 36E4 240F 318A 9977 9827 07F9
+  sudo tee /etc/apt/sources.list.d/lordos.sources >/dev/null <<'EOF'
+  Types: deb
+  URIs: https://soryos-apt-gateway.soryos621.workers.dev/
+  Suites: soryos-stable
+  Components: main
+  Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg
+  EOF
   sudo apt update && sudo apt install lordos
   ```
-
-  That file is byte for byte the one the package would write, so the package keeps it as it is.
 
 ```
 # /etc/apt/sources.list.d/lordos.sources
 Types: deb
 URIs: https://soryos-apt-gateway.soryos621.workers.dev/
-Suites: stable
+Suites: soryos-stable
 Components: main
-Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg
+Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg
 ```
 
 ## Store → Updates

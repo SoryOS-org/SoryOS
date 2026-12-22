@@ -204,13 +204,16 @@ machine reachable from the internet:
 
 ## Updating
 
-The package adds the signed LordOS repository (`/etc/apt/sources.list.d/lordos.sources`, key
-`/usr/share/keyrings/lordos-archive-keyring.gpg`), so new versions arrive in place: Store → Updates
-shows "LordOS <version> is available", or `sudo apt update && sudo apt upgrade` does the same. Files,
-settings, users and the login setup are kept, and the package applies whatever each version changes
-in the system ([UPDATES.md](UPDATES.md)). Running `install.sh` again also upgrades in place; it is
-the one-time step for LordOS 0.8.0, whose package does not have the repository yet. Uninstalling
-removes the repository with the package.
+The package adds the signed SoryOS repository (`/etc/apt/sources.list.d/lordos.sources`, suite
+`soryos-stable`, key `/usr/share/keyrings/soryos-archive-keyring.gpg`), so new versions arrive in
+place: Store → Updates shows "SoryOS <version> is available", or `sudo apt update && sudo apt
+full-upgrade` does the same. Files, settings, users and the login setup are kept, and the package
+applies whatever each version changes in the system ([UPDATES.md](UPDATES.md)). Running `install.sh`
+again also upgrades in place; it is the one-time step for LordOS 0.8.0, whose package does not have
+the repository yet. Installations that still use the older LordOS-signed `stable` suite with
+`lordos-archive-keyring.gpg` need the one-time source migration in [UPDATES.md](UPDATES.md), "How a
+system gets the repository", before 0.8.10.3 becomes visible. Uninstalling removes the repository
+with the package.
 
 ## Uninstalling
 

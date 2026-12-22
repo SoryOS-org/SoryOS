@@ -74,10 +74,11 @@
 #   /usr/share/fonts/truetype/lordos/     Inter and JetBrains Mono again, where fontconfig and Flatpak apps see them
 #   (not here: /usr/lib/lordos/assets/hwreport/, the signed tested-hardware snapshot, is the lordos-hwdata
 #   package from tools/iso/mkdeb-hwdata.sh, which this one Depends on; docs/BENCHMARK.md)
-#   /usr/lib/lordos/apt/lordos.sources    the signed LordOS archive through the SoryOS APT gateway
+#   /usr/lib/lordos/apt/lordos.sources    the signed SoryOS archive through the SoryOS APT gateway
 #                                         (updates from the Store and apt; docs/UPDATES.md): postinst copies it to
 #                                         /etc/apt/sources.list.d/ when missing, postrm removes it
-#   /usr/share/keyrings/lordos-archive-keyring.gpg   the key that signs that repository
+#   /usr/share/keyrings/soryos-archive-keyring.gpg   the key that signs that repository
+#   /usr/share/keyrings/lordos-archive-keyring.gpg   upstream LordOS compatibility key (legacy sources)
 #   /usr/lib/lordos/migrate, migrations/  version-to-version system migrations, run by postinst
 #   /etc/kernel/postinst.d/zz-lordos-reboot-required  "restart required" after a kernel update
 #   /etc/logrotate.d/lordos              rotation of /var/log/lordos (server/src/lordlog.h); logrotate is a Recommends
@@ -468,6 +469,7 @@ for f in tools/toolkit-audit/*.py; do
 done
 # updates in place (docs/UPDATES.md): the repository, its key, the migrations and the restart notice
 install -D -m 644 packaging/apt/lordos.sources "$L/apt/lordos.sources"
+install -D -m 644 packaging/keys/soryos-archive-keyring.gpg "$PKG/usr/share/keyrings/soryos-archive-keyring.gpg"
 install -D -m 644 packaging/keys/lordos-archive-keyring.gpg "$PKG/usr/share/keyrings/lordos-archive-keyring.gpg"
 install -m 755 packaging/migrations/migrate "$L/migrate"
 install -d "$L/migrations"
@@ -774,14 +776,21 @@ if [ "$1" = configure ] && command -v systemctl >/dev/null 2>&1; then
     if [ -d /run/systemd/system ]; then systemctl restart systemd-sysctl.service >/dev/null 2>&1 || true; fi
     if [ -d /run/systemd/system ]; then systemctl restart lord-fand.service >/dev/null 2>&1 || true; fi
 fi
-# the signed LordOS archive: install when missing, and migrate only the old default URL on upgrade.
+# the signed SoryOS archive: install when missing, and migrate only the old default sources on upgrade
+# (the upstream LordOS URL and the mid-2026 gateway source pointing at suite stable with the LordOS key).
 # Keep administrator options such as Enabled: no and any other local edits (docs/UPDATES.md).
 if [ "$1" = configure ] && [ -d /etc/apt/sources.list.d ]; then
     SOURCE=/etc/apt/sources.list.d/lordos.sources
     if [ ! -e "$SOURCE" ]; then
         install -m 644 /usr/lib/lordos/apt/lordos.sources "$SOURCE"
-    elif grep -Fqx 'URIs: https://lordos.org/apt' "$SOURCE"; then
-        sed -i 's#^URIs: https://lordos.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' "$SOURCE"
+    elif grep -Eqx 'URIs: https://(lordos\.org/apt|soryos-apt-gateway\.soryos621\.workers\.dev/)' "$SOURCE" &&
+         grep -Fqx 'Suites: stable' "$SOURCE" &&
+         grep -Fqx 'Signed-By: /usr/share/keyrings/lordos-archive-keyring.gpg' "$SOURCE"; then
+        sed -i \
+            -e 's#^URIs: https://lordos\.org/apt$#URIs: https://soryos-apt-gateway.soryos621.workers.dev/#' \
+            -e 's#^Suites: stable$#Suites: soryos-stable#' \
+            -e 's#^Signed-By: /usr/share/keyrings/lordos-archive-keyring\.gpg$#Signed-By: /usr/share/keyrings/soryos-archive-keyring.gpg#' \
+            "$SOURCE"
     fi
 fi
 # pkexec reaches the session's authentication agent through lord-pkexec (docs/PRIVACY.md, "Authentication
