@@ -146,7 +146,7 @@ jobs:
           set -euo pipefail
           shopt -s nullglob
           files=(/tmp/lordos-packages/out/*.deb)
-          ((${#files[@]} == 6))
+          ((${#files[@]} == 7))
           declare -A seen=()
           for file in "${files[@]}"; do
             package="$(dpkg-deb -f "$file" Package)"
