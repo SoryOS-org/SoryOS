@@ -107,8 +107,11 @@ jobs:
           sh tools/iso/mkdeb-themes.sh "$out"
           sh tools/iso/mkdeb-machines.sh "$out"
           sh tools/iso/mkdeb-databases.sh "$out"
+          sh tools/mkdeb-hermes-agent.sh
+          cp soryos-hermes-agent_*.deb "$out/"
           test -s "$out/lordos_${version}_${arch}.deb"
           test -s "$out/lordos-rclone_1.75.2-1_${arch}.deb"
+          test -s "$out/soryos-hermes-agent_1.0.0_${arch}.deb"
           check="$(mktemp -d)"
           dpkg-deb -x "$out/lordos_${version}_${arch}.deb" "$check"
           grep -Fqx 'Suites: soryos-stable' "$check/usr/lib/lordos/apt/lordos.sources"
@@ -155,7 +158,7 @@ jobs:
                 ;;
             esac
             case "$package" in
-              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases) ;;
+              lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases|soryos-hermes-agent) ;;
               *) echo "unexpected package in core package release: $package" >&2; exit 1 ;;
             esac
             case "$arch" in amd64|arm64|all) ;; *) echo "unexpected architecture: $arch" >&2; exit 1 ;; esac
@@ -163,7 +166,7 @@ jobs:
             [[ -z "${seen[$key]:-}" ]] || { echo "duplicate package architecture: $key" >&2; exit 1; }
             seen[$key]=1
           done
-          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases; do
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases soryos-hermes-agent; do
             found=0
             for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
             ((found)) || { echo "required core package missing: $package" >&2; exit 1; }
