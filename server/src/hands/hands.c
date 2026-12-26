@@ -4140,10 +4140,7 @@ static int alma_ref_ok(const char *s) {
     return n >= 5 && n <= 10 && hands_ref_ok(s);            /* ref_ and 1 to 6 digits */
 }
 static int alma_app_ok(const char *s) {
-    size_t n = s ? strlen(s) : 0;
-    if (!n || n > HANDS_ALMA_APP_MAX || s[0] == '-') return 0;
-    for (size_t i = 0; i < n; i++) if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= '0' && s[i] <= '9') || s[i] == '-')) return 0;
-    return 1;
+    return hands_id_ok(s);
 }
 int hands_alma_parse(const char *tool, const char *const *keys, const char *const *vals, int n, const char *why, HandsAlmaStep *out) {
     if (!out) return -1;

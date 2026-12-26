@@ -1,5 +1,5 @@
 /* broker_int.h — internals shared by the broker's server-side files (brokersrv.c,
- * brokercam.c and brokerkr.c). Not for the rest of lord-server: use broker.h. */
+ * brokerhands.c, brokercam.c and brokerkr.c). Not for the rest of lord-server: use broker.h. */
 #ifndef LORD_SEC_BROKER_INT_H
 #define LORD_SEC_BROKER_INT_H
 
@@ -54,6 +54,11 @@ int  brokersrv_conn_system(int conn);
 /* Hands: an AI agent's input owns the input now (hands_agent_owns_input; the request it set off is refused when it
  * changes a security decision) */
 int  brokersrv_hands_owns(void);
+/* BOP_HERMES_HANDS: one server-owned Hands client for the verified Hermes system app. The app label is display-only;
+ * payload parsing admits only windows/read, and all observations go through Hands' normal consent and policy. */
+#define BROKERHANDS_HERMES_BUS "@soryos.hermes"
+int  brokerhands_hermes_request(int conn, const char *app, int system, const char *payload, size_t len, char **out, uint32_t *out_len);
+void brokerhands_hermes_conn_closed(int conn);
 /* Event for the session's JS (privacy.js __lordBroker): kind, preformatted JSON (≤ 4 KiB). */
 void brokersrv_shell_event(const char *kind, const char *json);
 

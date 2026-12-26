@@ -24,6 +24,7 @@
 #define LLM_AGENT_CHAT_MESSAGES 6       /* the last three user/Alma exchanges, for an ongoing conversation */
 #define LLM_AGENT_CHAT_TEXT    1600     /* bytes of one clean, one-line chat message */
 #define LLM_AGENT_APPS        64        /* apps the launcher lists, given with the job */
+#define LLM_AGENT_APP_ID_MAX  128       /* hands.h HANDS_ID_MAX: built-in and typed launcher ids */
 #define LLM_AGENT_APP_NAME    96        /* bytes of an app's name */
 #define LLM_AGENT_GUIDE       12        /* lines of the apps' own notes given with the job */
 #define LLM_AGENT_GUIDE_LINE  400       /* bytes of one (a line names controls in the desktop's language) */

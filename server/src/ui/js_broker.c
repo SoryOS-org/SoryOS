@@ -904,6 +904,9 @@ void js_broker_register(JSContext *c, JSValue lord, const char *id) {
     add_obj(c, lord, "fs", fs_funcs, sizeof fs_funcs / sizeof fs_funcs[0]);
     add_obj(c, lord, "clipboard", clip_funcs, sizeof clip_funcs / sizeof clip_funcs[0]);
     add_obj(c, lord, "broker", broker_funcs, sizeof broker_funcs / sizeof broker_funcs[0]);
+    JSValue broker = JS_GetPropertyStr(c, lord, "broker");
+    js_brokerhands_register(c, broker, pkg_system, id);   /* only the signed system Hermes app */
+    JS_FreeValue(c, broker);
     add_obj(c, lord, "perms", perms_funcs, sizeof perms_funcs / sizeof perms_funcs[0]);
     add_obj(c, lord, "settings", settings_funcs, sizeof settings_funcs / sizeof settings_funcs[0]);
     add_obj(c, lord, "apps", apps_funcs, sizeof apps_funcs / sizeof apps_funcs[0]);

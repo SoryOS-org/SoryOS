@@ -1,0 +1,46 @@
+{
+  "id": "hermes-agent",
+  "version": "1.0.0",
+  "name": "Hermes Agent",
+  "description": "Assistant personnel intelligent pour SoryOS",
+  "size": [800, 600],
+  "dock": true,
+  "permissions": [],
+  "category": "Productivity",
+  "minSize": [640, 480],
+  "skills": [
+    {
+      "id": "chat",
+      "risk": "read",
+      "how": "Open_app hermes-agent, then type or speak your request. The assistant responds with text or voice. Use the conversation window to continue the dialogue.",
+      "say": {
+        "en": ["hermes", "assistant", "ask", "query"],
+        "fr": ["hermes", "assistant", "demander", "requête"],
+        "es": ["hermes", "asistente", "preguntar"],
+        "pt": ["hermes", "assistente", "perguntar"]
+      }
+    },
+    {
+      "id": "find",
+      "risk": "read",
+      "how": "Open_app hermes-agent, then describe what you're looking for (file, setting, app). The assistant helps locate it in the system.",
+      "say": {
+        "en": ["find", "search", "locate"],
+        "fr": ["trouver", "rechercher", "localiser"],
+        "es": ["encontrar", "buscar"],
+        "pt": ["encontrar", "pesquisar"]
+      }
+    },
+    {
+      "id": "context",
+      "risk": "read",
+      "how": "Open_app hermes-agent, then ask for the current context (open windows, focused app, system status). The assistant summarizes the visible state.",
+      "say": {
+        "en": ["context", "status", "what's happening"],
+        "fr": ["contexte", "statut", "quoi de neuf"],
+        "es": ["contexto", "estado"],
+        "pt": ["contexto", "status"]
+      }
+    }
+  ]
+}

@@ -698,7 +698,7 @@ int  hands_call(const char *bus, const HandsReq *r, char **out, uint8_t **png, s
 #define HANDS_ALMA_STEPS       12        /* steps for one order (sdk/almahandsmodel.js ALMA_STEPS_MAX) */
 #define HANDS_ALMA_ASKS        40        /* model jobs for one order */
 #define HANDS_ALMA_LINE        160       /* bytes of a text, a value or a query: what the approval prompt shows whole */
-#define HANDS_ALMA_APP_MAX     64
+#define HANDS_ALMA_APP_MAX     HANDS_ID_MAX
 #define HANDS_ALMA_ORDER_CHARS 1000      /* characters of the person's order */
 #define HANDS_ALMA_ORDER_BYTES 4000
 #define HANDS_ALMA_OUT_MAX     48000     /* bytes of a step's answer kept for the shell, which makes the short view of it the model reads (2400 characters) */

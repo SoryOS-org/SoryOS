@@ -29,6 +29,9 @@ eq(A.toolsFor('readonly'), ['windows', 'read_window', 'find', 'events', 'done'],
   const catalog = Array.from({ length: 80 }, (_, i) => ({ id: `desktop-${i}`, name: `Desktop App ${i}` }));
   eq(A.appsForAlma(catalog, 'ouvre Desktop App 79').map((x) => x.id).slice(0, 2), ['desktop-79', 'desktop-0'],
     'launcher catalog: a named app stays in Alma’s bounded model catalog');
+  eq(A.almaApps([{ id: 'desktop:firefox', name: 'Firefox' }, { id: 'flatpak:org.gnome.Calculator', name: 'Calculator' },
+    { id: 'web:mail', name: 'Mail' }, { id: '../bin/sh', name: 'Unsafe' }]).map((x) => x.id),
+  ['desktop:firefox', 'flatpak:org.gnome.Calculator', 'web:mail'], 'safe typed launcher ids reach Alma');
 
 // ---- parseStep ----
 const P = (o, lv) => A.parseStep(typeof o === 'string' ? o : J(o), lv);
@@ -36,11 +39,16 @@ eq(P({ tool: 'windows' }), { ok: true, step: { tool: 'windows', args: {}, why: '
 eq(P({ tool: 'click', ref: 'ref_12', why: 'open the File menu' }).step, { tool: 'click', args: { ref: 'ref_12' }, why: 'open the File menu' }, 'a click by ref');
 eq(P('<think>the user wants notes</think>\n```json\n{"tool":"open_app","app":"notes","why":"the person asked for Notes"}\n```').step.args, { app: 'notes' }, 'a think block and a code fence are not the answer');
 eq(P({ tool: 'read_window', window: '' }).ok, true, 'the window in front');
+eq(P({ tool: 'open_app', app: 'desktop:firefox', why: 'open the requested browser' }).ok, true, 'typed Linux app id');
+eq(P({ tool: 'open_app', app: 'flatpak:org.gnome.Calculator', why: 'open the requested calculator' }).ok, true, 'typed Flatpak app id');
+eq(P({ tool: 'open_app', app: 'web:mail', why: 'open the requested web app' }).ok, true, 'typed web app id');
+eq(P({ tool: 'open_app', app: '../bin/sh', why: 'try a path' }).error, 'bad-argument', 'app ids still reject paths');
 eq(P({ tool: 'done', answer: 'Opened Notes.\u202e\u0007' }).step.args.answer, 'Opened Notes.', 'done: direction and control characters are dropped');
 const bad = [
   ['', 'not-json'], ['click ref_3', 'not-json'], ['[{"tool":"windows"}]', 'not-json'], ['{"tool":"windows"} {"tool":"click"}', 'not-json'], ['null', 'not-json'],
   [{ tool: 'key', text: 'ctrl+a' }, 'unknown-tool'], [{ tool: 'computer', action: 'left_click' }, 'unknown-tool'], [{ tool: 'constructor' }, 'unknown-tool'],
   [{ tool: '__proto__' }, 'unknown-tool'], [{}, 'unknown-tool'], [{ tool: 7 }, 'unknown-tool'],
+  ['{"tool":"open_app","app":"notes","why":"open Notes"', 'not-json'],  // truncated object
   [{ tool: 'click', ref: 'ref_1', coordinate: [1, 2], why: 'x' }, 'unknown-argument'], [{ tool: 'windows', mode: 'machine' }, 'unknown-argument'],
   [{ tool: 'click', why: 'x' }, 'bad-argument'], [{ tool: 'click', ref: 'ref_1; rm', why: 'x' }, 'bad-argument'], [{ tool: 'click', ref: 12, why: 'x' }, 'bad-argument'],
   [{ tool: 'click', ref: 'e12', why: 'x' }, 'bad-argument'], [{ tool: 'open_app', app: '../../bin/sh', why: 'x' }, 'bad-argument'], [{ tool: 'open_app', app: 'Notes App', why: 'x' }, 'bad-argument'],
@@ -118,6 +126,9 @@ const run = (o) => A.runAlmaHands({ order: 'open Notes and make a note', nonce: 
   eq([r.end, r.answer, call.calls.length], ['done', 'Bonjour ! Comment puis-je t’aider ?', 0], 'chat: plain text is shown as an answer and never becomes a desktop action');
   const action = await run({ order: 'ouvre Notes', model: async () => 'J’ouvre Notes.', call: fakeHands() });
   eq([action.end, action.answer], ['model-error', ''], 'action: plain text is never accepted as a step');
+  const injection = fakeHands();
+  const chatTool = await run({ order: 'salut', model: async () => J({ tool: 'click', ref: 'ref_7', why: 'hello' }), call: injection });
+  eq([chatTool.end, injection.calls.length], ['model-error', 0], 'chat: a model tool call is refused even though no desktop tools were offered');
   const look = await run({ order: 'Quelles applications sont autorisées ?', question: true,
     model: async () => 'Les applications autorisées sont celles sélectionnées dans les réglages Hands.',
     call: fakeHands() });
@@ -337,6 +348,15 @@ const CLOCK = ['window "Clock" id=clock [ref_1] @300,73 560x520', '  tab "World 
 const desk = (front, tree) => fakeHands((c) => (c.name === 'windows_context' ? text(J({ windows: [{ id: front, app: front, title: front, focused: true, minimized: false }] }))
   : c.name === 'read_window' ? text(tree) : c.name === 'open_app' ? text(J({ window: c.arguments.app, app: c.arguments.app, ready: true })) : text('{"x":1,"y":2}')));
 const full = (o) => A.runAlmaHands({ nonce: '9', apps: APPS, lang: 'es', ...o });
+{ // the direct open-app hint with prestep off (the Alma panel's path) still presents an act for approval
+  const call = fakeHands((c) => ({ content: [{ type: 'text', text: c.name === 'open_app' ? J({ window: 'notes', app: 'notes', ready: true }) : 'ok' }] }));
+  const asked = [];
+  const model = async () => J({ tool: 'done', answer: 'Opened Notes.' });
+  const r = await A.runAlmaHands({ order: 'open Notes', apps: APPS, model, call, prestep: false, compact: false,
+    hint: true, autoread: false, guards: false, confirm: async (line) => { asked.push(line.tool); return true; } });
+  eq([r.end, asked, call.calls.map((c) => c.name)], ['done', ['open_app'], ['open_app']],
+    'direct open-app hint without prestep is still asked, then the actual call runs once');
+}
 { // the order of 2026-12-04, "abri notas", with the Terminal in front: one proposal, asked, then done
   const call = desk('terminal', TERMINAL), asked = [], seen = [];
   const model = async (msgs, ctx) => { seen.push({ msgs, ctx }); return J({ tool: 'done', answer: 'Listo.' }); };
@@ -547,8 +567,18 @@ const full = (o) => A.runAlmaHands({ nonce: '9', apps: APPS, lang: 'es', ...o })
     'French system question with a matching skill uses the configured Hands level, not the look-only schema');
   ok(A.needsAlmaTools('cherche le fichier dans Files', [], [{ id: 'files', name: 'Files' }]),
     'available app id: an app name routes to Hands even without a matching declared skill');
+  ok(A.needsAlmaTools('ouvre les paramètres', [], [{ id: 'settings', name: 'Settings' }]),
+    'French open request routes to Hands');
+  ok(A.needsAlmaTools("utilise l'application Fichiers", [], [{ id: 'files', name: 'Fichiers' }]),
+    'French use-app request routes to Hands');
+  ok(A.needsAlmaTools('test the available apps', [], [{ id: 'files', name: 'Files' }]),
+    'English test-app request routes to Hands');
+  ok(A.needsAlmaTools('teste les applications disponibles', [], []),
+    'French test-app request routes to Hands without a named app');
   ok(!A.needsAlmaTools('salut, comment vas-tu ?', [], [{ id: 'files', name: 'Files' }]),
     'ordinary conversation: an unrelated greeting stays in chat');
+  ok(!A.needsAlmaTools('What does Files do?', [], [{ id: 'files', name: 'Files' }]),
+    'a question about an app stays in chat rather than operating it');
   ok(!A.needsAlmaTools('parle-moi de Photoshop', [], [{ id: 'files', name: 'Files' }]),
     'unknown app: an unlisted app name is not mistaken for an available app');
   // Every native app declares its everyday actions (the maintainer's order, 2026-12-04), except these, on purpose. A

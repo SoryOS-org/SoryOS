@@ -21,6 +21,7 @@
 #include "hands/mcp.h"
 #include "ui/stoporigin.h"
 #include "sec/broker.h"
+#include "sec/broker_int.h"
 #include "sec/json.h"
 #include "ui/handsbus.h"
 #include "vault/dbus.h"
@@ -3602,8 +3603,9 @@ static void alma_client(void) {
         longt[160] = 0; longw[200] = 0;
         CHECK(!alma_step(&s, "type", "text", longt, NULL, NULL, longw), "exactly at the limits is taken");
     }
-    CHECK(alma_step(&s, "open_app", "app", "Notes", NULL, NULL, "w") && alma_step(&s, "open_app", "app", "../x", NULL, NULL, "w") && alma_step(&s, "open_app", "app", "/usr/bin/sh", NULL, NULL, "w") &&
-          alma_step(&s, "open_app", "app", "-x", NULL, NULL, "w") && alma_step(&s, "read_window", "window", "a b", NULL, NULL, NULL) && alma_step(&s, "read_window", "window", "a/b", NULL, NULL, NULL),
+    CHECK(!alma_step(&s, "open_app", "app", "Notes", NULL, NULL, "w") && !alma_step(&s, "open_app", "app", "desktop:firefox", NULL, NULL, "w") &&
+          !alma_step(&s, "open_app", "app", "flatpak:org.gnome.Calculator", NULL, NULL, "w") && alma_step(&s, "open_app", "app", "../x", NULL, NULL, "w") && alma_step(&s, "open_app", "app", "/usr/bin/sh", NULL, NULL, "w") &&
+          alma_step(&s, "read_window", "window", "a b", NULL, NULL, NULL) && alma_step(&s, "read_window", "window", "a/b", NULL, NULL, NULL),
           "an app or a window id outside its alphabet");
 
     /* ---- off, the switch, the person's own input ---- */
@@ -4483,6 +4485,64 @@ static void audit_trail(void) {
     snprintf(tgt_app, sizeof tgt_app, "%s", ""); tgt_role[0] = tgt_name[0] = tgt_label[0] = tgt_title[0] = 0;
 }
 
+static void hermes_broker(void) {
+    static const char bus[] = "@soryos.hermes";
+    static const char windows[] = "Hermes Agent\0windows";
+    static const char read_notes[] = "Hermes Agent\0read\0notes";
+    char *out = NULL;
+    uint32_t out_len = 0;
+
+    brokerhands_hermes_conn_closed(41);
+    hands_init(&host);
+    hands_motion(HANDS_MODE_MACHINE, 0);
+    hands_serve(0, NULL, 0);
+    int st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_DENIED && out && !strcmp(out, "off"), "Hermes broker: Hands off returns no desktop data");
+    free(out); out = NULL; out_len = 0;
+
+    hands_serve(1, NULL, 0);
+    st = brokerhands_hermes_request(41, "other", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_DENIED && !out && out_len == 0, "Hermes broker: another system app cannot claim this channel");
+    st = brokerhands_hermes_request(41, "hermes", 0, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_DENIED && !out && out_len == 0, "Hermes broker: a non-system caller is refused");
+    static const char unsupported[] = "Hermes Agent\0write";
+    st = brokerhands_hermes_request(41, "hermes", 1, unsupported, sizeof unsupported - 1, &out, &out_len);
+    CHECK(st == BST_ERROR && !out && out_len == 0, "Hermes broker: unsupported actions are rejected before consent");
+
+    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: first request only asks the person");
+    free(out); out = NULL; out_len = 0;
+    char *status = hands_status_json();
+    CHECK(status && strstr(status, "@soryos.hermes") && strstr(status, "Hermes Agent"), "Hermes broker: the pending grant is visible in Hands");
+    free(status);
+    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: no data while consent is pending");
+    free(out); out = NULL; out_len = 0;
+
+    hands_answer(bus, 1);
+    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_OK && out && out_len == strlen(out), "Hermes broker: approved window listing uses the Hands read path");
+    free(out); out = NULL; out_len = 0;
+    st = brokerhands_hermes_request(41, "hermes", 1, read_notes, sizeof read_notes - 1, &out, &out_len);
+    CHECK(st == BST_OK && out && strstr(out, "window"), "Hermes broker: approved window reads use the Hands policy (status=%d, out=%s)", st, out ? out : "NULL");
+    free(out); out = NULL; out_len = 0;
+    static const char bad_read[] = "Hermes Agent\0read\0../etc";
+    st = brokerhands_hermes_request(41, "hermes", 1, bad_read, sizeof bad_read - 1, &out, &out_len);
+    CHECK(st == BST_ERROR && !out, "Hermes broker: malformed window ids are rejected");
+    free(out); out = NULL; out_len = 0;
+
+    hands_stop("stop");
+    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: Stop requires a fresh Hands approval (status=%d, out=%s)", st, out ? out : "NULL");
+    free(out); out = NULL; out_len = 0;
+    hands_answer(bus, 1);
+    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    CHECK(st == BST_OK && out, "Hermes broker: fresh approval restores only the read-only channel (status=%d, out=%s)", st, out ? out : "NULL");
+    free(out);
+    brokerhands_hermes_conn_closed(41);
+    hands_serve(0, NULL, 0);
+}
+
 int main(void) {
     pure();
     motion();
@@ -4507,6 +4567,7 @@ int main(void) {
     /* what runs inside the agent's delivered input and inside a shell call made for it is the agent's whatever its origin */
     CHECK(move_delivering, "an agent's move is delivered as the agent's (hands_delivering)");
     CHECK(shell_delivering, "a shell call made for the agent (resolve, set_value…) runs as the agent's, even a shell timer's origin refused");
+    hermes_broker();
     printf("hands-test: %d passed, %d failed\n", passes, fails);
     return fails ? 1 : 0;
 }

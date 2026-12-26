@@ -383,6 +383,7 @@ static void drop(AppConn *a) {
     brokermail_conn_closed((int)(a - apps));
     brokerspell_conn_closed((int)(a - apps));
     brokervoice_conn_closed((int)(a - apps));
+    brokerhands_hermes_conn_closed((int)(a - apps));
     /* its open prompts and pickers die with it: their fd may be reused by another app */
     for (int i = 0; i < MAX_PENDING; i++) {
         if (pend[i].used && pend[i].fd == a->fd) pend[i].used = 0;
@@ -746,6 +747,14 @@ static void handle(AppConn *a, BrokerHdr *h, char *payload, int *fds, int nfds) 
         if (r == HANDSAPP_OK) send_reply(fd, h->reqid, BST_OK, "on", 2);
         else if (r == HANDSAPP_OFF) send_reply(fd, h->reqid, BST_OK, "off", 3);
         else send_reply(fd, h->reqid, r == HANDSAPP_LIMITED ? BST_ERROR : BST_DENIED, NULL, 0);
+        break;
+    }
+    case BOP_HERMES_HANDS: {
+        char *out = NULL;
+        uint32_t out_len = 0;
+        int status = brokerhands_hermes_request((int)(a - apps), a->id, a->sys, payload, h->len, &out, &out_len);
+        send_reply(fd, h->reqid, status, out, out_len);
+        free(out);
         break;
     }
     case BOP_HANDS_MARKS: {

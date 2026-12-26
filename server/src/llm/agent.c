@@ -89,11 +89,11 @@ const char *llm_agent_system(int acts) {
 static int line_ok(const char *s, size_t max);
 /* one object per tool: its word as a constant, exactly its arguments, nothing else */
 #define OBJ(props, req) "{\"type\":\"object\",\"properties\":{" props "},\"required\":[" req "],\"additionalProperties\":false}"
-#define TOOL(w) "\"tool\":{\"const\":\"" w "\"}"
+#define TOOL(w) "\"tool\":{\"enum\":[\"" w "\"]}"
 #define WIN "\"window\":{\"type\":\"string\",\"maxLength\":128}"
 #define LINE(k) "\"" k "\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":160}"
 #define REF "\"ref\":{\"type\":\"string\",\"pattern\":\"^ref_[0-9]{1,6}$\"}"
-#define APP "\"app\":{\"type\":\"string\",\"pattern\":\"^[a-z0-9][a-z0-9-]{0,63}$\"}"
+#define APP "\"app\":{\"type\":\"string\",\"pattern\":\"^[A-Za-z0-9._:#@+-]{1,128}$\"}"
 #define WHY "\"why\":{\"type\":\"string\",\"minLength\":1,\"maxLength\":200}"
 #define S_LOOKS \
     OBJ(TOOL("windows"), "\"tool\"") "," \
@@ -236,8 +236,11 @@ static void put_msg(Buf *b, const char *role, const char *content) {
 /* ---- the context of a job: the desktop's language, the apps the launcher lists, the apps' own notes ---- */
 static int app_id_ok(const char *s) {
     size_t n = s ? strlen(s) : 0;
-    if (!n || n > 64 || s[0] == '-') return 0;
-    for (size_t i = 0; i < n; i++) if (!((s[i] >= 'a' && s[i] <= 'z') || (s[i] >= '0' && s[i] <= '9') || s[i] == '-')) return 0;
+    if (!n || n > LLM_AGENT_APP_ID_MAX) return 0;
+    for (size_t i = 0; i < n; i++) {
+        char c = s[i];
+        if (!((c >= 'a' && c <= 'z') || (c >= 'A' && c <= 'Z') || (c >= '0' && c <= '9') || strchr("._:#@+-", c))) return 0;
+    }
     return 1;
 }
 int llm_agent_ctx_ok(const LlmAgentCtx *c) {

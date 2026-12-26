@@ -491,7 +491,7 @@ static JSValue f_alma_ask(JSContext *c, JSValueConst t, int argc, JSValueConst *
                 if (pass) { gline[i] = alma_str(c, e, LLM_AGENT_GUIDE_LINE); if (!gline[i]) bad = 1; else ctx.nguide = i + 1; }
                 else {
                     JSValue vi = JS_GetPropertyStr(c, e, "id"), vn = JS_GetPropertyStr(c, e, "name");
-                    aid[i] = alma_str(c, vi, 64);
+                    aid[i] = alma_str(c, vi, LLM_AGENT_APP_ID_MAX);
                     aname[i] = alma_str(c, vn, LLM_AGENT_APP_NAME);
                     JS_FreeValue(c, vi); JS_FreeValue(c, vn);
                     if (!aid[i] || !aname[i]) bad = 1; else { apps[i].id = aid[i]; apps[i].name = aname[i]; ctx.napps = i + 1; }
@@ -589,8 +589,8 @@ static JSValue f_alma_step(JSContext *c, JSValueConst t, int argc, JSValueConst 
             js_free(c, tab);
         }
     } else if (!JS_IsUndefined(argv[1]) && !JS_IsNull(argv[1])) bad = 1;
-    /* (2026-12-04) the fourth argument, the order's text: given with a look, it opens the order (hands_alma_begin: the
-     * person's own fresh input, as almaAsk's) so the loop can look before it asks the model anything. Never with an act. */
+    /* (2026-12-04) the fourth argument opens the person's order before its first step. This is normally a look; an
+     * explicit open_app hint can be the first step too, and must open the order before its approval card is prepared. */
     char *order = argc > 3 && JS_IsString(argv[3]) ? alma_str(c, argv[3], LLM_AGENT_ORDER_BYTES) : NULL;
     if (argc > 3 && !JS_IsUndefined(argv[3]) && !JS_IsNull(argv[3]) && !order) bad = 1;
     HandsAlmaStep s;
@@ -598,7 +598,7 @@ static JSValue f_alma_step(JSContext *c, JSValueConst t, int argc, JSValueConst 
     if (bad || hands_alma_parse(tool, (const char *const *)keys, (const char *const *)vals, n, why, &s)) out = alma_no(c, HANDS_E_ARGS, 0, NULL);
     else {
         int id = 0, w = 0, rc = HANDS_OK;
-        if (order) rc = hands_call_risk(hands_alma_tool_call(s.tool)) == HANDS_R_READ ? hands_alma_begin(order, strlen(order), &w) : HANDS_E_ARGS;
+        if (order) rc = hands_alma_begin(order, strlen(order), &w);
         if (!rc) rc = hands_alma_step(&s, &id, &w);
         out = rc ? alma_no(c, rc, w, NULL) : alma_yes(c, id);
     }

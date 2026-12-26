@@ -1388,6 +1388,16 @@ windows only). A third-party `.lpk` app and a Linux or Flatpak app give no tree.
 itself between `resolve` and the press (a timer) is caught only by the hit test and the marked boxes, as a click by
 coordinate is.
 
+### The Hermes system-app broker (initial read-only scope)
+
+`BOP_HERMES_HANDS` is a separate SoryOS broker operation, not access to `org.lordos.Hands1` or the persistent Hands token. Lord-server accepts it only on a system-app connection whose server-known id is exactly `hermes`; a home-installed app or another system app is refused. The connection's localized label is presentation only and never selects a permission kind or ceiling.
+
+The closed wire vocabulary is `<label>\0windows` or `<label>\0read\0<window-id>`. The server creates one internal, tokenless Hands client for that broker connection, with kind `other`, and asks the person through the ordinary Hands prompt. Until approval the broker returns `BST_PENDING` with `asking` and no desktop data. After approval, each request goes through `hands_call`: the existing level ceiling, app allowlist, active-user checks, protected-node exclusions, rate limits and audit trail still apply. Window reads are fixed to interactive controls and depth 30. The endpoint has no write, pointer, keyboard, screenshot, event, app-launch, file, shell or network operation.
+
+The app-side JavaScript bridge is `lord.broker.hermesHands(label, "windows")` or `lord.broker.hermesHands(label, "read", windowId)`. It is registered only in a system-app context with the exact server-known id `hermes`; neither a home-installed Hermes package nor another system app receives the method. It returns `{status: "ok", data: <Hands JSON text>}`, `{status: "pending", reason: "asking"}`, `{status: "denied", reason: ...}` or `{status: "error", reason: ...}`. There is no generic opcode or arbitrary-payload call. The label should be localized by the app, but remains presentation data only.
+
+Stop, lock, turning Hands off and connection loss do not preserve an active grant. If a stopped client retries, lord-server discards it and asks for fresh consent; dropping the verified system-app connection calls `hands_gone`. The future Hermes app must keep its worker behind a private, closed IPC protocol and must not pass it the app's broker descriptor or this JS bridge. The OS endpoint and restricted JS bridge are implemented, but no Hermes app or worker is wired to them yet; this is not a claim that the full Hermes integration or the overall same-user threat model is complete.
+
 ## App events
 
 An app tells Hands' events bus what happened in it, so an agent reads "the sync finished" or "3 messages moved to the
@@ -1654,7 +1664,7 @@ a step is exactly one existing Hands call:
 | `click` | `ref` (one lord-server gave) | `Pointer`, a left click by ref | write |
 | `type` | `text` (one line, at most 160 bytes) | `Type` | write |
 | `set_value` | `ref`, `value` (one line, at most 160 bytes) | `SetValue` | write |
-| `open_app` | `app` (an id) | `OpenApp` | write |
+| `open_app` | `app` (a launcher id, including typed ids such as `desktop:firefox`, `flatpak:org.gnome.Calculator` or `web:mail`) | `OpenApp` | write |
 | `done` | `answer`, or (2026-12-04) `ask` in its place: one clean line, at most 200 characters | none: ends the order (with `ask`: as `asked`, "An order that lacks a detail") | — |
 
 No coordinates, no keys or chords, no paste, no paths, no screenshot, no closing a window, no handoff, nothing that
@@ -1668,8 +1678,10 @@ Everything else of the request is fixed in C: the system text; at most four earl
 returned is fenced as data between `<<<DATA nonce` and `>>> nonce` (a nonce per job, the closing mark broken inside
 the text, the newest result cut at 2,400 characters and older ones at 900 so the request fits the engine's context) and
 a refusal is one closed line (`refused: <word>`, `invalid: <word>`); and the answer held to the tools' JSON schema
-(without the acting tools when Alma's level is `readonly`). It runs in the same sandboxed engine as every other job;
-nothing goes online. Thinking is off twice (the engine's `--reasoning off` and the request's `enable_thinking: false`):
+(without the acting tools when Alma's level is `readonly`). A local model runs in the sandboxed engine used by the
+other local jobs. A cloud model instead sends this request over HTTPS to its selected, fixed provider endpoint; its API
+key stays in the native settings keyring and does not pass through JavaScript or logs. Thinking is off twice for the
+local engine (`--reasoning off` and the request's `enable_thinking: false`):
 with the real model no answer carried a `<think>` block, and the reader drops one if it ever comes.
 
 **The fixed text** (rewritten on 2026-12-04, measured) says what each tool is for, that `open_app` is the only way to
@@ -1685,10 +1697,14 @@ asks for", "Done.", "There is no app with that name on this computer.", "I canno
 | Field | What it is | Where it goes |
 |---|---|---|
 | `lang` | the desktop's locale code | the text names the language (a closed table of the 35 locales; any other: "the language of the person's order") |
-| `apps` | the launcher's apps, `{ id, name }`, at most 64 | listed after the fixed text; **the schema holds `open_app` to those ids** |
+| `apps` | the launcher's apps, `{ id, name }`, at most 64 | listed after the fixed text; **the schema holds `open_app` to those ids**, including typed launcher ids |
 | `guide` | at most 12 one-line notes from the apps' declared skills ("App skills") | after the order, at the end of the request |
 | `examples` | the examples' five sentences in the desktop's language (the fifth, since 2026-12-04, the question of the "set an alarm" example; `hands.alma.ex.*`, LordOS's own translations; one clean line each, no quote, brace or backslash) | in the examples: a model answers in the language its examples are in |
 | `fresh` | the newest result already shows the window in front as it is | `windows`, `read_window` and `events` are not offered for this answer |
+
+The tool discriminator is encoded as a one-value JSON Schema `enum`, not `const`: Gemini's OpenAI-compatible endpoint
+accepted `const` but returned `null` for the tool name. The equivalent `enum` produced a valid `done` response. Local
+and cloud models receive the same schema.
 | `look` | the order is a question (the shell's reading of it) | no acting tool is named or offered for this job, whatever Alma's level: it can only lower |
 
 With a context the schema also **holds `click` and `set_value` to the refs found in the kept results** (none: those
@@ -1718,9 +1734,15 @@ before: nothing runs that was not asked, and no tool was added.
 - **The window again after every act** (one more look): a tab selected, a switch on, a result. The model is told
   what was done so far for the order, as facts the loop knows ("pressed the tab “Alarms”"), and then what the window
   shows. Without this a small model does not stop: it presses the same thing again.
+- **Routing is for actions, not every app mention.** Explicit desktop commands (including use/test/check requests in
+  English and French), a matching app skill phrase, and screen questions go through Hands. A plain conversation or a
+  question merely about an app stays in chat. In chat, both the native schema and the JavaScript parser allow only
+  `done`; a model that returns a desktop tool anyway is refused.
 - **A hint, never a way around the card.** An order that plainly names an installed app after "open" (`openHint`:
   open, launch, start, abrí, abre, abrir, iniciá… in English, Spanish and Portuguese, with or without an article, alone
-  or followed by "and …") becomes the first proposal by itself, `open_app` with LordOS's own sentence as its reason
+  or followed by "and …") becomes the first proposal by itself, `open_app` with SoryOS's own sentence as its reason.
+  If that proposal is the first native step, it opens the order before Hands builds the approval card; the model need
+  not be queried first just to initialize the order.
   ("You asked to open Notes"). It is **asked on the card and recorded like any act**; a Skip is a no. When the order
   was nothing else, the model is told so and its controls are not put before it. "Open X" where no app is X is said to
   the model as a fact, and nothing is proposed.
@@ -1802,9 +1824,10 @@ for 30 apps: `guideFor` takes the skills the order asks for in somebody's words,
 3 apps and 8 lines), and letting the guard accept `open_app` for an app the order asks for without naming
 ("how much is 12 times 8"). Only system apps' skills are read (the manifests LordOS is verified with).
 
-Skills are guidance, not an app permission list and not the only route to an app. If an order names an available app by
-its current localized name or id, Alma routes it through Hands even when that app has no matching skill. The model can
-then open it, read its real accessibility tree, and use the same bounded Hands steps as for a skill-backed app. The
+Skills are guidance, not an app permission list and not the only route to an app. Explicit action requests route through
+Hands even when that app has no matching skill. The model can then open it, read its real accessibility tree, and use
+the same bounded Hands steps as for a skill-backed app. Merely mentioning the app in ordinary conversation does not
+expose desktop tools. The
 person's Settings → AI → Hands app allowlist is applied before the app catalog and skill lines are sent to Alma; it
 uses the launcher's available app IDs, including installed desktop apps. The model context is capped at 64 apps, with
 an app named in the order placed first so that this bound does not hide the requested target. The server independently

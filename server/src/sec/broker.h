@@ -93,6 +93,11 @@ enum BrokerOp {
                          * "paste\0h" | "check\0h\0rule" | "caps" | "usable" | "use\0verb\0fields\0rid\0json" (+ files): the one
                          * use of the fields named, through the CLOSED table of secret/secuse_app.c. Events come back as
                          * "secret" {h, what, chars, caps}. See sec/brokersecret.c, docs/TEXT-INPUT-SECRET.md */
+    BOP_HERMES_HANDS = 57, /* (system app id `hermes` only) payload `<localized label>\0windows` or
+                            * `<label>\0read\0<window-id>`. Runs read-only Windows/ReadWindow through the normal Hands
+                            * consent, ceiling, gates and audit. BST_PENDING + "asking" means consent is still pending;
+                            * retry after the person answers. The label is presentation only: it never selects a kind,
+                            * level, token or identity. No D-Bus Hands token, input action, screenshot or shell is exposed. */
     BOP_EVENT = 100,    /* server → app, unrequested (reqid 0): payload "type\0json" */
 };
 

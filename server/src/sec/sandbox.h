@@ -90,6 +90,12 @@ typedef struct {
  * can't be applied, the process exits (fails closed). kcmp, if requested in extra_syscalls,
  * only works for comparing fds of the process itself (pid1 == pid2 == getpid()). */
 int sandbox_apply_helper(const SandboxHelperCfg *cfg);
+/* The closed worker variant: no network, extra syscalls, devices, ioctl classes or list-only paths;
+ * requires no_new_privs, a capability drop, Landlock filesystem rules and seccomp, and exits if any
+ * required protection cannot be installed. It may use only the declared read-only paths/directory fds,
+ * declared writable directory fds, and already-open IPC fds. The caller still chooses those filesystem grants,
+ * the environment, and which fds survive; it must close all unapproved inherited descriptors. */
+int sandbox_apply_helper_strict(const SandboxHelperCfg *cfg);
 
 /* In a child right before execve of a system program that reads a server's bytes or a secret: only the system's folders,
  * read-only, nothing to write but /dev/null; network 0 also means no TCP. Best effort on a kernel with no Landlock. */

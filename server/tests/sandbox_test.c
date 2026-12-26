@@ -5,7 +5,9 @@
  *   build/sandbox-test net      app profile, with network permission
  *   build/sandbox-test helper   helper profile (lord-media, lord-doc): no new sockets, no
  *                               connect/bind, no exec, threads only, clone3 → ENOSYS, TSYNC,
- *                               folders by fd (rw_dir_fds) and kcmp only against itself */
+ *                               folders by fd (rw_dir_fds) and kcmp only against itself
+ *   build/sandbox-test hermes   strict offline worker profile: fail-closed Landlock, no
+ *                               session bus, no network or child process, one inherited broker fd */
 #include "sec/sandbox.h"
 
 #include <errno.h>
@@ -210,6 +212,137 @@ static int helper_net_mode(void) {
     return 0;
 }
 
+static int test_path(char *out, size_t cap, const char *base, const char *suffix) {
+    size_t a = strlen(base), b = strlen(suffix);
+    if (a >= cap || b >= cap - a) return -1;
+    memcpy(out, base, a);
+    memcpy(out + a, suffix, b + 1);
+    return 0;
+}
+
+static void hermes_test_cleanup(const char *root, const char *home, const char *token) {
+    char p[512];
+    static const char *dirs[] = { "/.local/state/lordos/hands", "/.local/state/lordos", "/.local/state", "/.local" };
+    if (token) unlink(token);
+    if (home) {
+        for (size_t i = 0; i < sizeof dirs / sizeof dirs[0]; i++)
+            if (!test_path(p, sizeof p, home, dirs[i])) rmdir(p);
+        rmdir(home);
+    }
+    if (root) rmdir(root);
+}
+
+static int hermes_bridge_child(int fd) {
+    const char request[] = "hands.windows";
+    char req[32];
+    ssize_t n = read(fd, req, sizeof req);
+    if (n != (ssize_t)(sizeof request - 1) || memcmp(req, request, sizeof request - 1)) _exit(21);
+    if (write(fd, "[]", 2) != 2) _exit(22);
+    _exit(0);
+}
+
+static int hermes_network_profile_rejected(void) {
+    pid_t pid = fork();
+    if (pid == 0) {
+        SandboxHelperCfg cfg = { .network = 1 };
+        sandbox_apply_helper_strict(&cfg);
+        _exit(0);
+    }
+    int status = 0;
+    pid_t waited = pid > 0 ? waitpid(pid, &status, 0) : -1;
+    int rejected = waited == pid && WIFEXITED(status) && WEXITSTATUS(status) == 70;
+    OK(rejected, "strict worker refuses unrestricted network access");
+    return rejected ? 0 : 1;
+}
+
+static int hermes_worker_mode(void) {
+    const char *tmp = getenv("TMPDIR");
+    char root[512], h[512] = {0}, p[512], token[512] = {0};
+    int rn = snprintf(root, sizeof root, "%s/soryos-hermes-boundary-XXXXXX", tmp && tmp[0] == '/' ? tmp : "/tmp");
+    if (rn < 0 || (size_t)rn >= sizeof root || !mkdtemp(root)) { perror("mkdtemp"); return 1; }
+    if (test_path(h, sizeof h, root, "/home") || mkdir(h, 0700) ||
+        test_path(p, sizeof p, h, "/.local") || mkdir(p, 0700) ||
+        test_path(p, sizeof p, h, "/.local/state") || mkdir(p, 0700) ||
+        test_path(p, sizeof p, h, "/.local/state/lordos") || mkdir(p, 0700) ||
+        test_path(p, sizeof p, h, "/.local/state/lordos/hands") || mkdir(p, 0700) ||
+        test_path(token, sizeof token, h, "/.local/state/lordos/hands/grant")) {
+        hermes_test_cleanup(root, h[0] ? h : NULL, token[0] ? token : NULL);
+        return 1;
+    }
+    int tf = open(token, O_CREAT | O_WRONLY | O_CLOEXEC, 0600);
+    if (tf < 0 || write(tf, "test-only-dummy", 15) != 15) {
+        if (tf >= 0) close(tf);
+        hermes_test_cleanup(root, h, token);
+        return 1;
+    }
+    close(tf);
+
+    int broker[2] = {-1, -1}, session[2] = {-1, -1};
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, broker) ||
+        socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, session)) {
+        if (broker[0] >= 0) close(broker[0]);
+        if (broker[1] >= 0) close(broker[1]);
+        if (session[0] >= 0) close(session[0]);
+        if (session[1] >= 0) close(session[1]);
+        hermes_test_cleanup(root, h, token);
+        return 1;
+    }
+    pid_t bridge = fork();
+    if (bridge == 0) {
+        close(broker[1]); close(session[0]); close(session[1]);
+        hermes_bridge_child(broker[0]);
+    }
+    if (bridge < 0) {
+        close(broker[0]); close(broker[1]); close(session[0]); close(session[1]);
+        hermes_test_cleanup(root, h, token);
+        return 1;
+    }
+    pid_t worker = fork();
+    if (worker == 0) {
+        close(broker[0]);
+        int worker_fd = broker[1], session_fd = session[0];
+        for (int fd = 3; fd < 256; fd++) if (fd != worker_fd) close(fd);
+        clearenv();
+        setenv("HOME", h, 1);
+        errno = 0;
+        OK(fcntl(session_fd, F_GETFD) < 0 && errno == EBADF, "worker inherited no mock session-bus descriptor");
+        SandboxHelperCfg cfg = { .mem_max_mb = 128 };
+        int mask = sandbox_apply_helper_strict(&cfg);
+        OK(mask & SB_LANDLOCK_FS, "strict worker has Landlock filesystem rules");
+        OK((mask & (SB_NOPRIV | SB_NOCAPS)) == (SB_NOPRIV | SB_NOCAPS), "worker has no_new_privs and no capabilities");
+        OK(getenv("DBUS_SESSION_BUS_ADDRESS") == NULL && getenv("XDG_RUNTIME_DIR") == NULL && getenv("WAYLAND_DISPLAY") == NULL,
+           "worker has no session bus or Wayland environment");
+        int fd = open(token, O_RDONLY);
+        OK(fd < 0, "worker cannot read the dummy Hands grant (%s)", strerror(errno));
+        if (fd >= 0) close(fd);
+        OK(socket(AF_UNIX, SOCK_STREAM, 0) < 0, "worker cannot open a new Unix socket (%s)", strerror(errno));
+        OK(socket(AF_INET, SOCK_STREAM, 0) < 0, "worker cannot open a network socket (%s)", strerror(errno));
+        char *const av[] = { (char *)"/bin/true", NULL };
+        OK(execve("/bin/true", av, NULL) < 0, "worker cannot execute a child program (%s)", strerror(errno));
+        pid_t child = fork();
+        if (child == 0) _exit(0);
+        OK(child < 0, "worker cannot fork another process (%s)", strerror(errno));
+        const char request[] = "hands.windows";
+        char reply[8] = {0};
+        ssize_t sent = write(worker_fd, request, sizeof request - 1);
+        ssize_t got = read(worker_fd, reply, sizeof reply);
+        OK(sent == (ssize_t)(sizeof request - 1) && got == 2 && !memcmp(reply, "[]", 2),
+           "probe exchanges a mock read-only request over its inherited broker channel");
+        fflush(stdout);
+        _exit(fails ? 1 : 0);
+    }
+    close(broker[0]); close(broker[1]); close(session[0]); close(session[1]);
+    int ws = 0, bs = 0;
+    pid_t waited_worker = worker > 0 ? waitpid(worker, &ws, 0) : -1;
+    pid_t waited_bridge = bridge > 0 ? waitpid(bridge, &bs, 0) : -1;
+    int ok = worker > 0 && bridge > 0 && waited_worker == worker && waited_bridge == bridge &&
+             WIFEXITED(ws) && WEXITSTATUS(ws) == 0 && WIFEXITED(bs) && WEXITSTATUS(bs) == 0;
+    OK(ok, "confined probe worker and mock read-only bridge completed");
+    hermes_test_cleanup(root, h, token);
+    int network_ok = hermes_network_profile_rejected() == 0;
+    return ok && network_ok ? 0 : 1;
+}
+
 int main(int argc, char **argv) {
     home = getenv("HOME");
     const char *mode = argc > 1 ? argv[1] : "";
@@ -223,6 +356,7 @@ int main(int argc, char **argv) {
     }
     if (!strcmp(mode, "helper")) helper_mode();
     else if (!strcmp(mode, "helper-net")) helper_net_mode();
+    else if (!strcmp(mode, "hermes")) { if (hermes_worker_mode()) fails++; }
     else app_mode(!strcmp(mode, "net"));
     printf("sandbox-test %s: %d/%d passed\n", mode[0] ? mode : "app", checks - fails, checks);
     return fails ? 1 : 0;

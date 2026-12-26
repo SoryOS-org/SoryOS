@@ -213,6 +213,10 @@ reported in the log and the sandbox goes on without that part; the app starts an
 
 A packaged app's companion has a sandbox of its own, `sandbox_exec_companion`, which unlike this one fails closed as a whole: [PACKAGED-APPS.md](PACKAGED-APPS.md).
 
+`sandbox_apply_helper_strict` is a stricter offline worker profile: it requires Landlock filesystem rules, `no_new_privs`, a capability drop and seccomp; it refuses network access, extra syscalls, devices, ioctl grants and list-only paths. The caller still selects the read-only and writable directories, so it must pass only the worker's package and private data directories, construct a minimal environment and close every unapproved inherited descriptor before applying the profile. Already-open IPC descriptors can still be used, while the worker cannot open a session bus, Wayland socket or another Unix socket, and cannot fork or exec. The profile keeps the helper's existing cgroup/RLIMIT fallback; a production launcher that requires a dedicated cgroup must establish and verify it separately.
+
+`server/build/sandbox-test hermes` exercises this profile with a temporary dummy Hands grant and a mock read-only broker. It proves the confinement and inherited-channel behavior only; it does **not** exercise the real Hands server or run the Hermes Agent runtime. The SoryOS read-only Hands broker is implemented as `BOP_HERMES_HANDS` (see [HANDS.md](HANDS.md)), with a typed JS bridge registered only for the verified system app id `hermes` as `lord.broker.hermesHands`. No Hermes app or worker is wired to it yet. The helper profile is not a completed Hermes integration. It also has no provider-network access; network egress needs a separately scoped design.
+
 ### The malicious app test (`tests/lpk-evil`, in its own process)
 
 The app declares **zero** permissions and tries everything when it opens. Session log (VM 122,

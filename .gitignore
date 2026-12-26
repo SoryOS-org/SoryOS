@@ -34,3 +34,4 @@ third_party/audiocpp
 third_party/ncnn/
 third_party/whispercpp/
 themes/*/theme.bundle.js.map
+artifacts/

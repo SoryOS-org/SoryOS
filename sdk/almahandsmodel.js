@@ -97,7 +97,7 @@ const lineOk = (s, max) => typeof s === 'string' && s.length > 0 && !BAD_CHARS.t
 const KINDS = {
   ref: (v) => typeof v === 'string' && /^ref_[0-9]{1,6}$/.test(v),
   window: (v) => typeof v === 'string' && /^[A-Za-z0-9._:#@+-]{0,128}$/.test(v),      // '' is the window in front
-  app: (v) => typeof v === 'string' && /^[a-z0-9][a-z0-9-]{0,63}$/.test(v),
+  app: (v) => typeof v === 'string' && /^[A-Za-z0-9._:#@+-]{1,128}$/.test(v),
   line: (v) => lineOk(v, ALMA_TEXT_MAX),
   answer: (v) => typeof v === 'string' && v.length <= ALMA_ANSWER_MAX,
   // a question: one clean line (llm/agent.c llm_agent_asks reads the same shape for the audit trail)
@@ -598,30 +598,24 @@ export const isQuestion = (order) => {
 };
 // A normal conversation is always sent to the selected model, but desktop tools are only offered for an explicit
 // computer action, a screen question, or a declared app skill that matched this order.
-const ACTION_VERB = '(?:open|launch|start|close|quit|minimi[sz]e|maximi[sz]e|click|tap|press|type|enter|set|toggle|enable|disable|ouvre|ouvrir|lance|lancer|demarre|demarrer|execute|executer|ferme|fermer|reduis|reduire|agrandis|agrandir|clique|cliquer|appuie|appuyer|tape|taper|ecris|ecrire|regle|regler|active|activer|desactive|desactiver|affiche|afficher|lis|lire|cherche|chercher|abre|abrir|cierra|cerrar|escribe|fechar|escrever)';
+const ACTION_VERB = '(?:open|launch|start|close|quit|minimi[sz]e|maximi[sz]e|click|tap|press|type|enter|set|toggle|enable|disable|use|uses|using|test|tests|testing|check|checks|checking|verify|verifies|inspect|consult|write|search|find|read|show|ouvre|ouvrir|lance|lancer|demarre|demarrer|execute|executer|utilise|utiliser|utilisez|utilisons|teste|tester|testez|testons|verifie|verifier|verifiez|verifions|consulte|consulter|consultez|consultons|ferme|fermer|reduis|reduire|agrandis|agrandir|clique|cliquer|appuie|appuyer|tape|taper|ecris|ecrire|escribi|escribilo|escribir|escribe|escriba|busca|buscar|muestra|mostrar|mostrame|pon|pone|poner|avisame|regle|regler|active|activer|desactive|desactiver|affiche|afficher|lis|lire|cherche|chercher|abre|abrir|cierra|cerrar|fechar|escrever)';
 const DESKTOP_COMMAND = new RegExp(`^(?:(?:please|por favor|porfa|s'il vous plait)\\s+)*(?:${ACTION_VERB})\\b`);
 const DESKTOP_REQUEST = new RegExp(`^(?:(?:can|could|would) you|will you|please|peux[- ]tu|pourrais[- ]tu|peux[- ]tu|est[- ]ce que tu peux|je veux que tu|tu peux|por favor)\\s+(?:please\\s+)?(?:${ACTION_VERB})\\b`);
 const SCREEN_ASK = /\b(?:screen|display|window|windows|desktop|monitor|fenetre|fenetres|ecran|bureau|moniteur)\b/u;
-function mentionsAvailableApp(order, apps) {
-  const text = ` ${foldText(order).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
-  if (!text.trim()) return false;
-  return (Array.isArray(apps) ? apps : []).some((app) => {
-    if (!app) return false;
-    return [app.id, app.name].some((value) => {
-      if (typeof value !== 'string' || !value.trim()) return false;
-      const name = foldText(value).replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-      return !!name && text.includes(` ${name} `);
-    });
-  });
+function matchesAppWords(order, apps) {
+  const o = ` ${foldText(order).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+  return (Array.isArray(apps) ? apps : []).some((app) => typeof (app && app.words) === 'string' &&
+    app.words.split('|').some((phrase) => {
+      const p = ` ${foldText(phrase).replace(/[^\p{L}\p{N}]+/gu, ' ').trim()} `;
+      return p.trim() && o.includes(p);
+    }));
 }
 export function needsAlmaTools(order, guide = [], apps = []) {
   const o = foldText(order);
   if (/^(?:how to|how do i|how can i|comment faire pour|comment puis[- ]je|comment (?:ouvrir|fermer|cliquer|activer|desactiver|lancer|regler|ecrire|lire))\b/.test(o)) return false;
   if (Array.isArray(guide) && guide.length) return true;
   if (openHint(order, apps)) return true;
-  // A request that names an available app still belongs to Hands even when that app has no skill declaration or the
-  // user's wording is not in its skill phrases. The model can then inspect that app's real, allowlisted UI tree.
-  if (mentionsAvailableApp(order, apps)) return true;
+  if (matchesAppWords(order, apps)) return true;
   if (DESKTOP_COMMAND.test(o) || DESKTOP_REQUEST.test(o)) return true;
   return isQuestion(order) && SCREEN_ASK.test(o);
 }
@@ -737,7 +731,7 @@ export async function runAlmaHands({ order, level = ALMA_LEVEL, model, call, con
   let asks = question && isQuestion(order) && !skillNotes.length;
   const whole = openHint(order, appList);
   const ctxOf = () => {
-    const chat = !needsAlmaTools(order, asks ? [] : notes, appList);
+    const chat = !needsAlmaTools(order, asks ? [] : notes, apps);
     return { lang: typeof lang === 'string' ? lang : '', apps: appList,
       guide: chat ? notes.slice(0, 12) : asks ? [] : notes.slice(0, 12), chat, fresh,
       ...(exs ? { examples: exs } : {}), ...(asks ? { look: true } : {}) };
@@ -818,7 +812,10 @@ export async function runAlmaHands({ order, level = ALMA_LEVEL, model, call, con
       try { text = await model(messagesFor(order, turns, nonce, asks ? 'readonly' : lv, ctx), { order: String(order).slice(0, ALMA_ORDER_MAX), turns: turns.slice(-ALMA_KEEP), extra: ctx }); }
       catch (e) { return end(stopped() ? 'stopped' : askEnd(e && (e.code || e.message))); }
       if (stopped()) return end('stopped');
-      let p = parseStep(text, asks ? 'readonly' : lv);
+      let p = parseStep(text, asks || ctx.chat ? 'readonly' : lv);
+      // The native conversation schema contains only `done`. Refuse every desktop tool here too,
+      // even if a local/cloud model returns a tool call that its schema should have excluded.
+      if (ctx.chat && p.ok && p.step.tool !== 'done') p = { ok: false, error: 'not-allowed' };
       // Cloud providers sometimes honor the conversational/read-only prompt but return plain prose
       // instead of the requested JSON envelope. Chat and look-only requests have no acting tools,
       // so accept prose as their final answer; action requests remain strict and can never turn prose into an act.

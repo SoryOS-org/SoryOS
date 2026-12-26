@@ -149,7 +149,7 @@ export function startAlmaOrder(text, modelOverride, conversation = []) {
   patch({ running: true, order: typed, lines: [], card: null, thinking: false, end: null, reply: false });
   if (timer) clearInterval(timer);
   timer = setInterval(tick, TICK_MS);
-  let asked0 = false;                   // the model was asked: the order is open in lord-server
+  let orderStarted = false;             // the first native step opened this person's order in lord-server
   const level = almaLevel(st.alma.level);
   // (a later state of a step keeps the name the card gave it)
   const lineOf = (line) => almaHands.set((s) => { const was = s.lines.find((l) => l.n === line.n); return { ...s, lines: [...s.lines.filter((l) => l.n !== line.n), was && was.tool === line.tool && !line.name ? { ...line, name: was.name, role: was.role } : line] }; });
@@ -175,18 +175,21 @@ export function startAlmaOrder(text, modelOverride, conversation = []) {
     stopped: () => stop,
     onStep: lineOf,
     model: async (messages, ctx) => {
-      asked0 = true;
       patch({ thinking: true });
       const extra = ctx.extra && ctx.extra.chat ? { ...ctx.extra, history } : ctx.extra;
       try { return await request({ kind: 'ask', model, order, turns: nativeTurns(ctx.turns), extra }); } finally { patch({ thinking: false }); }
     },
     call: async (mcp, step) => {
-      const first = !asked0 && ALMA_TOOLS[step.tool].risk === 'read';
-      return nativeResult(await request({ kind: 'step', step, open: first ? order : '' }));
+      const first = !orderStarted && ALMA_TOOLS[step.tool].risk === 'read';
+      const result = await request({ kind: 'step', step, open: first ? order : '' });
+      if (first && result && result.ok) orderStarted = true;
+      return nativeResult(result);
     },
     // a write step: lord-server looks first and gives the card; only the person's press on it goes on
     confirm: async (line, step) => {
-      const r = await request({ kind: 'step', step });
+      const first = !orderStarted;
+      const r = await request({ kind: 'step', step, open: first ? order : '' });
+      if (first && r && (r.ok || r.card)) orderStarted = true;
       if (r.ok || r.kind !== 'approval' || !r.card) return { refused: r.ok ? 'failed' : r.kind };
       const yes = await new Promise((resolve) => {
         asked = { id: r.card.id, resolve, until: Date.now() + Math.max(5, r.card.left || 120) * 1000 };

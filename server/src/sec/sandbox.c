@@ -1225,7 +1225,7 @@ static void helper_data_limit(long mb) {
 #endif
 }
 
-int sandbox_apply_helper(const SandboxHelperCfg *cfg) {
+static int sandbox_apply_helper_mode(const SandboxHelperCfg *cfg, int strict) {
     int mask = 0;
     if (cfg->name) {
         char scope[96];
@@ -1239,12 +1239,20 @@ int sandbox_apply_helper(const SandboxHelperCfg *cfg) {
     if (!(mask & SB_CGROUP) && cfg->mem_max_mb > 0) helper_data_limit(cfg->mem_max_mb);
     if (!apply_nopriv()) mask |= SB_NOPRIV;
     if (!drop_caps()) mask |= SB_NOCAPS;
+    if (strict && (mask & (SB_NOPRIV | SB_NOCAPS)) != (SB_NOPRIV | SB_NOCAPS)) {
+        fprintf(stderr, "sandbox-helper[%s]: no_new_privs or capability drop failed; the worker exits\n", cfg->name ? cfg->name : "helper");
+        _exit(70);
+    }
     /* no network; read-only access to the declared folders, plus the folders that arrive as fds */
     SandboxConfig ro = { .id = cfg->name ? cfg->name : "helper", .pkg_dir = NULL, .data_dir = NULL,
                          .runtime_dir = NULL, .ro_extra = cfg->ro_paths, .dev_files = cfg->dev_files,
                          .list_dirs = cfg->list_dirs, .network = cfg->network ? 1 : 0 };
     int fs_ok = 0, net_ok = 0;
     if (!apply_landlock(&ro, cfg->ro_dir_fds, cfg->rw_dir_fds, &fs_ok, &net_ok)) { if (fs_ok) mask |= SB_LANDLOCK_FS; if (net_ok) mask |= SB_LANDLOCK_NET; }
+    if (strict && !(mask & SB_LANDLOCK_FS)) {
+        fprintf(stderr, "sandbox-helper[%s]: no Landlock filesystem rules; the worker exits\n", ro.id);
+        _exit(70);
+    }
     if (apply_seccomp_extra(cfg->network ? 1 : 0, cfg->extra_syscalls, cfg->allow_ioctl_classes, 1, cfg->trap_denied ? 1 : 0)) {
         /* fails closed: a helper decoding foreign data doesn't run without seccomp */
         fprintf(stderr, "sandbox-helper[%s]: no seccomp; the helper exits\n", ro.id);
@@ -1255,6 +1263,18 @@ int sandbox_apply_helper(const SandboxHelperCfg *cfg) {
             ro.id, !!(mask & SB_CGROUP), !!(mask & SB_LANDLOCK_FS), !!(mask & SB_NOPRIV), !!(mask & SB_NOCAPS),
             cfg->network ? "internet sockets only, no unix or netlink" : "no network or new sockets");
     return mask;
+}
+
+int sandbox_apply_helper(const SandboxHelperCfg *cfg) {
+    return sandbox_apply_helper_mode(cfg, 0);
+}
+
+int sandbox_apply_helper_strict(const SandboxHelperCfg *cfg) {
+    if (!cfg || cfg->network || cfg->extra_syscalls || cfg->allow_ioctl_classes || cfg->dev_files || cfg->list_dirs || cfg->trap_denied) {
+        fprintf(stderr, "sandbox-helper: invalid strict worker profile; the worker exits\n");
+        _exit(70);
+    }
+    return sandbox_apply_helper_mode(cfg, 1);
 }
 
 /* ---- a file-system tool that parses the volume it changes (sandbox.h, Disks' resize and rename) ---- */

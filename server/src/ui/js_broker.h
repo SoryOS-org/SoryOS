@@ -37,6 +37,8 @@ void js_brokermail_chunk(const char *data, size_t len);
 /* lord.spell and lord.writing of an isolated system app (js_brokerspell.c; nothing for a third-party one) */
 void js_brokerspell_register(JSContext *c, JSValue lord, int system);
 void js_brokervoice_register(JSContext *c, JSValue lord, int system);
+/* lord.broker.hermesHands: typed read-only Hands calls, system app id `hermes` only */
+void js_brokerhands_register(JSContext *c, JSValue broker, int system, const char *app_id);
 /* lord.media of an isolated app: the camera (js_brokercam.c) */
 void js_brokercam_register(JSContext *c, JSValue lord);
 void js_brokercam_event(const char *data, size_t len);

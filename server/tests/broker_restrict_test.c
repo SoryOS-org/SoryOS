@@ -21,6 +21,7 @@
 
 #include "sec/brokerclip.h"
 #include "hands/handsev.h"
+#include "hands/hands.h"
 #include <time.h>
 #include <fcntl.h>
 #include <poll.h>
@@ -248,6 +249,53 @@ int hands_injecting(void) { return 0; }
 int hands_active(void) { return 0; }
 static int agent_owns;                  /* the paste gesture's test sets it */
 int hands_agent_owns_input(void) { return agent_owns; }
+static int hermes_hello_result = HANDS_E_ASKING, hermes_hello_calls, hermes_call_calls, hermes_gone_calls;
+static int hermes_last_token = -1, hermes_last_kind = -1;
+static char hermes_last_name[HANDS_NAME_MAX + 1];
+static HandsReq hermes_last_req;
+int hands_clean_name(const char *s, char *out, size_t n) {
+    if (!s || !s[0] || !out || strlen(s) >= n || strlen(s) > HANDS_NAME_MAX) return -1;
+    snprintf(out, n, "%s", s);
+    return 0;
+}
+int hands_id_ok(const char *s) {
+    if (!s || !s[0] || strlen(s) > HANDS_ID_MAX) return 0;
+    for (const unsigned char *p = (const unsigned char *)s; *p; p++)
+        if (!( (*p >= 'a' && *p <= 'z') || (*p >= 'A' && *p <= 'Z') || (*p >= '0' && *p <= '9') || *p == '_' || *p == '-' || *p == '#' || *p == ':')) return 0;
+    return 1;
+}
+int hands_hello_token(const char *bus, const char *name, const char *exe, int token, int kind, const char *via, const char *parent) {
+    (void)exe; (void)via; (void)parent;
+    hermes_hello_calls++;
+    hermes_last_token = token;
+    hermes_last_kind = kind;
+    snprintf(hermes_last_name, sizeof hermes_last_name, "%s", name ? name : "");
+    if (!bus || strcmp(bus, BROKERHANDS_HERMES_BUS) || !name || !name[0]) return HANDS_E_ARGS;
+    return hermes_hello_result;
+}
+const char *hands_result_word(int rc) {
+    switch (rc) {
+    case HANDS_OK: return "ok";
+    case HANDS_E_OFF: return "off";
+    case HANDS_E_ASKING: return "asking";
+    case HANDS_E_DENIED: return "denied";
+    case HANDS_E_STOPPED: return "stopped";
+    case HANDS_E_RATE: return "rate-limited";
+    case HANDS_E_BUSY: return "busy";
+    default: return "failed";
+    }
+}
+int hands_call(const char *bus, const HandsReq *r, char **out, uint8_t **png, size_t *png_len, int *why) {
+    if (!bus || strcmp(bus, BROKERHANDS_HERMES_BUS) || !r || !out) return HANDS_E_ARGS;
+    hermes_call_calls++;
+    hermes_last_req = *r;
+    *out = strdup("{\"windows\":[]}");
+    if (png) *png = NULL;
+    if (png_len) *png_len = 0;
+    if (why) *why = 0;
+    return *out ? HANDS_OK : HANDS_E_FAILED;
+}
+void hands_gone(const char *bus) { if (bus && !strcmp(bus, BROKERHANDS_HERMES_BUS)) hermes_gone_calls++; }
 int term_clipboard_sensitive(void) { return 0; }
 
 /* ---- Hands: an isolated app settling after an agent's input (brokersrv_hands_settle, BOP_HANDS_MARKS "ack N") ---- */
@@ -341,6 +389,57 @@ static void hands_settle_tests(void) {
     check(mono() - t0 < 0.5 && brokersrv_count() == apps0, "dispatch: POLLIN on an empty socket (stale after a settle) neither blocks nor drops the app");
 }
 
+static void hermes_hands_broker_test(void) {
+    static const char windows[] = "Hermes Agent\0windows";
+    static const char read_notes[] = "Hermes Agent\0read\0notes";
+    static const char other_label[] = "Autre nom\0windows";
+    int saved_app = app_end, saved_srv = srv_end, pair[2];
+    int hello0 = hermes_hello_calls, call0 = hermes_call_calls;
+
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) { check(0, "Hands broker: socketpair"); return; }
+    app_end = pair[0]; srv_end = pair[1];
+    brokersrv_add(srv_end, "mail", 6001);
+    brokersrv_set_system(srv_end);
+    check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_DENIED && hermes_hello_calls == hello0,
+          "Hands broker: a different system app id is refused");
+
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) { check(0, "Hands broker: second socketpair"); app_end = saved_app; srv_end = saved_srv; return; }
+    app_end = pair[0]; srv_end = pair[1];
+    brokersrv_add(srv_end, "hermes", 6002);
+    check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_DENIED && hermes_hello_calls == hello0,
+          "Hands broker: Hermes without a verified system connection is refused");
+
+    if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) { check(0, "Hands broker: third socketpair"); app_end = saved_app; srv_end = saved_srv; return; }
+    app_end = pair[0]; srv_end = pair[1];
+    brokersrv_add(srv_end, "hermes", 6003);
+    brokersrv_set_system(srv_end);
+    hermes_hello_result = HANDS_E_ASKING;
+    check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_PENDING && !strcmp(got, "asking") &&
+          hermes_hello_calls == hello0 + 1 && hermes_call_calls == call0,
+          "Hands broker: verified Hermes waits for the person's consent");
+    hermes_hello_result = HANDS_OK;
+    check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_OK && !strcmp(got, "{\"windows\":[]}") &&
+          hermes_last_token == 0 && hermes_last_kind == HANDS_K_OTHER && hermes_last_req.call == HANDS_C_WINDOWS,
+          "Hands broker: approved request is read-only and uses the Other ceiling");
+    check(call(BOP_HERMES_HANDS, read_notes, sizeof read_notes - 1) && got_status == BST_OK && hermes_last_req.call == HANDS_C_READ &&
+          !strcmp(hermes_last_req.window, "notes") && hermes_last_req.filter == 1 && hermes_last_req.depth == 30,
+          "Hands broker: window reads are bounded and interactive-only");
+    check(call(BOP_HERMES_HANDS, other_label, sizeof other_label - 1) && got_status == BST_OK && !strcmp(hermes_last_name, "Hermes Agent"),
+          "Hands broker: display label cannot change the connection identity mid-session");
+    static const char action[] = "Hermes Agent\0write";
+    check(call(BOP_HERMES_HANDS, action, sizeof action - 1) && got_status == BST_ERROR && hermes_call_calls == call0 + 3,
+          "Hands broker: no write or input operation is accepted");
+
+    int ended = 0;
+    for (int i = 0; i < 32; i++) {
+        const char *id = brokersrv_conn_app(i);
+        if (id && !strcmp(id, "hermes") && brokersrv_conn_system(i)) { brokerhands_hermes_conn_closed(i); ended++; }
+    }
+    check(ended == 1 && hermes_gone_calls > 0, "Hands broker: its connection-cleanup hook ends the grant");
+    app_end = saved_app; srv_end = saved_srv;
+    hermes_hello_result = HANDS_E_ASKING;
+}
+
 int main(void) {
     char home[] = "/tmp/broker-restrict-XXXXXX";
     if (!mkdtemp(home)) { perror("mkdtemp"); return 1; }
@@ -358,7 +457,10 @@ int main(void) {
     const char *perms_on[] = { "camera", "microphone", "clipboard", "usb", "files", "screen", "bluetooth", "notifications" };
     for (size_t i = 0; i < sizeof perms_on / sizeof *perms_on; i++) perm_set("game", (Perm)perm_from_name(perms_on[i]), PERM_ALLOW);
 
-    /* ---- clipboard ---- */
+    /* The read-only Hermes Hands broker is restricted to its registered system app id. */
+    static const char hermes_req[] = "Hermes Agent\0windows";
+    check(call(BOP_HERMES_HANDS, hermes_req, (uint32_t)sizeof hermes_req - 1) && got_status == BST_DENIED && got_len == 0,
+          "Hands broker: a non-system app cannot read the desktop");
     check(call(BOP_COMPANION, NULL, 0) && got_status == BST_DENIED && !spawned, "companion: an app from the home folder is refused, nothing started");
     check(call(BOP_STATUS, "{}", 2) && got_status == BST_DENIED, "status item: refused without the permission");
     /* lord.fs.watch has no broker operation (docs/DESKTOP-ICONS.md 5.1): any op outside the closed list is an error */
@@ -596,6 +698,7 @@ int main(void) {
         close(hv[0]);
         app_end = old_app; srv_end = old_srv;
     }
+    hermes_hands_broker_test();
     printf("%d/%d %s\n", total - fails, total, fails ? "FAILED" : "passed");
     return fails ? 1 : 0;
 }

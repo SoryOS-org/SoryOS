@@ -5,7 +5,7 @@
 # libc only.
 HANDS_SRV_SRC := src/sec/brokerhands.c src/hands/handsgrant.c src/hands/handslog.c src/hands/handsaudit.c src/hands/handsev.c src/hands/hands.c src/hands/handsmotion.c src/hands/handscur.c src/hands/handsimg.c src/hands/handsmark.c src/ui/handsbus.c src/ui/js_hands.c
 HANDS_SRV_OBJ := $(HANDS_SRV_SRC:src/%.c=build/obj/%.o)
-HANDS_HDR := src/hands/hands.h src/hands/handsgrant.h src/hands/handslog.h src/hands/handsaudit.h src/hands/handsev.h src/hands/handsmotion.h src/hands/handscur.h src/hands/handsimg.h src/hands/handsmark.h src/ui/handsbus.h src/ui/js_hands.h src/vault/dbus.h src/sec/json.h
+HANDS_HDR := src/hands/hands.h src/hands/handsgrant.h src/hands/handslog.h src/hands/handsaudit.h src/hands/handsev.h src/hands/handsmotion.h src/hands/handscur.h src/hands/handsimg.h src/hands/handsmark.h src/ui/handsbus.h src/ui/js_hands.h src/vault/dbus.h src/sec/json.h src/sec/broker.h src/sec/broker_int.h
 $(HANDS_SRV_OBJ): $(HANDS_HDR)
 build/lord-server: $(HANDS_SRV_OBJ)
 build/obj/main.o build/obj-testhooks/main.o build/obj/ui/js.o build/obj/ui/portal.o build/obj/remote/mirror.o: $(HANDS_HDR)

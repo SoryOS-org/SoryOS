@@ -1,6 +1,10 @@
-/* brokerhands.c — Hands' rule for the broker's requests (broker.h brokersrv_hands_refuses, docs/HANDS.md) */
+/* brokerhands.c — Hands policies for isolated-app requests and the system Hermes read-only broker (docs/HANDS.md). */
 #include "broker.h"
+#include "broker_int.h"
+#include "../hands/hands.h"
 
+#include <stdio.h>
+#include <stdlib.h>
 #include <string.h>
 
 /* Hands (hands.h): what an isolated app asks that changes or reads a secret never runs on an AI agent's input: the
@@ -154,4 +158,133 @@ int brokerhands_reply(const char *p, size_t len, uint32_t *seq, const char **jso
     *json = p + i;
     *jlen = len - i;
     return 0;
+}
+
+/* The system Hermes app may forward only a label and one read-only Hands request. The label is presentation data; all
+ * authorization remains attached to this private server-side client and its normal Hands grant. */
+typedef struct {
+    char name[HANDS_NAME_MAX + 1];
+    HandsReq req;
+} HermesHandsReq;
+
+static int hermes_hands_parse(const char *p, size_t len, HermesHandsReq *out) {
+    if (!p || !out || !len || len > HANDS_NAME_MAX + HANDS_ID_MAX + 16) return -1;
+    const char *end = p + len;
+    const char *sep = memchr(p, 0, len);
+    if (!sep || sep == p || (size_t)(sep - p) > HANDS_NAME_MAX) return -1;
+    char label[HANDS_NAME_MAX + 1];
+    size_t label_len = (size_t)(sep - p);
+    memcpy(label, p, label_len);
+    label[label_len] = 0;
+    HermesHandsReq parsed = {0};
+    if (hands_clean_name(label, parsed.name, sizeof parsed.name)) return -1;
+
+    const char *op = sep + 1;
+    size_t op_len = (size_t)(end - op);
+    if (op_len == sizeof("windows") - 1 && !memcmp(op, "windows", op_len)) {
+        parsed.req.call = HANDS_C_WINDOWS;
+    } else if (op_len > sizeof("read") && !memcmp(op, "read\0", sizeof("read\0") - 1)) {
+        const char *window = op + sizeof("read\0") - 1;
+        size_t window_len = (size_t)(end - window);
+        if (!window_len || window_len > HANDS_ID_MAX || memchr(window, 0, window_len)) return -1;
+        char id[HANDS_ID_MAX + 1];
+        memcpy(id, window, window_len);
+        id[window_len] = 0;
+        if (!hands_id_ok(id)) return -1;
+        parsed.req.call = HANDS_C_READ;
+        parsed.req.filter = 1;   /* interactive controls only */
+        parsed.req.depth = 30;
+        snprintf(parsed.req.window, sizeof parsed.req.window, "%s", id);
+    } else return -1;
+    *out = parsed;
+    return 0;
+}
+
+static int hermes_hands_text(int status, const char *text, char **out, uint32_t *out_len) {
+    if (!text) return status;
+    size_t len = strlen(text);
+    if (len > UINT32_MAX) return BST_ERROR;
+    char *copy = strdup(text);
+    if (!copy) return BST_ERROR;
+    *out = copy;
+    *out_len = (uint32_t)len;
+    return status;
+}
+
+static int hermes_conn = -1;
+static int hermes_hello_done;
+static char hermes_name[HANDS_NAME_MAX + 1];
+
+static int hermes_hello(void) {
+    int rc = hands_hello_token(BROKERHANDS_HERMES_BUS, hermes_name, "", 0, HANDS_K_OTHER, NULL, NULL);
+    if (rc == HANDS_E_STOPPED) {
+        hands_gone(BROKERHANDS_HERMES_BUS);
+        rc = hands_hello_token(BROKERHANDS_HERMES_BUS, hermes_name, "", 0, HANDS_K_OTHER, NULL, NULL);
+    }
+    hermes_hello_done = rc == HANDS_OK || rc == HANDS_E_ASKING || rc == HANDS_E_DENIED;
+    return rc;
+}
+
+static int hermes_hello_reply(int rc, char **out, uint32_t *out_len) {
+    const char *word = hands_result_word(rc);
+    int status = rc == HANDS_E_ASKING ? BST_PENDING : BST_DENIED;
+    return hermes_hands_text(status, word ? word : "failed", out, out_len);
+}
+
+int brokerhands_hermes_request(int conn, const char *app, int system, const char *payload, size_t len, char **out, uint32_t *out_len) {
+    if (out) *out = NULL;
+    if (out_len) *out_len = 0;
+    if (!out || !out_len || conn < 0 || !system || !app || strcmp(app, "hermes")) return BST_DENIED;
+
+    HermesHandsReq parsed;
+    if (hermes_hands_parse(payload, len, &parsed)) return BST_ERROR;
+    if (hermes_conn >= 0 && hermes_conn != conn) return hermes_hands_text(BST_DENIED, "busy", out, out_len);
+    if (hermes_conn < 0) {
+        hermes_conn = conn;
+        snprintf(hermes_name, sizeof hermes_name, "%s", parsed.name);
+        hermes_hello_done = 0;
+    }
+
+    if (!hermes_hello_done) {
+        int hello = hermes_hello();
+        if (hello != HANDS_OK) return hermes_hello_reply(hello, out, out_len);
+    }
+
+    char *result = NULL;
+    uint8_t *png = NULL;
+    size_t png_len = 0;
+    int why = 0;
+    int rc = hands_call(BROKERHANDS_HERMES_BUS, &parsed.req, &result, &png, &png_len, &why);
+    free(png);
+    if (rc == HANDS_E_STOPPED) {
+        free(result);
+        result = NULL;
+        hands_gone(BROKERHANDS_HERMES_BUS);
+        hermes_hello_done = 0;
+        int hello = hermes_hello();
+        if (hello != HANDS_OK) return hermes_hello_reply(hello, out, out_len);
+        png = NULL;
+        png_len = 0;
+        why = 0;
+        rc = hands_call(BROKERHANDS_HERMES_BUS, &parsed.req, &result, &png, &png_len, &why);
+        free(png);
+    }
+    if (rc != HANDS_OK) {
+        free(result);
+        return hermes_hello_reply(rc, out, out_len);
+    }
+    if (!result) return BST_ERROR;
+    size_t result_len = strlen(result);
+    if (result_len > BH_REPLY_MAX || result_len > UINT32_MAX) { free(result); return BST_ERROR; }
+    *out = result;
+    *out_len = (uint32_t)result_len;
+    return BST_OK;
+}
+
+void brokerhands_hermes_conn_closed(int conn) {
+    if (conn != hermes_conn) return;
+    hands_gone(BROKERHANDS_HERMES_BUS);
+    hermes_conn = -1;
+    hermes_hello_done = 0;
+    memset(hermes_name, 0, sizeof hermes_name);
 }
