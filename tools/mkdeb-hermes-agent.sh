@@ -96,7 +96,7 @@ Version: $VERSION
 Architecture: $DEB_ARCH
 Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Installed-Size: $SIZE
-Depends: libc6 (>= 2.38), libwayland-server0 (>= 1.22), libwayland-client0 (>= 1.22), libxkbcommon0 (>= 1.5), libxcb1, libx11-xcb1, libxcb-icccm4, libxcb-image0, libxcb-keysyms1, libxcb-render0, libxcb-shape0, libxcb-util0, libxcb-xfixes0, libxcb-clipboard0, libssl3t64 | libssl3, ca-certificates, procps, xkb-data
+Depends: lordos (>= 0.8.10.4)
 Section: x11
 Priority: optional
 Homepage: https://github.com/SoryOS-org/SoryOS
@@ -129,7 +129,7 @@ cat > "$PKG/DEBIAN/prerm" <<'PRERM'
 set -e
 # Aucune ressource persistante lourde à nettoyer pour Hermes Agent
 # La désinstallation laisse le profil utilisateur intact (~/.hermes/)
-prerm EXIT
+exit 0
 PRERM
 chmod 755 "$PKG/DEBIAN/prerm"
 
