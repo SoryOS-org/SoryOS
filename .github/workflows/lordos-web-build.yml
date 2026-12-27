@@ -4,10 +4,10 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: Target release tag in soryos-apt (e.g. soryos-local-0.8.10.4-web)
+        description: Release tag in SoryOS-org/SoryOS for the built lordos-web package
         required: true
         type: string
-        default: soryos-local-0.8.10.4-web
+        default: soryos-web-0.8.10.4-1
 
 permissions:
   contents: write
@@ -84,18 +84,18 @@ jobs:
           sh tools/iso/mkdeb-web.sh /tmp/lordos-web-out
           test -s /tmp/lordos-web-out/lordos-web_*.deb
 
-      - name: Publish lordos-web package to soryos-apt
+      - name: Publish lordos-web package release
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ inputs.release_tag }}
         run: |
           set -euo pipefail
           deb_file=(/tmp/lordos-web-out/lordos-web_*.deb)
-          if gh release view "$RELEASE_TAG" --repo SoryOS-org/soryos-apt >/dev/null 2>&1; then
-            gh release upload "$RELEASE_TAG" --repo SoryOS-org/soryos-apt "${deb_file[@]}" --clobber
+          if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${deb_file[@]}" --clobber
           else
-            gh release create "$RELEASE_TAG" --repo SoryOS-org/soryos-apt "${deb_file[@]}" \
+            gh release create "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" "${deb_file[@]}" \
               --title "SoryOS lordos-web package $RELEASE_TAG" \
               --notes "Standalone lordos-web Debian package built from commit $GITHUB_SHA."
           fi
-          echo "Published lordos-web package to SoryOS-org/soryos-apt releases ($RELEASE_TAG)"
+          echo "Published lordos-web package to SoryOS-org/SoryOS releases ($RELEASE_TAG)"
