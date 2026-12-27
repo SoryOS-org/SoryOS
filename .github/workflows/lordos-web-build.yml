@@ -44,15 +44,25 @@ jobs:
       - name: Install LordOS WPE WebKit 2.54 (WPEPlatform backend)
         run: |
           set -euo pipefail
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            bubblewrap xdg-dbus-proxy libatk-bridge2.0-0t64 libatk1.0-0t64 libavif16 \
+            libenchant-2-2 libgstreamer-gl1.0-0 libgstreamer-plugins-bad1.0-0 \
+            libgstreamer-plugins-base1.0-0 libgstreamer1.0-0 libharfbuzz-icu0 \
+            libhyphen0 libwebpdemux2 libxslt1.1
           WPE_VERSION='2.54.3-1~lordos13+4.4'
           WPE_URL_VERSION='2.54.3-1~lordos13%2B4.4'
-          base='https://lordos.org/apt/pool/main/libw'
+          RICE_VERSION='0.4.3-1~lordos13+1'
+          RICE_URL_VERSION='0.4.3-1~lordos13%2B1'
+          base='https://lordos.org/apt/pool/main/lib'
           mkdir -p /tmp/lordos-wpe
+          curl -fsSL --retry 3 -o "/tmp/lordos-wpe/librice0_${RICE_VERSION}_amd64.deb" \
+            "${base}r/librice0/librice0_${RICE_URL_VERSION}_amd64.deb"
           curl -fsSL --retry 3 -o "/tmp/lordos-wpe/libwpewebkit-2.0-1_${WPE_VERSION}_amd64.deb" \
-            "${base}/libwpewebkit-2.0-1/libwpewebkit-2.0-1_${WPE_URL_VERSION}_amd64.deb"
+            "${base}w/libwpewebkit-2.0-1/libwpewebkit-2.0-1_${WPE_URL_VERSION}_amd64.deb"
           curl -fsSL --retry 3 -o "/tmp/lordos-wpe/libwpewebkit-2.0-dev_${WPE_VERSION}_amd64.deb" \
-            "${base}/libwpewebkit-2.0-dev/libwpewebkit-2.0-dev_${WPE_URL_VERSION}_amd64.deb"
-          dpkg -i "/tmp/lordos-wpe/libwpewebkit-2.0-1_${WPE_VERSION}_amd64.deb" \
+            "${base}w/libwpewebkit-2.0-dev/libwpewebkit-2.0-dev_${WPE_URL_VERSION}_amd64.deb"
+          dpkg -i "/tmp/lordos-wpe/librice0_${RICE_VERSION}_amd64.deb" \
+                  "/tmp/lordos-wpe/libwpewebkit-2.0-1_${WPE_VERSION}_amd64.deb" \
                   "/tmp/lordos-wpe/libwpewebkit-2.0-dev_${WPE_VERSION}_amd64.deb"
           pkg-config --modversion wpe-platform-2.0 wpe-webkit-2.0
 
