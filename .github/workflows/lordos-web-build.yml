@@ -39,7 +39,22 @@ jobs:
             libtesseract-dev libusrsctp-dev libva-dev libvulkan-dev libwayland-dev \
             libwayland-bin libxkbcommon-dev libsrtp2-dev lintian make mtools nodejs npm \
             openssl pkg-config python3 spirv-headers squashfs-tools unzip wayland-protocols \
-            xorriso libwpewebkit-2.0-dev libsoup-3.0-dev wpebackend-fdo-1.0-dev
+            xorriso libsoup-3.0-dev wpebackend-fdo-1.0-dev
+
+      - name: Install LordOS WPE WebKit 2.54 (WPEPlatform backend)
+        run: |
+          set -euo pipefail
+          WPE_VERSION='2.54.3-1~lordos13+4.4'
+          WPE_URL_VERSION='2.54.3-1~lordos13%2B4.4'
+          base='https://lordos.org/apt/pool/main/libw'
+          mkdir -p /tmp/lordos-wpe
+          curl -fsSL --retry 3 -o "/tmp/lordos-wpe/libwpewebkit-2.0-1_${WPE_VERSION}_amd64.deb" \
+            "${base}/libwpewebkit-2.0-1/libwpewebkit-2.0-1_${WPE_URL_VERSION}_amd64.deb"
+          curl -fsSL --retry 3 -o "/tmp/lordos-wpe/libwpewebkit-2.0-dev_${WPE_VERSION}_amd64.deb" \
+            "${base}/libwpewebkit-2.0-dev/libwpewebkit-2.0-dev_${WPE_URL_VERSION}_amd64.deb"
+          dpkg -i "/tmp/lordos-wpe/libwpewebkit-2.0-1_${WPE_VERSION}_amd64.deb" \
+                  "/tmp/lordos-wpe/libwpewebkit-2.0-dev_${WPE_VERSION}_amd64.deb"
+          pkg-config --modversion wpe-platform-2.0 wpe-webkit-2.0
 
       - name: Build browser assets
         run: |
