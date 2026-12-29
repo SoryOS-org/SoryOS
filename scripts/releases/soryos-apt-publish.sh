@@ -83,15 +83,38 @@ require_tools() {
   done
 }
 
+gh_read_retry() {
+  local attempt error_file output_file error_text
+  error_file="$tmp_dir/gh-read-error.log"
+  output_file="$tmp_dir/gh-read-output.log"
+  for attempt in 1 2 3 4 5; do
+    if gh "$@" >"$output_file" 2>"$error_file"; then
+      cat "$output_file"
+      rm -f "$error_file" "$output_file"
+      return 0
+    fi
+    error_text="$(cat "$error_file")"
+    if ! grep -Eqi 'TLS handshake timeout|context deadline exceeded|connection reset|temporary failure|timed out|HTTP 429|HTTP 50[234]|rate limit' <<< "$error_text" \
+      || ((attempt == 5)); then
+      printf '%s\n' "$error_text" >&2
+      rm -f "$error_file" "$output_file"
+      return 1
+    fi
+    printf 'GitHub API temporairement indisponible; nouvel essai dans %ss (%s/5).\n' \
+      "$((attempt * 2))" "$attempt" >&2
+    sleep $((attempt * 2))
+  done
+}
+
 latest_mirror_tag() {
-  gh release list --repo "$APT_REPO" --limit 200 \
+  gh_read_retry release list --repo "$APT_REPO" --limit 200 \
     --json tagName,isDraft,isPrerelease,publishedAt \
     --jq '[.[] | select((.isDraft|not) and (.isPrerelease|not) and (.tagName|startswith("apt-mirror-")))] | sort_by(.publishedAt, .tagName) | .[-1].tagName // empty'
 }
 
 next_release_tag() {
   local version="$1" n=1 candidate releases
-  releases="$(gh release list --repo "$APT_REPO" --limit 200 --json tagName)"
+  releases="$(gh_read_retry release list --repo "$APT_REPO" --limit 200 --json tagName)"
   while :; do
     candidate="soryos-local-${version}-${n}"
     if ! jq -e --arg tag "$candidate" 'any(.[]; .tagName == $tag)' <<< "$releases" >/dev/null; then
@@ -105,12 +128,12 @@ next_release_tag() {
 dispatch_workflow() {
   local repo="$1" workflow="$2"; shift 2
   local before run_id attempt
-  before="$(gh run list --repo "$repo" --workflow "$workflow" --limit 1 \
+  before="$(gh_read_retry run list --repo "$repo" --workflow "$workflow" --limit 1 \
     --json databaseId --jq '.[0].databaseId // 0')"
   [[ "$before" =~ ^[0-9]+$ ]] || before=0
   gh workflow run "$workflow" --repo "$repo" --ref main "$@" >/dev/null
   for ((attempt = 0; attempt < 30; attempt++)); do
-    run_id="$(gh run list --repo "$repo" --workflow "$workflow" --limit 30 \
+    run_id="$(gh_read_retry run list --repo "$repo" --workflow "$workflow" --limit 30 \
       --json databaseId,event --jq "[.[] | select(.databaseId > $before and .event == \"workflow_dispatch\")] | sort_by(.databaseId) | .[-1].databaseId // empty")"
     [[ -n "$run_id" ]] && break
     sleep 2
@@ -123,7 +146,7 @@ wait_for_run() {
   local repo="$1" run_id="$2" label="$3" started now elapsed snapshot status conclusion url
   started="$(date +%s)"
   while :; do
-    snapshot="$(gh run view "$run_id" --repo "$repo" --json status,conclusion,url)"
+    snapshot="$(gh_read_retry run view "$run_id" --repo "$repo" --json status,conclusion,url)"
     status="$(jq -r '.status' <<< "$snapshot")"
     conclusion="$(jq -r '.conclusion // ""' <<< "$snapshot")"
     url="$(jq -r '.url // ""' <<< "$snapshot")"
@@ -207,11 +230,11 @@ main() {
   selected_mirror="${mirror_tag:-$(latest_mirror_tag)}"
   [[ "$selected_mirror" =~ ^apt-mirror-[A-Za-z0-9._-]+$ ]] || die "aucun release apt-mirror publié"
   apt_tag="${resume_release:-${release_tag:-$(next_release_tag "$version")}}"
-  gh api user >/dev/null
-  gh workflow view "$PACKAGES_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
-  gh workflow view "$WEB_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
-  gh workflow view "$PAGES_WORKFLOW" --repo "$PAGES_REPO" >/dev/null
-  gh workflow view "$GATEWAY_WORKFLOW" --repo "$APT_REPO" >/dev/null
+  gh_read_retry api user >/dev/null
+  gh_read_retry workflow view "$PACKAGES_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
+  gh_read_retry workflow view "$WEB_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
+  gh_read_retry workflow view "$PAGES_WORKFLOW" --repo "$PAGES_REPO" >/dev/null
+  gh_read_retry workflow view "$GATEWAY_WORKFLOW" --repo "$APT_REPO" >/dev/null
 
   printf '\nPublication SoryOS APT\n'
   printf '  Paquets : six paquets cœur + lordos-web (sans Hermes Agent)\n'
@@ -228,9 +251,9 @@ main() {
   fi
 
   if [[ -n "$resume_release" ]]; then
-    gh release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+    gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
     validate_package_set "$tmp_dir/packages"
-    gh release view "$apt_tag" --repo "$APT_REPO" --json isDraft --jq '.isDraft' | grep -qx false \
+    gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json isDraft --jq '.isDraft' | grep -qx false \
       || die "la release $apt_tag est encore un brouillon; termine ou annule sa publication manuellement"
   else
     if [[ -n "$packages_run" ]]; then
@@ -240,18 +263,20 @@ main() {
       wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
     fi
     local package_attempt
-    package_attempt="$(gh run view "$packages_run" --repo "$SORYOS_REPO" --json attempt --jq '.attempt')"
+    package_attempt="$(gh_read_retry run view "$packages_run" --repo "$SORYOS_REPO" --json attempt --jq '.attempt')"
     package_source_tag="soryos-pkgs-${packages_run}-${package_attempt}"
-    gh release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+    gh_read_retry release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
 
     web_source_tag="soryos-web-${version}-$(date -u +%Y%m%d%H%M%S)"
     local web_build_run
     web_build_run="$(dispatch_workflow "$SORYOS_REPO" "$WEB_WORKFLOW" -f "release_tag=$web_source_tag")"
     wait_for_run "$SORYOS_REPO" "$web_build_run" "Build lordos-web"
-    gh release download "$web_source_tag" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/packages"
+    gh_read_retry release download "$web_source_tag" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/packages"
     validate_package_set "$tmp_dir/packages"
 
-    gh release view "$apt_tag" --repo "$APT_REPO" >/dev/null 2>&1 && die "la release $apt_tag existe déjà; choisis un tag inédit"
+    if gh_read_retry release view "$apt_tag" --repo "$APT_REPO" >/dev/null 2>&1; then
+      die "la release $apt_tag existe déjà; choisis un tag inédit"
+    fi
     local notes_file file package deb_version arch sha
     notes_file="$tmp_dir/release-notes.md"
     {
@@ -267,7 +292,7 @@ main() {
     } > "$notes_file"
     gh release create "$apt_tag" "$tmp_dir"/packages/*.deb --repo "$APT_REPO" --draft \
       --title "SoryOS packages $apt_tag" --notes-file "$notes_file"
-    gh release view "$apt_tag" --repo "$APT_REPO" --json assets --jq '.assets | length' | grep -qx 7 \
+    gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json assets --jq '.assets | length' | grep -qx 7 \
       || die "les sept assets n'ont pas été uploadés; le brouillon $apt_tag est conservé"
     gh release edit "$apt_tag" --repo "$APT_REPO" --draft=false
   fi
