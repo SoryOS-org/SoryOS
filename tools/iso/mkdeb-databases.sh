@@ -87,10 +87,10 @@ Breaks: lordos (<< $VERSION)
 Section: database
 Priority: optional
 Homepage: https://github.com/SoryOS-org/SoryOS
-Description: Databases for LordOS: a MySQL and MariaDB client
- lord-sql, the program behind LordOS's Databases app: each connection to a
+Description: Databases for SoryOS: a MySQL and MariaDB client
+ lord-sql, the program behind SoryOS's Databases app: each connection to a
  MySQL or MariaDB server runs in its own sandboxed process, with TLS and the
- server's authentication handled there. The app is part of the LordOS desktop;
+ server's authentication handled there. The app is part of the SoryOS desktop;
  without this package it offers it from the Store. Removing it keeps the
  favorites and their passwords.
 C

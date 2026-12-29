@@ -76,15 +76,15 @@ install -m 644 "$SNAP" "$H/snapshot.json"
 [ -f "$SIG" ] && install -m 644 "$SIG" "$H/snapshot.json.sig"
 cat > "$D/copyright" <<'C'
 Format: https://www.debian.org/doc/packaging-manuals/copyright-format/1.0/
-Upstream-Name: LordOS
+Upstream-Name: SoryOS
 Source: https://github.com/SoryOS-org/SoryOS
 
 Files: *
-Copyright: 2026 iPERFEX and the LordOS contributors
+Copyright: 2026 iPERFEX and the SoryOS contributors
 License: Expat
  The snapshot is built by tools/hwreport/catalog.mjs from the hardware reports
- accepted in the LordOS repository (web/content/hardware/reports); it holds
- device keys, LordOS versions and counts, no personal data.
+ accepted in the SoryOS repository (web/content/hardware/reports); it holds
+ device keys, SoryOS versions and counts, no personal data.
  .
  Permission is hereby granted, free of charge, to any person obtaining a copy
  of this software and associated documentation files (the "Software"), to deal
@@ -119,12 +119,11 @@ Installed-Size: $SIZE
 Section: misc
 Priority: optional
 Homepage: https://github.com/SoryOS-org/SoryOS
-Description: tested-hardware snapshot for LordOS System Information
- The signed snapshot of the hardware reports accepted for LordOS: for each
- device and LordOS version, how many reports say it works, works with limits
+Description: tested-hardware snapshot for SoryOS System Information
+ The signed snapshot of accepted hardware reports: for each
+ device and system version, how many reports say it works, works with limits
  or doesn't work. System Information's Compatibility panel shows it only after
- checking its Ed25519 signature with the LordOS release key. Updated between
- LordOS releases through the LordOS repository.
+ checking its Ed25519 signature. Updated between SoryOS releases.
 C
 chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/md5sums"
 find "$PKG" -type d -exec chmod 755 {} +

@@ -760,8 +760,8 @@ Section: x11
 Priority: optional
 Protected: yes
 Homepage: https://github.com/SoryOS-org/SoryOS
-Description: desktop environment for Debian GNU/Linux, built from scratch
- LordOS is a desktop environment for Debian GNU/Linux with its own display
+Description: SoryOS desktop environment for Debian GNU/Linux
+ SoryOS is a desktop environment for Debian GNU/Linux with its own display
  server and Wayland compositor written in C (DRM/KMS, evdev) and the
  interface in React on its own engine.
  It includes the native apps, the Flow desktop, the login screen and the

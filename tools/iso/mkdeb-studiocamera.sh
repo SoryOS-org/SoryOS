@@ -94,10 +94,10 @@ Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Section: video
 Priority: optional
 Depends: $DEPS
-Description: LordOS Studio camera for every app
- Adds the "LordOS Studio" camera (/dev/video50, v4l2loopback) that browsers, video
- calls and every other app can choose, with LordOS Studio's background blur and
- pictures. LordOS's sandboxed lord-studio is its only writer. A second device,
+Description: SoryOS Studio camera for every app
+ Adds the "SoryOS Studio" camera (/dev/video50, v4l2loopback) that browsers, video
+ calls and every other app can choose, with SoryOS Studio's background blur and
+ pictures. SoryOS's sandboxed lord-studio is its only writer. A second device,
  /dev/video49 "OBS Virtual Camera", is left for OBS Studio's own virtual camera.
 C
 dpkg-deb --root-owner-group --build "$T" "$OUTDIR/lordos-studio-camera_${V}_$ARCH.deb" >/dev/null

@@ -205,12 +205,12 @@ Breaks: lordos (<< $VERSION)
 Section: admin
 Priority: optional
 Homepage: https://github.com/SoryOS-org/SoryOS
-Description: Machines for LordOS: other operating systems in windows
- The programs of LordOS's Machines app: lord-vm, which supervises each virtual
+Description: Machines for SoryOS: other operating systems in windows
+ The programs of SoryOS's Machines app: lord-vm, which supervises each virtual
  machine in its own sandbox, lord-vmdisplay, which carries its picture, sound
  and input, the machines command, the guest tools discs and the download
  catalog. QEMU and what a machine of this architecture runs on come with it.
- The app is part of the LordOS desktop; without this package it offers it from
+ The app is part of the SoryOS desktop; without this package it offers it from
  the Store. Removing it keeps the machines in the Machines folder.
 C
 chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/md5sums"

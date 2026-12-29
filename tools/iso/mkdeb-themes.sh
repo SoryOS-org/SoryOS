@@ -147,14 +147,13 @@ Breaks: lordos (<< $LV)
 Section: x11
 Priority: optional
 Homepage: https://github.com/SoryOS-org/SoryOS
-Description: official LordOS desktops: Classic, Workspaces and Luna
- The LordOS desktops besides Flow: Classic (a centered taskbar with a start
+Description: official SoryOS desktops: Classic, Workspaces and Luna
+ The SoryOS desktops besides Flow: Classic (a centered taskbar with a start
  menu), Workspaces (activities with their own apps, tiling per display) and
- Luna (a tribute to the desktops of 2001). LordOS checks every one against this
- package's code manifest, signed with the LordOS release key, before it runs.
- Flow and the login screen are part of the lordos package, so LordOS always
- starts without this one. Updated through the LordOS repository, also between
- LordOS releases.
+ Luna (a tribute to the desktops of 2001). SoryOS checks every one against this
+ package's code manifest before it runs.
+ Flow and the login screen are part of the lordos package, so SoryOS always
+ starts without this one. Updated through the SoryOS repository.
 C
 chmod 644 "$PKG/DEBIAN/control" "$PKG/DEBIAN/md5sums"
 chmod 755 "$PKG/DEBIAN"

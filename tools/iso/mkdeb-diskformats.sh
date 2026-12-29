@@ -32,7 +32,7 @@ Maintainer: SoryOS Maintainers <333967491+SoryOS-621@users.noreply.github.com>
 Section: admin
 Priority: optional
 Depends: lordos, $DEPS
-Description: disk formats for LordOS Files and Disks
+Description: disk formats for SoryOS Files and Disks
  Mounts and formats NTFS, exFAT, FAT and HFS+ volumes on the desktop; APFS with
  the optional apfs-dkms driver.
 C

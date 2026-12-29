@@ -57,9 +57,9 @@ Section: web
 Priority: optional
 Depends: lordos (= $V), $DEPS
 Recommends: $RECS
-Description: LordOS Web Runtime: web apps as LordOS apps
+Description: SoryOS Web Runtime: web apps as SoryOS apps
  lord-web runs each installed web app and profile in its own process, in a
- window of the LordOS desktop, with WebKit's sandbox always on.
+ window of the SoryOS desktop, with WebKit's sandbox always on.
 C
 dpkg-deb --root-owner-group --build "$T" "$OUTDIR/lordos-web_${V}_$ARCH.deb" >/dev/null
 echo "$OUTDIR/lordos-web_${V}_$ARCH.deb"

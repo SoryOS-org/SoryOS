@@ -1,6 +1,6 @@
 # Changelog
 
-All notable changes to LordOS are documented in this file.
+All notable changes to SoryOS are documented in this file.
 
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and LordOS
 adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html). Pre-releases carry a
@@ -10,9 +10,19 @@ of the matching [GitHub release](https://github.com/lordbasex/LordOS/releases), 
 
 ## [Unreleased]
 
-Current SoryOS beta build: **0.8.10.6** (the version in `package.json`), published as signed Debian packages from the packages-only release workflow (no ISO or AI model package built for this version). Earlier LordOS release entries below are retained as project history.
+Current SoryOS beta build: **0.8.10.7** (the version in `package.json`), to be published as signed Debian packages from the packages-only release workflow (no ISO or AI model package built for this version). Earlier LordOS release entries below are retained as project history.
 
 ### Fixed
+
+- **Keep SoryOS package candidates authoritative in the merged APT index.** When a SoryOS package is
+  published, the Pages merge now removes the mirrored LordOS records for that package on the
+  architectures SoryOS actually ships, before adding the SoryOS package. Other mirrored packages
+  and architectures remain available. Package-release discovery now excludes Hermes-only tags.
+  Verified by `node tests/merge-local-packages.test.mjs` in `soryos-apt-pages`.
+
+- **SoryOS branding in generated Debian metadata.** The desktop, themes, web runtime, optional app,
+  hardware snapshot, and repository package descriptions now use SoryOS as the visible product
+  name. Historical package and filesystem identifiers remain unchanged.
 
 - **SoryOS branding in installed system code.** The current release rebuilds the shell bundles, locales and icons from this source tree and publishes them as a version newer than the previously installed 0.8.10.5 build. Historical Debian package and filesystem identifiers remain unchanged.
 
