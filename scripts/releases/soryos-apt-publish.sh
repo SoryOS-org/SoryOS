@@ -251,10 +251,47 @@ main() {
   fi
 
   if [[ -n "$resume_release" ]]; then
-    gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
-    validate_package_set "$tmp_dir/packages"
-    gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json isDraft --jq '.isDraft' | grep -qx false \
-      || die "la release $apt_tag est encore un brouillon; termine ou annule sa publication manuellement"
+    local release_info is_draft core_source web_source file asset_name remote_dir remote_file expected_sha actual_sha
+    release_info="$(gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json isDraft,body,assets)"
+    is_draft="$(jq -r '.isDraft' <<< "$release_info")"
+    if [[ "$is_draft" == true ]]; then
+      core_source="$(jq -r '.body | capture("Source core release: (?<tag>[^\\n]+)").tag' <<< "$release_info")"
+      web_source="$(jq -r '.body | capture("Source lordos-web release: (?<tag>[^\\n]+)").tag' <<< "$release_info")"
+      [[ "$core_source" =~ ^soryos-pkgs-[A-Za-z0-9._-]+$ ]] || die "release source cœur invalide dans le brouillon"
+      [[ "$web_source" =~ ^soryos-web-[A-Za-z0-9._-]+$ ]] || die "release source lordos-web invalide dans le brouillon"
+      mkdir -p "$tmp_dir/core" "$tmp_dir/web"
+      gh_read_retry release download "$core_source" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/core"
+      gh_read_retry release download "$web_source" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/web"
+      cp "$tmp_dir"/core/*.deb "$tmp_dir/packages/"
+      cp "$tmp_dir"/web/*.deb "$tmp_dir/packages/"
+      validate_package_set "$tmp_dir/packages"
+      while IFS= read -r asset_name; do
+        case "$asset_name" in
+          lordos_*.deb|lordos-hwdata_*.deb|lordos-themes_*.deb|lordos-rclone_*.deb|lordos-machines_*.deb|lordos-databases_*.deb|lordos-web_*.deb) ;;
+          *) die "asset inattendu dans le brouillon APT: $asset_name" ;;
+        esac
+      done < <(jq -r '.assets[].name' <<< "$release_info")
+      for file in "$tmp_dir"/packages/*.deb; do
+        asset_name="$(basename "$file")"
+        expected_sha="$(sha256sum "$file" | awk '{print $1}')"
+        if jq -e --arg name "$asset_name" 'any(.assets[]; .name == $name)' <<< "$release_info" >/dev/null; then
+          remote_dir="$tmp_dir/remote-$asset_name"
+          mkdir -p "$remote_dir"
+          gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern "$asset_name" --dir "$remote_dir"
+          remote_file="$remote_dir/$asset_name"
+          actual_sha="$(sha256sum "$remote_file" | awk '{print $1}')"
+          [[ "$actual_sha" == "$expected_sha" ]] || die "SHA distant incorrect pour $asset_name; brouillon conservé"
+        else
+          gh release upload "$apt_tag" --repo "$APT_REPO" "$file"
+        fi
+      done
+      gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json assets --jq '.assets | length' | grep -qx 7 \
+        || die "le brouillon $apt_tag ne contient pas exactement sept paquets"
+      gh release edit "$apt_tag" --repo "$APT_REPO" --draft=false
+    else
+      gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+      validate_package_set "$tmp_dir/packages"
+    fi
   else
     if [[ -n "$packages_run" ]]; then
       wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
