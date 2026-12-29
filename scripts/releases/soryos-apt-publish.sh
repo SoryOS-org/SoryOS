@@ -1,0 +1,287 @@
+#!/usr/bin/env bash
+# Build the seven SoryOS Debian packages and publish them through SoryOS APT.
+set -Eeuo pipefail
+
+readonly SORYOS_REPO="SoryOS-org/SoryOS"
+readonly APT_REPO="SoryOS-org/soryos-apt"
+readonly PAGES_REPO="SoryOS-org/soryos-apt-pages"
+readonly PACKAGES_WORKFLOW="packages-build.yml"
+readonly WEB_WORKFLOW="lordos-web-build.yml"
+readonly PAGES_WORKFLOW="publish-pages.yml"
+readonly GATEWAY_WORKFLOW="deploy-gateway.yml"
+readonly GATEWAY_URL="https://soryos-apt-gateway.soryos621.workers.dev"
+readonly PAGES_URL="https://soryos-org.github.io/soryos-apt-pages"
+readonly CORE_PACKAGES=(lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases)
+
+packages_run=""
+resume_release=""
+release_tag=""
+mirror_tag=""
+timeout_seconds=5400
+dry_run=false
+assume_yes=false
+tmp_dir=""
+
+usage() {
+  cat <<'USAGE'
+Usage: scripts/releases/soryos-apt-publish.sh [options]
+
+Build and publish the seven SoryOS packages (six core packages plus lordos-web):
+  SoryOS GitHub Actions -> immutable SoryOS APT release -> signed Pages index -> Worker
+
+Hermes Agent is intentionally excluded; it has its own release script.
+
+Options:
+  --build-run ID     Alias for --packages-run
+  --packages-run ID   Reuse an existing successful packages-build.yml run
+  --release-tag TAG   Use a new immutable soryos-local-* APT release tag
+  --resume-release TAG Skip builds and republish Pages/Worker for an existing release
+  --mirror-tag TAG    LordOS mirror release used by Pages (default: latest)
+  --timeout SECONDS   Timeout for each GitHub Actions run (default: 5400)
+  --dry-run           Validate access and print the plan; publish nothing
+  --yes               Skip interactive confirmation
+  -h, --help          Show this help
+USAGE
+}
+
+die() { printf 'Erreur: %s\n' "$*" >&2; exit 1; }
+
+while (($#)); do
+  case "$1" in
+    --build-run) (($# >= 2)) || die "--build-run attend un ID"; packages_run="$2"; shift 2 ;;
+    --packages-run) (($# >= 2)) || die "--packages-run attend un ID"; packages_run="$2"; shift 2 ;;
+    --resume-release) (($# >= 2)) || die "--resume-release attend un tag"; resume_release="$2"; shift 2 ;;
+    --release-tag) (($# >= 2)) || die "--release-tag attend un tag"; release_tag="$2"; shift 2 ;;
+    --mirror-tag) (($# >= 2)) || die "--mirror-tag attend un tag"; mirror_tag="$2"; shift 2 ;;
+    --timeout) (($# >= 2)) || die "--timeout attend un nombre de secondes"; timeout_seconds="$2"; shift 2 ;;
+    --dry-run) dry_run=true; shift ;;
+    --yes) assume_yes=true; shift ;;
+    -h|--help) usage; exit 0 ;;
+    *) die "option inconnue: $1" ;;
+  esac
+done
+
+[[ "$timeout_seconds" =~ ^[1-9][0-9]*$ ]] || die "--timeout doit être un entier positif"
+[[ -z "$release_tag" || "$release_tag" =~ ^soryos-local-[A-Za-z0-9._-]+$ ]] || die "tag APT invalide"
+[[ -z "$resume_release" || "$resume_release" =~ ^soryos-local-[A-Za-z0-9._-]+$ ]] || die "tag de reprise invalide"
+[[ -z "$resume_release" || ( -z "$packages_run" && -z "$release_tag" ) ]] \
+  || die "--resume-release est incompatible avec --build-run, --packages-run et --release-tag"
+[[ -z "$mirror_tag" || "$mirror_tag" =~ ^apt-mirror-[A-Za-z0-9._-]+$ ]] || die "tag miroir invalide"
+[[ -z "$packages_run" || "$packages_run" =~ ^[0-9]+$ ]] || die "ID de run packages invalide"
+
+cleanup() {
+  local status=$?
+  [[ -z "$tmp_dir" ]] || rm -rf -- "$tmp_dir"
+  exit "$status"
+}
+trap cleanup EXIT
+
+require_tools() {
+  local command
+  for command in gh jq dpkg-deb sha256sum curl gpgv xz awk; do
+    command -v "$command" >/dev/null 2>&1 || die "outil requis absent: $command"
+  done
+}
+
+latest_mirror_tag() {
+  gh release list --repo "$APT_REPO" --limit 200 \
+    --json tagName,isDraft,isPrerelease,publishedAt \
+    --jq '[.[] | select((.isDraft|not) and (.isPrerelease|not) and (.tagName|startswith("apt-mirror-")))] | sort_by(.publishedAt, .tagName) | .[-1].tagName // empty'
+}
+
+next_release_tag() {
+  local version="$1" n=1 candidate releases
+  releases="$(gh release list --repo "$APT_REPO" --limit 200 --json tagName)"
+  while :; do
+    candidate="soryos-local-${version}-${n}"
+    if ! jq -e --arg tag "$candidate" 'any(.[]; .tagName == $tag)' <<< "$releases" >/dev/null; then
+      printf '%s' "$candidate"
+      return
+    fi
+    n=$((n + 1))
+  done
+}
+
+dispatch_workflow() {
+  local repo="$1" workflow="$2"; shift 2
+  local before run_id attempt
+  before="$(gh run list --repo "$repo" --workflow "$workflow" --limit 1 \
+    --json databaseId --jq '.[0].databaseId // 0')"
+  [[ "$before" =~ ^[0-9]+$ ]] || before=0
+  gh workflow run "$workflow" --repo "$repo" --ref main "$@" >/dev/null
+  for ((attempt = 0; attempt < 30; attempt++)); do
+    run_id="$(gh run list --repo "$repo" --workflow "$workflow" --limit 30 \
+      --json databaseId,event --jq "[.[] | select(.databaseId > $before and .event == \"workflow_dispatch\")] | sort_by(.databaseId) | .[-1].databaseId // empty")"
+    [[ -n "$run_id" ]] && break
+    sleep 2
+  done
+  [[ -n "${run_id:-}" ]] || die "dispatch effectué, run introuvable: $repo/$workflow"
+  printf '%s' "$run_id"
+}
+
+wait_for_run() {
+  local repo="$1" run_id="$2" label="$3" started now elapsed snapshot status conclusion url
+  started="$(date +%s)"
+  while :; do
+    snapshot="$(gh run view "$run_id" --repo "$repo" --json status,conclusion,url)"
+    status="$(jq -r '.status' <<< "$snapshot")"
+    conclusion="$(jq -r '.conclusion // ""' <<< "$snapshot")"
+    url="$(jq -r '.url // ""' <<< "$snapshot")"
+    if [[ "$status" == completed ]]; then
+      [[ "$conclusion" == success ]] || die "$label en échec: $url"
+      printf '%s terminé: %s\n' "$label" "$url"
+      return
+    fi
+    now="$(date +%s)"
+    elapsed=$((now - started))
+    ((elapsed <= timeout_seconds)) || die "timeout de ${timeout_seconds}s pour $label (run #$run_id)"
+    printf '\r%s · %s · run #%s · %ss' "$label" "$status" "$run_id" "$elapsed"
+    sleep 5
+  done
+}
+
+validate_package_set() {
+  local dir="$1" file package arch key
+  local -a files=("$dir"/*.deb)
+  ((${#files[@]} == 7)) || die "sept .deb attendus dans $dir; trouvé ${#files[@]}"
+  declare -A seen=()
+  for file in "${files[@]}"; do
+    package="$(dpkg-deb -f "$file" Package)"
+    arch="$(dpkg-deb -f "$file" Architecture)"
+    case "$package" in
+      lordos|lordos-hwdata|lordos-themes|lordos-rclone|lordos-machines|lordos-databases|lordos-web) ;;
+      *) die "paquet inattendu (Hermes est exclu): $package" ;;
+    esac
+    case "$arch" in amd64|all) ;; *) die "architecture inattendue pour $package: $arch" ;; esac
+    key="$package:$arch"
+    [[ -z "${seen[$key]:-}" ]] || die "paquet/architecture dupliqué: $key"
+    seen[$key]=1
+  done
+  for package in "${CORE_PACKAGES[@]}" lordos-web; do
+    local found=0
+    for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
+    ((found)) || die "paquet requis absent: $package"
+  done
+}
+
+verify_public_index() {
+  local keyring="$tmp_dir/soryos-keyring.gpg" inrelease="$tmp_dir/InRelease"
+  local packages="$tmp_dir/Packages.xz" package version arch stanza
+  curl --fail --location --silent --show-error \
+    "https://raw.githubusercontent.com/SoryOS-org/soryos-apt/main/keys/soryos-archive-keyring.gpg" --output "$keyring"
+  curl --fail --location --silent --show-error "$PAGES_URL/dists/soryos-stable/InRelease" --output "$inrelease"
+  gpgv --keyring "$keyring" "$inrelease" >/dev/null
+  curl --fail --location --silent --show-error \
+    "$GATEWAY_URL/dists/soryos-stable/main/binary-amd64/Packages.xz" --output "$packages"
+  for deb in "$tmp_dir"/packages/*.deb; do
+    package="$(dpkg-deb -f "$deb" Package)"
+    version="$(dpkg-deb -f "$deb" Version)"
+    arch="$(dpkg-deb -f "$deb" Architecture)"
+    stanza="$(xz -dc "$packages" | awk -v p="$package" -v v="$version" -v a="$arch" '
+      BEGIN { RS = ""; FS = "\n" }
+      {
+        pkg = ver = arch = filename = ""
+        for (i = 1; i <= NF; i++) {
+          if ($i ~ /^Package: /) pkg = substr($i, 10)
+          else if ($i ~ /^Version: /) ver = substr($i, 10)
+          else if ($i ~ /^Architecture: /) arch = substr($i, 15)
+          else if ($i ~ /^Filename: /) filename = substr($i, 11)
+        }
+        if (pkg == p && ver == v && (arch == a || arch == "all")) print filename
+      }
+    ' | head -n 1)"
+    [[ "$stanza" == pool/main/* ]] || die "$package $version ($arch) absent de l'index APT signé"
+    curl --fail --location --silent --show-error --head --max-time 60 "$GATEWAY_URL/$stanza" >/dev/null \
+      || die "le Worker ne sert pas $stanza"
+  done
+}
+
+main() {
+  require_tools
+  mkdir -p "${TMPDIR:-/tmp/opencode}"
+  tmp_dir="$(mktemp -d "${TMPDIR:-/tmp/opencode}/soryos-apt.XXXXXXXX")"
+  mkdir -p "$tmp_dir/packages"
+  local version selected_mirror web_source_tag package_source_tag apt_tag
+  version="$(jq -r '.version' package.json)"
+  [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || die "version SoryOS invalide: $version"
+  selected_mirror="${mirror_tag:-$(latest_mirror_tag)}"
+  [[ "$selected_mirror" =~ ^apt-mirror-[A-Za-z0-9._-]+$ ]] || die "aucun release apt-mirror publié"
+  apt_tag="${resume_release:-${release_tag:-$(next_release_tag "$version")}}"
+  gh api user >/dev/null
+  gh workflow view "$PACKAGES_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
+  gh workflow view "$WEB_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
+  gh workflow view "$PAGES_WORKFLOW" --repo "$PAGES_REPO" >/dev/null
+  gh workflow view "$GATEWAY_WORKFLOW" --repo "$APT_REPO" >/dev/null
+
+  printf '\nPublication SoryOS APT\n'
+  printf '  Paquets : six paquets cœur + lordos-web (sans Hermes Agent)\n'
+  printf '  Release APT : %s\n  Miroir Pages : %s\n' "$apt_tag" "$selected_mirror"
+  if [[ "$dry_run" == true ]]; then
+    printf 'Mode dry-run : aucun build ni publication déclenché.\n'
+    return
+  fi
+  if [[ "$assume_yes" != true ]]; then
+    [[ -t 0 ]] || die "confirmation interactive requise; relance avec --yes"
+    local answer
+    read -r -p "Lancer les deux builds et publier ces sept paquets ? (oui/non) " answer
+    [[ "${answer,,}" =~ ^(oui|o|yes|y)$ ]] || die "annulé"
+  fi
+
+  if [[ -n "$resume_release" ]]; then
+    gh release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+    validate_package_set "$tmp_dir/packages"
+    gh release view "$apt_tag" --repo "$APT_REPO" --json isDraft --jq '.isDraft' | grep -qx false \
+      || die "la release $apt_tag est encore un brouillon; termine ou annule sa publication manuellement"
+  else
+    if [[ -n "$packages_run" ]]; then
+      wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
+    else
+      packages_run="$(dispatch_workflow "$SORYOS_REPO" "$PACKAGES_WORKFLOW" -f package_scope=all -f include_hermes=false)"
+      wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
+    fi
+    local package_attempt
+    package_attempt="$(gh run view "$packages_run" --repo "$SORYOS_REPO" --json attempt --jq '.attempt')"
+    package_source_tag="soryos-pkgs-${packages_run}-${package_attempt}"
+    gh release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+
+    web_source_tag="soryos-web-${version}-$(date -u +%Y%m%d%H%M%S)"
+    local web_build_run
+    web_build_run="$(dispatch_workflow "$SORYOS_REPO" "$WEB_WORKFLOW" -f "release_tag=$web_source_tag")"
+    wait_for_run "$SORYOS_REPO" "$web_build_run" "Build lordos-web"
+    gh release download "$web_source_tag" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/packages"
+    validate_package_set "$tmp_dir/packages"
+
+    gh release view "$apt_tag" --repo "$APT_REPO" >/dev/null 2>&1 && die "la release $apt_tag existe déjà; choisis un tag inédit"
+    local notes_file file package deb_version arch sha
+    notes_file="$tmp_dir/release-notes.md"
+    {
+      printf 'Seven SoryOS Debian packages, built by GitHub Actions.\n\n'
+      printf 'Source core release: %s\nSource lordos-web release: %s\n\n' "$package_source_tag" "$web_source_tag"
+      for file in "$tmp_dir"/packages/*.deb; do
+        package="$(dpkg-deb -f "$file" Package)"
+        deb_version="$(dpkg-deb -f "$file" Version)"
+        arch="$(dpkg-deb -f "$file" Architecture)"
+        sha="$(sha256sum "$file" | awk '{print $1}')"
+        printf '%s %s %s SHA-256: %s\n' "$package" "$deb_version" "$arch" "$sha"
+      done
+    } > "$notes_file"
+    gh release create "$apt_tag" "$tmp_dir"/packages/*.deb --repo "$APT_REPO" --draft \
+      --title "SoryOS packages $apt_tag" --notes-file "$notes_file"
+    gh release view "$apt_tag" --repo "$APT_REPO" --json assets --jq '.assets | length' | grep -qx 7 \
+      || die "les sept assets n'ont pas été uploadés; le brouillon $apt_tag est conservé"
+    gh release edit "$apt_tag" --repo "$APT_REPO" --draft=false
+  fi
+
+  local pages_run worker_run
+  pages_run="$(dispatch_workflow "$PAGES_REPO" "$PAGES_WORKFLOW" \
+    -f "release_tag=$selected_mirror" -f "package_release_tag=$apt_tag")"
+  wait_for_run "$PAGES_REPO" "$pages_run" "Pages + index APT signé"
+  worker_run="$(dispatch_workflow "$APT_REPO" "$GATEWAY_WORKFLOW")"
+  wait_for_run "$APT_REPO" "$worker_run" "Worker Cloudflare"
+  verify_public_index
+  printf '\nPublication terminée : %s\nAPT : %s/dists/soryos-stable/\n' "$apt_tag" "$GATEWAY_URL"
+  printf 'Builds : https://github.com/%s/actions/runs/%s ; https://github.com/%s/actions/workflows/%s\n' \
+    "$SORYOS_REPO" "$packages_run" "$SORYOS_REPO" "$WEB_WORKFLOW"
+}
+
+main "$@"

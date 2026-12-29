@@ -18,6 +18,11 @@ on:
           - all
           - lordos-only
         default: all
+      include_hermes:
+        description: Also build the separate Hermes Agent package in the source release
+        required: true
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -107,11 +112,8 @@ jobs:
           sh tools/iso/mkdeb-themes.sh "$out"
           sh tools/iso/mkdeb-machines.sh "$out"
           sh tools/iso/mkdeb-databases.sh "$out"
-          sh tools/mkdeb-hermes-agent.sh
-          cp soryos-hermes-agent_*.deb "$out/"
           test -s "$out/lordos_${version}_${arch}.deb"
           test -s "$out/lordos-rclone_1.75.2-1_${arch}.deb"
-          test -s "$out/soryos-hermes-agent_1.0.0_${arch}.deb"
           check="$(mktemp -d)"
           dpkg-deb -x "$out/lordos_${version}_${arch}.deb" "$check"
           grep -Fqx 'Suites: soryos-stable' "$check/usr/lib/lordos/apt/lordos.sources"
@@ -119,6 +121,14 @@ jobs:
           test -s "$check/usr/share/keyrings/soryos-archive-keyring.gpg"
           test -s "$check/usr/share/keyrings/lordos-archive-keyring.gpg"
           rm -rf "$check"
+
+      - name: Build Hermes Agent Debian package
+        if: inputs.package_scope == 'all' && inputs.include_hermes
+        run: |
+          set -euo pipefail
+          sh tools/mkdeb-hermes-agent.sh
+          cp soryos-hermes-agent_*.deb /tmp/lordos-packages/out/
+          test -s /tmp/lordos-packages/out/soryos-hermes-agent_1.0.0_amd64.deb
 
       - name: Build only the lordos Debian package (no ISO)
         if: inputs.package_scope == 'lordos-only'
@@ -139,14 +149,18 @@ jobs:
             exit 1
           fi
 
-      - name: Validate only the six core packages
+      - name: Validate the core package release (Hermes optional)
         if: inputs.package_scope == 'all'
         shell: bash
+        env:
+          INCLUDE_HERMES: ${{ inputs.include_hermes }}
         run: |
           set -euo pipefail
           shopt -s nullglob
           files=(/tmp/lordos-packages/out/*.deb)
-          ((${#files[@]} == 7))
+          expected=6
+          if [[ "$INCLUDE_HERMES" == true ]]; then expected=7; fi
+          ((${#files[@]} == expected))
           declare -A seen=()
           for file in "${files[@]}"; do
             package="$(dpkg-deb -f "$file" Package)"
@@ -166,11 +180,20 @@ jobs:
             [[ -z "${seen[$key]:-}" ]] || { echo "duplicate package architecture: $key" >&2; exit 1; }
             seen[$key]=1
           done
-          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases soryos-hermes-agent; do
+          for package in lordos lordos-hwdata lordos-themes lordos-rclone lordos-machines lordos-databases; do
             found=0
             for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
             ((found)) || { echo "required core package missing: $package" >&2; exit 1; }
           done
+          if [[ "$INCLUDE_HERMES" == true ]]; then
+            found=0
+            for key in "${!seen[@]}"; do [[ "$key" == soryos-hermes-agent:* ]] && found=1; done
+            ((found)) || { echo 'requested Hermes package missing' >&2; exit 1; }
+          else
+            for key in "${!seen[@]}"; do
+              [[ "$key" != soryos-hermes-agent:* ]] || { echo 'Hermes package must be excluded' >&2; exit 1; }
+            done
+          fi
 
       - name: Validate only lordos
         if: inputs.package_scope == 'lordos-only'
