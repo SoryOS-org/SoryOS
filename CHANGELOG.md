@@ -10,9 +10,11 @@ of the matching [GitHub release](https://github.com/lordbasex/LordOS/releases), 
 
 ## [Unreleased]
 
-Current SoryOS beta build: **0.8.10.4** (the version in `package.json`), published as a signed `lordos` `.deb` package from the packages-only release workflow (no ISO or AI model package built for this version). Earlier LordOS release entries below are retained as project history.
+Current SoryOS beta build: **0.8.10.6** (the version in `package.json`), published as signed Debian packages from the packages-only release workflow (no ISO or AI model package built for this version). Earlier LordOS release entries below are retained as project history.
 
 ### Fixed
+
+- **SoryOS branding in installed system code.** The current release rebuilds the shell bundles, locales and icons from this source tree and publishes them as a version newer than the previously installed 0.8.10.5 build. Historical Debian package and filesystem identifiers remain unchanged.
 
 - **Alma answers normal conversation with Gemini.** Conversational Alma requests now allow enough output tokens for
   Gemini's low reasoning budget and the JSON reply; computer-action requests keep their existing bound. Verified by

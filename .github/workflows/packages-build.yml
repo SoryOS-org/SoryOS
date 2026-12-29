@@ -205,7 +205,8 @@ jobs:
           ((${#files[@]} == 1))
           test "$(dpkg-deb -f "${files[0]}" Package)" = lordos
           case "$(dpkg-deb -f "${files[0]}" Architecture)" in amd64) ;; *) exit 1 ;; esac
-          case "$(dpkg-deb -f "${files[0]}" Version)" in 0.8.10.4) ;; *) exit 1 ;; esac
+          expected_version="$(node -p "require('./package.json').version")"
+          test "$(dpkg-deb -f "${files[0]}" Version)" = "$expected_version"
 
       - name: Publish signed core packages release
         env:
