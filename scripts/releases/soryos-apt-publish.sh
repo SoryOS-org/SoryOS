@@ -263,7 +263,7 @@ main() {
       wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
     fi
     local package_attempt
-    package_attempt="$(gh_read_retry run view "$packages_run" --repo "$SORYOS_REPO" --json attempt --jq '.attempt')"
+    package_attempt="$(gh_read_retry api "repos/$SORYOS_REPO/actions/runs/$packages_run" --jq '.run_attempt')"
     package_source_tag="soryos-pkgs-${packages_run}-${package_attempt}"
     gh_read_retry release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
 
