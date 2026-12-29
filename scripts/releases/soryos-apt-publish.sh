@@ -251,7 +251,7 @@ main() {
   fi
 
   if [[ -n "$resume_release" ]]; then
-    local release_info is_draft core_source web_source file asset_name remote_dir remote_file expected_sha actual_sha
+    local release_info is_draft core_source web_source file asset_name remote_dir remote_file expected_sha actual_sha upload_attempt
     release_info="$(gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json isDraft,body,assets)"
     is_draft="$(jq -r '.isDraft' <<< "$release_info")"
     if [[ "$is_draft" == true ]]; then
@@ -282,7 +282,18 @@ main() {
           actual_sha="$(sha256sum "$remote_file" | awk '{print $1}')"
           [[ "$actual_sha" == "$expected_sha" ]] || die "SHA distant incorrect pour $asset_name; brouillon conservé"
         else
-          gh release upload "$apt_tag" --repo "$APT_REPO" "$file"
+          for ((upload_attempt = 1; upload_attempt <= 5; upload_attempt++)); do
+            if gh release upload "$apt_tag" --repo "$APT_REPO" "$file"; then
+              break
+            fi
+            release_info="$(gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json isDraft,body,assets)"
+            if jq -e --arg name "$asset_name" 'any(.assets[]; .name == $name)' <<< "$release_info" >/dev/null; then
+              break
+            fi
+            ((upload_attempt < 5)) || die "échec de l'upload de $asset_name; brouillon conservé"
+            printf 'Upload GitHub interrompu; nouvelle tentative pour %s (%s/5).\n' "$asset_name" "$upload_attempt" >&2
+            sleep $((upload_attempt * 3))
+          done
         fi
       done
       gh_read_retry release view "$apt_tag" --repo "$APT_REPO" --json assets --jq '.assets | length' | grep -qx 7 \
