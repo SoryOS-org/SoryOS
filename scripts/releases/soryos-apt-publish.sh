@@ -94,7 +94,7 @@ gh_read_retry() {
       return 0
     fi
     error_text="$(cat "$error_file")"
-    if ! grep -Eqi 'TLS handshake timeout|context deadline exceeded|connection reset|temporary failure|timed out|HTTP 429|HTTP 50[234]|rate limit' <<< "$error_text" \
+    if ! grep -Eqi 'TLS handshake timeout|context deadline exceeded|connection reset|error connecting to api\.github\.com|temporary failure|could not resolve|network is unreachable|dial tcp|unexpected EOF|timed out|HTTP 429|HTTP 50[234]|rate limit' <<< "$error_text" \
       || ((attempt == 5)); then
       printf '%s\n' "$error_text" >&2
       rm -f "$error_file" "$output_file"
