@@ -260,8 +260,8 @@ main() {
       [[ "$core_source" =~ ^soryos-pkgs-[A-Za-z0-9._-]+$ ]] || die "release source cœur invalide dans le brouillon"
       [[ "$web_source" =~ ^soryos-web-[A-Za-z0-9._-]+$ ]] || die "release source lordos-web invalide dans le brouillon"
       mkdir -p "$tmp_dir/core" "$tmp_dir/web"
-      gh_read_retry release download "$core_source" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/core"
-      gh_read_retry release download "$web_source" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/web"
+      gh_read_retry release download "$core_source" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/core" --skip-existing
+      gh_read_retry release download "$web_source" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/web" --skip-existing
       cp "$tmp_dir"/core/*.deb "$tmp_dir/packages/"
       cp "$tmp_dir"/web/*.deb "$tmp_dir/packages/"
       validate_package_set "$tmp_dir/packages"
@@ -277,7 +277,7 @@ main() {
         if jq -e --arg name "$asset_name" 'any(.assets[]; .name == $name)' <<< "$release_info" >/dev/null; then
           remote_dir="$tmp_dir/remote-$asset_name"
           mkdir -p "$remote_dir"
-          gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern "$asset_name" --dir "$remote_dir"
+          gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern "$asset_name" --dir "$remote_dir" --skip-existing
           remote_file="$remote_dir/$asset_name"
           actual_sha="$(sha256sum "$remote_file" | awk '{print $1}')"
           [[ "$actual_sha" == "$expected_sha" ]] || die "SHA distant incorrect pour $asset_name; brouillon conservé"
@@ -300,7 +300,7 @@ main() {
         || die "le brouillon $apt_tag ne contient pas exactement sept paquets"
       gh release edit "$apt_tag" --repo "$APT_REPO" --draft=false
     else
-      gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+      gh_read_retry release download "$apt_tag" --repo "$APT_REPO" --pattern '*.deb' --dir "$tmp_dir/packages" --skip-existing
       validate_package_set "$tmp_dir/packages"
     fi
   else
@@ -313,13 +313,13 @@ main() {
     local package_attempt
     package_attempt="$(gh_read_retry api "repos/$SORYOS_REPO/actions/runs/$packages_run" --jq '.run_attempt')"
     package_source_tag="soryos-pkgs-${packages_run}-${package_attempt}"
-    gh_read_retry release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages"
+    gh_read_retry release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages" --skip-existing
 
     web_source_tag="soryos-web-${version}-$(date -u +%Y%m%d%H%M%S)"
     local web_build_run
     web_build_run="$(dispatch_workflow "$SORYOS_REPO" "$WEB_WORKFLOW" -f "release_tag=$web_source_tag")"
     wait_for_run "$SORYOS_REPO" "$web_build_run" "Build lordos-web"
-    gh_read_retry release download "$web_source_tag" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/packages"
+    gh_read_retry release download "$web_source_tag" --repo "$SORYOS_REPO" --pattern 'lordos-web_*.deb' --dir "$tmp_dir/packages" --skip-existing
     validate_package_set "$tmp_dir/packages"
 
     if gh_read_retry release view "$apt_tag" --repo "$APT_REPO" >/dev/null 2>&1; then
