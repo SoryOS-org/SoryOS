@@ -54,12 +54,13 @@ import { textFocusBox } from './components.jsx';
 import { SecretField, closeSecret, forgetSecret } from './secretfield.jsx';
 import { openFileWithApps } from './sysopen.js';
 import { launchApp, launcherAppsNow, windowLinuxApp } from './apps.js';
+import { webAppOfWindow } from './webapps.js';
 import * as fs from './fs.js';
 import {
-  serializeTree, findNodes, readParts, displayBoxOf, layerParts, hasDialog, handDialogs, makeRefs, own, allowed, appOfWindow, windowsList, matchApp, filterLog, SYSTEM_Z, blackoutNodes, unionBox,
+  serializeTree, findNodes, readParts, displayBoxOf, layerParts, hasDialog, handDialogs, makeRefs, own, allowed, allowedWindow, appOfWindow, windowsList, matchApp, filterLog, SYSTEM_Z, blackoutNodes, unionBox,
   reachUp, softDenied, hardDenied, setLentWindow, lendTarget, setOpen, openLevel, describeTarget, grantView, shouldServe, confirmLines,
   codeWindowKind, pausedNotice, bannerSize,
-  setterError, shownApp, windowKind, runningIsolated, unframedWindow,
+  setterError, shownApp, isolatedAppOf, windowKind, runningIsolated, unframedWindow,
 } from './handsmodel.js';
 import { TERMINAL_EMULATOR_IDS, isTerminalProgram } from './launchergridmodel.js';
 import { appEntries, parseAppReply, makeAppProxies } from './handsappmodel.js';
@@ -231,7 +232,11 @@ const logApp = (id) => { const b = String(id || '').split('#')[0]; return /^[A-Z
 // the app a record names a window by: an isolated LordOS app's own id (lord-server's word, handsmodel.js shownApp), as
 // windows_context names it; before, a record said "linux" for Mail's window while its kind said "package" (QA ws219,
 // AUD-1). Under an allowlist it stays the word the allowlist matched.
-const recApp = (id, allow) => (id ? logApp(shownApp(wm.get(id) || { id }, allow)) : '');
+const recApp = (id, allow) => {
+  if (!id) return '';
+  const w = wm.get(id) || { id };
+  return logApp(shownApp(w, allow, launcherIdOfHandsWindow(w)));
+};
 
 // (the audit trail, docs/HANDS.md) a window for a record: its id, its kind in closed words and its title; no title of a
 // window whose inside an agent never sees (a person-only app, a protected window): the record says only which app
@@ -318,13 +323,26 @@ function placeOf(inst) {
 }
 const appOfId = (id) => appOfWindow(wm.get(id) || { id });
 const frontWindow = () => { try { return wm.focused(); } catch (e) { return null; } };
+// Hands settings store launcher ids (`desktop:firefox`, `flatpak:…`, `web:…`, or a LordOS app id), while every
+// Wayland client is hosted as the generic `linux` window. Resolve its launcher key through the shell's current app
+// catalog. This preserves the existing same-user app-id trust model; it is not process authentication.
+function launcherIdOfHandsWindow(w) {
+  const isolated = isolatedAppOf(w);
+  if (isolated) return isolated;
+  const web = webAppOfWindow(w);
+  if (web?.entry?.id) return `web:${web.entry.id}`;
+  const appId = w?.args?.appId;
+  return typeof appId === 'string' && appId ? windowLinuxApp(appId)?.id || '' : '';
+}
+const handsWindowAllowed = (allow, w) => allowedWindow(allow, w, launcherIdOfHandsWindow(w));
+const handsWindowIdAllowed = (allow, id) => handsWindowAllowed(allow, wm.get(id) || { id });
 // what is at a host instance belongs to an allowed app: its window's, or for the menu bar, menus and sheets the window
 // in front's; never the Dock, the launcher, the desktop or a notification under an allowlist
 function instAllowed(inst, allow) {
   if (!Array.isArray(allow) || !allow.length) return true;
   const { win, z } = placeOf(inst);
-  if (win) return allowed(allow, appOfId(win));
-  if (z === 20 || z === 50 || z === 60) { const f = frontWindow(); return !!f && allowed(allow, appOfId(f)); }
+  if (win) return handsWindowIdAllowed(allow, win);
+  if (z === 20 || z === 50 || z === 60) { const f = frontWindow(); return !!f && handsWindowIdAllowed(allow, f); }
   return false;
 }
 // the node, or one it is inside, is protected, denied (a person-only surface only when not in the window lent to this
@@ -349,16 +367,16 @@ const layer = (z) => hostRoots().find((r) => r.z === z);
 function rootsFor(window, allow) {
   if (window === 'desktop') {
     if (Array.isArray(allow) && allow.length) {
-      const out = windows.get().filter((w) => allowed(allow, appOfWindow(w)) && !w.minimized)
+      const out = windows.get().filter((w) => handsWindowAllowed(allow, w) && !w.minimized)
         .map((w) => ({ node: frameInst(w.id), z: 0, win: w.id, title: windowTitle(w) })).filter((r) => r.node);
-      if (allowed(allow, appOfId(frontWindow()))) for (const z of [20, 50, 60]) { const l = layer(z); if (l) out.push(l); }
+      if (handsWindowIdAllowed(allow, frontWindow())) for (const z of [20, 50, 60]) { const l = layer(z); if (l) out.push(l); }
       return { roots: out };
     }
     return { roots: hostRoots().filter((r) => r.z < SYSTEM_Z) };
   }
   const id = window || frontWindow();
   if (!id || !wm.get(id)) return { error: 'not-found' };
-  if (!allowed(allow, appOfId(id))) return { error: 'allowlist' };
+  if (!handsWindowIdAllowed(allow, id)) return { error: 'allowlist' };
   const f = frameInst(id);
   if (!f) return { error: noFrame(id) };
   const roots = [{ node: f, z: 0, win: id, title: windowTitle(wm.get(id)) }];
@@ -403,7 +421,10 @@ const OPS = {
   },
   windows(a) {
     const list = windows.get().map((w) => ({ ...w, frame: shownFrame(w) }));
-    return { windows: windowsList(list, { focusedId: frontWindow(), displayOf, titleOf: (w) => windowTitle(w), allow: a.allow, kindOf }) };
+    return { windows: windowsList(list, {
+      focusedId: frontWindow(), displayOf, titleOf: (w) => windowTitle(w), allow: a.allow, kindOf,
+      allowWindow: (w) => handsWindowAllowed(a.allow, w), launcherIdOf: launcherIdOfHandsWindow,
+    }) };
   },
   apps(a) {
     const r = rootsFor(a.window || '', a.allow);
@@ -500,13 +521,13 @@ const OPS = {
     // the field's box only (where the agent cursor rests and pulses while it types), never what is in it
     const fb = box && !box.deleted ? boxOf(box) : null;
     return { secure, nodes, dialog, dialogNode, box: fb ? fb.slice(0, 4) : null, terminal, app: recApp(f, a.allow), ...recWindow(f), win: f ? String(f) : '',
-      allowed: !(Array.isArray(a.allow) && a.allow.length) || (!!f && allowed(a.allow, appOfId(f))) };
+      allowed: !(Array.isArray(a.allow) && a.allow.length) || (!!f && handsWindowIdAllowed(a.allow, f)) };
   },
   // (the audit trail) the window a look, a close or a handoff names ("" the one in front), for its record: its id, app
   // and kind, and its title unless it is a person-only or protected one. Nothing of what is in it.
   winfo(a) {
     const id = String(a.window || frontWindow() || '');
-    if (!id || !wm.get(id) || !allowed(a.allow, appOfId(id))) return { win: /^[A-Za-z0-9._:#@+-]{1,128}$/.test(id) ? id : '' };
+    if (!id || !wm.get(id) || !handsWindowIdAllowed(a.allow, id)) return { win: /^[A-Za-z0-9._:#@+-]{1,128}$/.test(id) ? id : '' };
     return { app: recApp(id, a.allow), ...recWindow(id) };
   },
   setvalue(a) {
@@ -533,7 +554,7 @@ const OPS = {
     const id = a.window || frontWindow();
     const w = id ? wm.get(id) : null;
     if (!w || w.minimized) return { error: 'not-found' };
-    if (!allowed(a.allow, appOfWindow(w))) return { error: 'allowlist' };
+    if (!handsWindowAllowed(a.allow, w)) return { error: 'allowlist' };
     const node = wm.frameNode(id);
     const b = node ? boxOf({ id: node }) : null;
     // its sheets (a modal of its own: Settings → Wallpaper's sheet, a file dialog), painted over it as Screenshots does
@@ -557,7 +578,7 @@ const OPS = {
   region(a) {
     const meets = (b) => !!b && a.x < b[0] + b[2] && a.x + a.w > b[0] && a.y < b[1] + b[3] && a.y + a.h > b[1];
     const shows = windows.get().some((w) => {
-      if (w.minimized || !allowed(a.allow, appOfWindow(w))) return false;
+      if (w.minimized || !handsWindowAllowed(a.allow, w)) return false;
       const node = wm.frameNode(w.id);
       return meets(node ? boxOf({ id: node }) : null);
     }) || tiedSurfaces(a.allow).some((n) => meets(boxOf(n)));
@@ -566,8 +587,8 @@ const OPS = {
   // fail closed: everything is black but the allowed windows and the menus, popovers and sheets tied to one of them
   blackout(a) {
     const keep = new Set();
-    for (const w of windows.get()) if (!w.minimized && allowed(a.allow, appOfWindow(w))) { const n = wm.frameNode(w.id); if (n) keep.add(n); }
-    const kept = (n) => keep.has(n.id) || (typeof own(n.props, 'handsWin') === 'string' && allowed(a.allow, appOfId(own(n.props, 'handsWin'))));
+    for (const w of windows.get()) if (!w.minimized && handsWindowAllowed(a.allow, w)) { const n = wm.frameNode(w.id); if (n) keep.add(n); }
+    const kept = (n) => keep.has(n.id) || (typeof own(n.props, 'handsWin') === 'string' && handsWindowIdAllowed(a.allow, own(n.props, 'handsWin')));
     return { nodes: blackoutNodes(hostRoots().filter((r) => r.z < SYSTEM_Z), kept) };
   },
   open(a) {
@@ -617,7 +638,7 @@ const OPS = {
   close(a) {
     const w = wm.get(a.window);
     if (!w) return { error: 'not-found' };
-    if (!allowed(a.allow, appOfWindow(w))) return { error: 'allowlist' };
+    if (!handsWindowAllowed(a.allow, w)) return { error: 'allowlist' };
     return { closed: wm.close(a.window) !== false };
   },
   // close_window and open_app wait for it to happen (hands.c PH_WAIT): the window is gone; how many nodes its tree has
@@ -652,7 +673,7 @@ const OPS = {
     if (!id) return { window: '', gone: false, title: '', personOnly: false, dialog, prompt };
     const w = wm.get(id);
     if (!w) return { window: id, gone: true, dialog, prompt };
-    if (!allowed(a.allow, appOfWindow(w))) return { error: 'allowlist' };
+    if (!handsWindowAllowed(a.allow, w)) return { error: 'allowlist' };
     const fi = frameInst(id);
     // a person-only app, a protected window, or a handsDeny / protected / secret node shown in it (a person-only Settings
     // page, a password field, a destructive confirmation): counted, never read
@@ -793,7 +814,7 @@ function tiedSurfaces(allow) {
   const walk = (n, d) => {
     if (!n || d > 4096 || out.length > 64) return;
     const w = own(n.props, 'handsWin');
-    if (typeof w === 'string' && allowed(allow, appOfId(w)) && n.id) { out.push(n); return; }
+    if (typeof w === 'string' && handsWindowIdAllowed(allow, w) && n.id) { out.push(n); return; }
     for (let c = n.first; c; c = c.next) walk(c, d + 1);
   };
   for (const r of hostRoots()) if (r.z > 0 && r.z < SYSTEM_Z) walk(r.node, 0);
@@ -971,7 +992,7 @@ function eventsLook() {
       let hand = { count: 0, guarded: false };
       if (!quiet && !w.minimized) { try { hand = handDialogs(frameInst(w.id)); } catch (e) { hand = { count: 0, guarded: false }; } }
       // named by its real app id (an isolated LordOS app's window; handsmodel.js shownApp); `quiet` keeps the rule's own id
-      return { id: w.id, app: shownApp(w, st.allow), focused: w.id === front, minimized: !!w.minimized, kind: kindOf(w), quiet,
+      return { id: w.id, app: shownApp(w, st.allow, launcherIdOfHandsWindow(w)), focused: w.id === front, minimized: !!w.minimized, kind: kindOf(w), quiet,
         dialogs: mine.length + hand.count, guarded: mine.some(guardedDialog) || hand.guarded, sheets: sheetCount };
     }),
     desktopDialogs: dl.filter((d) => d.win === null).length,

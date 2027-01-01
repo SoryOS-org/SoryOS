@@ -132,7 +132,7 @@ static JSValue f_portal_set(JSContext *c, JSValueConst t, int argc, JSValueConst
     JSValue dv = JS_GetPropertyStr(c, argv[0], "dark");
     int dark = JS_ToBool(c, dv);
     JS_FreeValue(c, dv);
-    char hex[8] = "", name[16] = "", buttons[64] = "";
+    char hex[8] = "", name[16] = "", buttons[64] = "", theme[64] = "";
     double rgb[3] = { 0.04, 0.52, 1.0 };
     if (get_word(c, argv[0], "accent", hex, sizeof hex, "#0123456789abcdefABCDEF") && hex[0] == '#' && strlen(hex) == 7) {
         unsigned long v = strtoul(hex + 1, NULL, 16);
@@ -142,9 +142,12 @@ static JSValue f_portal_set(JSContext *c, JSValueConst t, int argc, JSValueConst
     }
     int has_name = get_word(c, argv[0], "accentName", name, sizeof name, "abcdefghijklmnopqrstuvwxyz");
     int has_buttons = get_word(c, argv[0], "buttons", buttons, sizeof buttons, "abcdefghijklmnopqrstuvwxyz,:");
+    int has_theme = get_word(c, argv[0], "theme", theme, sizeof theme,
+                             "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-");
     char style[8] = "";                     /* the buttons' look: only compared against gtktheme.h's list */
     int has_style = get_word(c, argv[0], "buttonStyle", style, sizeof style, "abcdefghijklmnopqrstuvwxyz");
-    portal_set(dark, rgb, has_name ? name : NULL, has_buttons ? buttons : NULL, has_style ? style : NULL);
+    portal_set(dark, rgb, has_name ? name : NULL, has_buttons ? buttons : NULL, has_style ? style : NULL,
+               has_theme ? theme : NULL);
     webask_scheme(dark);                    /* web apps' prefers-color-scheme (web/webscheme.h) */
     const char *th, *bl, *fo, *ic;          /* GTK 3 on X11 (Xwayland) reads the same through XSETTINGS */
     portal_gtk_values(&th, &bl, &fo, &ic);

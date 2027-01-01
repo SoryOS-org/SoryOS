@@ -1,7 +1,7 @@
 // hands_model_test.mjs — Hands' reader (sdk/handsmodel.js, docs/HANDS.md): the UI tree as text with ref_N ids. Refs stay
 // the same for a node while it lives; a password's value, a protected node's text, a handsDeny node and the system band
 // never come out; find; the windows list and the allowlist; and the prompt's texts claim nothing is verified.
-import { serializeTree, findNodes, makeRefs, roleOf, windowsList, matchApp, filterLog, allowed, clean, blackoutNodes, optionIndex, unionBox, reachUp, lendTarget, setOpen, openLevel, describeTarget, codeWindowKind, TYPED_SAFE_LINUX_IDS, shownApp, isolatedAppOf, windowKind, runningIsolated, unframedWindow, setterError, appOfWindow } from '../../sdk/handsmodel.js';
+import { serializeTree, findNodes, makeRefs, roleOf, windowsList, matchApp, filterLog, allowed, allowedWindow, clean, blackoutNodes, optionIndex, unionBox, reachUp, lendTarget, setOpen, openLevel, describeTarget, codeWindowKind, TYPED_SAFE_LINUX_IDS, shownApp, isolatedAppOf, windowKind, runningIsolated, unframedWindow, setterError, appOfWindow } from '../../sdk/handsmodel.js';
 import { readFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 
@@ -381,9 +381,20 @@ yes('the prompt says a program of the account asked', /program running on your a
   eq('the terminal and typed-text rule is untouched', [codeWindowKind(mail), codeWindowKind(fox), codeWindowKind(xterm), codeWindowKind(anon), codeWindowKind({ id: 'linux#3', args: { surface: 3, appId: 'code' } })], ['', '', 'linux', 'linux', 'linux']);
   eq('an app id that is no id is not a name', [isolatedAppOf({ id: 'linux#1', args: { surface: 1, pkg: true, own: 'a b\n' } }), isolatedAppOf({ id: 'linux#1', args: { surface: 1, pkg: true, own: 7 } }), isolatedAppOf({ id: 'mail', args: { pkg: true, own: 'mail' } }), isolatedAppOf(null)], ['', '', '', '']);
   eq('a client that sets app_id "mail" is not Mail', [isolatedAppOf({ id: 'linux#4', args: { surface: 4, pkg: true, appId: 'mail' } }), windowKind({ id: 'linux#4', args: { surface: 4, pkg: true, appId: 'mail' } })], ['', 'linux']);
-  // under an allowlist the name stays the word the allowlist matched: listed for "linux", never for "mail"
-  eq('allowlist: matched and named by the same word', [windowsList([mail, notes], { allow: ['linux'] }).map((w) => [w.id, w.app, w.kind]), windowsList([mail, notes], { allow: ['mail'] }).length, shownApp(mail, ['linux']), shownApp(mail, []), shownApp(mail)],
-    [[['linux#6', 'linux', 'native']], 0, 'linux', 'mail', 'mail']);
+  const launcherIdOf = (w) => w.args?.own || (w.args?.appId ? `desktop:${w.args.appId}` : '');
+  const isAllowed = (allow, w) => allowedWindow(allow, w, launcherIdOf(w));
+  const scoped = windowsList([mail, fox, notes], {
+    allow: ['desktop:firefox'],
+    allowWindow: (w) => isAllowed(['desktop:firefox'], w),
+    launcherIdOf,
+    kindOf: (w) => windowKind(w, isPkg),
+  });
+  eq('allowlist: selected Linux app appears under its typed launcher id', scoped.map((w) => [w.id, w.app, w.kind]), [['linux#7', 'desktop:firefox', 'linux']]);
+  eq('allowlist: selected isolated app uses its server-known id; unrelated app is hidden',
+    [isAllowed(['mail'], mail), isAllowed(['mail'], fox), windowsList([mail, fox], { allow: ['linux'] }).map((w) => w.id)],
+    [true, false, ['linux#6', 'linux#7']]);
+  eq('allowlist: missing launcher identity does not match a different app', allowedWindow(['desktop:firefox'], anon, ''), false);
+  eq('unrestricted app naming remains unchanged', [shownApp(mail, []), shownApp(mail)], ['mail', 'mail']);
   // (bug M) open_app on a running isolated app: its window; a window listed but not drawn yet is settling
   eq('running: the app\'s last window, by its id only', [runningIsolated([mail, fox, { ...mail, id: 'linux#12' }], 'mail')?.id, runningIsolated([mail, fox], 'firefox'), runningIsolated([fox, notes], 'mail'), runningIsolated(null, 'mail')], ['linux#12', null, null, null]);
   eq('a listed window with no frame yet: settling when it should show; gone when minimized, hidden or unknown',

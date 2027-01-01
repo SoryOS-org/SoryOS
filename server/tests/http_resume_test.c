@@ -26,7 +26,7 @@ static int pass, fail;
 #define SIZE (3u << 20)
 static unsigned char data[SIZE];
 
-enum { M_RANGE, M_IGNORE, M_BADRANGE, M_416 };
+enum { M_RANGE, M_IGNORE, M_BADRANGE, M_416, M_404 };
 static int port;
 
 /* one server per case: mode says how it answers a Range request; cut > 0 closes the connection after that many body
@@ -71,6 +71,9 @@ static pid_t serve(int mode, size_t cut) {
                      len, off, SIZE - 1, SIZE);
         } else if (ranged && mode == M_416) {
             snprintf(h, sizeof h, "HTTP/1.1 416 Range Not Satisfiable\r\nContent-Length: 0\r\nContent-Range: bytes */%u\r\n\r\n", SIZE);
+            len = 0;
+        } else if (mode == M_404) {
+            snprintf(h, sizeof h, "HTTP/1.1 404 Not Found\r\nContent-Length: 0\r\nConnection: close\r\n\r\n");
             len = 0;
         } else snprintf(h, sizeof h, "HTTP/1.1 200 OK\r\nContent-Length: %u\r\nConnection: close\r\n\r\n", SIZE);
         if (write(c, h, strlen(h)) < 0) { close(c); continue; }
@@ -175,6 +178,12 @@ int main(void) {
     fetch(&it, 1);
     stop(s);
     T("416: from the start", kept > 0 && it.resumed == 0 && whole_ok(&it));
+
+    /* an unpublished image keeps its HTTP status as data for the caller, not just in a localized error string */
+    s = serve(M_404, 0);
+    fetch(&it, 0);
+    stop(s);
+    T("404: status remains available to caller", it.status == 404 && strstr(it.err, "404") != NULL);
 
     /* a part that was changed: resumed, but the hash over the whole file isn't the file's */
     kept = cut_at(900000);

@@ -1,5 +1,6 @@
 /* js_brokerhands.c — the narrow app-side bridge to SoryOS's Hermes Hands broker. */
 #include "js_broker.h"
+#include "js_err.h"
 #include "../hands/hands.h"
 #include "../sec/broker.h"
 
@@ -32,7 +33,7 @@ static JSValue broker_result(JSContext *c, int status, const char *out, uint32_t
 static JSValue f_hermes_hands(JSContext *c, JSValueConst this_val, int argc, JSValueConst *argv) {
     (void)this_val;
     if (argc < 2 || argc > 3 || !JS_IsString(argv[0]) || !JS_IsString(argv[1]))
-        return JS_ThrowTypeError(c, "hermesHands(label, 'windows' | 'read', windowId?)");
+        return js_throw_code(c, "sys.badArgument", NULL);
 
     size_t label_len = 0, op_len = 0;
     const char *label = JS_ToCStringLen(c, &label_len, argv[0]);
@@ -45,7 +46,7 @@ static JSValue f_hermes_hands(JSContext *c, JSValueConst this_val, int argc, JSV
     if (!label_len || label_len > HANDS_NAME_MAX || memchr(label, 0, label_len)) {
         JS_FreeCString(c, label);
         JS_FreeCString(c, op);
-        return JS_ThrowRangeError(c, "invalid Hermes Hands label");
+        return js_throw_code(c, "sys.badArgument", NULL);
     }
 
     int windows = op_len == sizeof("windows") - 1 && !memcmp(op, "windows", op_len);
@@ -53,7 +54,7 @@ static JSValue f_hermes_hands(JSContext *c, JSValueConst this_val, int argc, JSV
     if ((!windows && !read) || (windows && argc != 2) || (read && argc != 3) || (read && !JS_IsString(argv[2]))) {
         JS_FreeCString(c, label);
         JS_FreeCString(c, op);
-        return JS_ThrowTypeError(c, "Hermes Hands accepts only windows or read");
+        return js_throw_code(c, "sys.badArgument", NULL);
     }
 
     size_t window_len = 0;
@@ -69,7 +70,7 @@ static JSValue f_hermes_hands(JSContext *c, JSValueConst this_val, int argc, JSV
             JS_FreeCString(c, label);
             JS_FreeCString(c, op);
             JS_FreeCString(c, window);
-            return JS_ThrowRangeError(c, "invalid Hermes Hands window id");
+            return js_throw_code(c, "sys.badArgument", NULL);
         }
     }
 
@@ -102,6 +103,6 @@ static JSValue f_hermes_hands(JSContext *c, JSValueConst this_val, int argc, JSV
 }
 
 void js_brokerhands_register(JSContext *c, JSValue broker, int system, const char *app_id) {
-    if (!c || !system || !app_id || strcmp(app_id, "hermes")) return;
+    if (!c || !system || !app_id || strcmp(app_id, "hermes-agent")) return;
     JS_SetPropertyStr(c, broker, "hermesHands", JS_NewCFunction(c, f_hermes_hands, "hermesHands", 3));
 }

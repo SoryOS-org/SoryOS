@@ -212,7 +212,9 @@ let made = { deps: null, every: [], views: new Map() };
 function launcherList(lin, fps, web, all, noTerminal = false, grid = false) {
   const deps = [lin, fps, web, appRegistry.get(), locale.get(), guestLauncherApps.get()];
   if (!made.deps || deps.some((d, i) => d !== made.deps[i])) {
-    const own = listApps().map((a) => ({ ...a, kind: a.package ? 'package' : 'lordos', name: appName(a) }));
+    // An app missing its Icon export must not crash the launcher; use the same initial-based fallback as the Dock.
+    const own = listApps().map((a) => ({ ...a, kind: a.package ? 'package' : 'lordos', name: appName(a),
+      Icon: a.Icon || (({ size }) => h(LetterIcon, { size, name: String(a.id) })) }));
     // "go-link Desk" among the G's (#64)
     made = { deps, every: sortByName([...own, ...lin, ...fps, ...webItems(web), ...guestItems(guestLauncherApps.get())], (a) => a.name), views: new Map() };
   }

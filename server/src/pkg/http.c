@@ -468,7 +468,14 @@ static void get_one(Conn *c, const FetchItem *it, uint32_t idx, uint64_t from) {
             char h[48];
             snprintf(h, sizeof h, "304 0 0");
             send_msg(c->out, 'H', idx, h, (uint32_t)strlen(h));
-        } else if (!deliver) lerr_set(err, sizeof err, "pkg.http.status", "status", lerr_int(status), NULL);
+        } else if (!deliver) {
+            /* Keep the HTTP status separate from its localized explanation. Callers such as Android image downloads
+             * distinguish an unpublished 404 from a transport failure; the error string alone is not a stable API. */
+            char h[96];
+            snprintf(h, sizeof h, "%d %lld %lld 0", status, (long long)lastmod, (long long)clen);
+            if (send_msg(c->out, 'H', idx, h, (uint32_t)strlen(h))) _exit(1);
+            lerr_set(err, sizeof err, "pkg.http.status", "status", lerr_int(status), NULL);
+        }
         break;
     broken:
         conn_close(c);

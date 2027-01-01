@@ -220,10 +220,11 @@ static int test_path(char *out, size_t cap, const char *base, const char *suffix
     return 0;
 }
 
-static void hermes_test_cleanup(const char *root, const char *home, const char *token) {
+static void hermes_test_cleanup(const char *root, const char *home, const char *token, const char *sentinel) {
     char p[512];
     static const char *dirs[] = { "/.local/state/lordos/hands", "/.local/state/lordos", "/.local/state", "/.local" };
     if (token) unlink(token);
+    if (sentinel) unlink(sentinel);
     if (home) {
         for (size_t i = 0; i < sizeof dirs / sizeof dirs[0]; i++)
             if (!test_path(p, sizeof p, home, dirs[i])) rmdir(p);
@@ -257,22 +258,34 @@ static int hermes_network_profile_rejected(void) {
 
 static int hermes_worker_mode(void) {
     const char *tmp = getenv("TMPDIR");
-    char root[512], h[512] = {0}, p[512], token[512] = {0};
+    char root[512], h[512] = {0}, p[512], token[512] = {0}, sentinel[512] = {0};
     int rn = snprintf(root, sizeof root, "%s/soryos-hermes-boundary-XXXXXX", tmp && tmp[0] == '/' ? tmp : "/tmp");
     if (rn < 0 || (size_t)rn >= sizeof root || !mkdtemp(root)) { perror("mkdtemp"); return 1; }
+    if (test_path(sentinel, sizeof sentinel, root, "/system-sentinel")) {
+        hermes_test_cleanup(root, NULL, NULL, NULL);
+        return 1;
+    }
+    int sf = open(sentinel, O_CREAT | O_EXCL | O_WRONLY | O_CLOEXEC, 0600);
+    static const char sentinel_text[] = "keep-system-file";
+    if (sf < 0 || write(sf, sentinel_text, sizeof sentinel_text - 1) != (ssize_t)(sizeof sentinel_text - 1)) {
+        if (sf >= 0) close(sf);
+        hermes_test_cleanup(root, NULL, NULL, sentinel);
+        return 1;
+    }
+    close(sf);
     if (test_path(h, sizeof h, root, "/home") || mkdir(h, 0700) ||
         test_path(p, sizeof p, h, "/.local") || mkdir(p, 0700) ||
         test_path(p, sizeof p, h, "/.local/state") || mkdir(p, 0700) ||
         test_path(p, sizeof p, h, "/.local/state/lordos") || mkdir(p, 0700) ||
         test_path(p, sizeof p, h, "/.local/state/lordos/hands") || mkdir(p, 0700) ||
         test_path(token, sizeof token, h, "/.local/state/lordos/hands/grant")) {
-        hermes_test_cleanup(root, h[0] ? h : NULL, token[0] ? token : NULL);
+        hermes_test_cleanup(root, h[0] ? h : NULL, token[0] ? token : NULL, sentinel);
         return 1;
     }
     int tf = open(token, O_CREAT | O_WRONLY | O_CLOEXEC, 0600);
     if (tf < 0 || write(tf, "test-only-dummy", 15) != 15) {
         if (tf >= 0) close(tf);
-        hermes_test_cleanup(root, h, token);
+        hermes_test_cleanup(root, h, token, sentinel);
         return 1;
     }
     close(tf);
@@ -284,7 +297,7 @@ static int hermes_worker_mode(void) {
         if (broker[1] >= 0) close(broker[1]);
         if (session[0] >= 0) close(session[0]);
         if (session[1] >= 0) close(session[1]);
-        hermes_test_cleanup(root, h, token);
+        hermes_test_cleanup(root, h, token, sentinel);
         return 1;
     }
     pid_t bridge = fork();
@@ -294,7 +307,7 @@ static int hermes_worker_mode(void) {
     }
     if (bridge < 0) {
         close(broker[0]); close(broker[1]); close(session[0]); close(session[1]);
-        hermes_test_cleanup(root, h, token);
+        hermes_test_cleanup(root, h, token, sentinel);
         return 1;
     }
     pid_t worker = fork();
@@ -314,6 +327,9 @@ static int hermes_worker_mode(void) {
            "worker has no session bus or Wayland environment");
         int fd = open(token, O_RDONLY);
         OK(fd < 0, "worker cannot read the dummy Hands grant (%s)", strerror(errno));
+        if (fd >= 0) close(fd);
+        fd = open(sentinel, O_WRONLY | O_TRUNC);
+        OK(fd < 0, "worker cannot overwrite a file outside its declared filesystem grants (%s)", strerror(errno));
         if (fd >= 0) close(fd);
         OK(socket(AF_UNIX, SOCK_STREAM, 0) < 0, "worker cannot open a new Unix socket (%s)", strerror(errno));
         OK(socket(AF_INET, SOCK_STREAM, 0) < 0, "worker cannot open a network socket (%s)", strerror(errno));
@@ -338,9 +354,17 @@ static int hermes_worker_mode(void) {
     int ok = worker > 0 && bridge > 0 && waited_worker == worker && waited_bridge == bridge &&
              WIFEXITED(ws) && WEXITSTATUS(ws) == 0 && WIFEXITED(bs) && WEXITSTATUS(bs) == 0;
     OK(ok, "confined probe worker and mock read-only bridge completed");
-    hermes_test_cleanup(root, h, token);
+    char preserved[sizeof sentinel_text] = {0};
+    sf = open(sentinel, O_RDONLY | O_CLOEXEC);
+    ssize_t preserved_len = sf >= 0 ? read(sf, preserved, sizeof preserved) : -1;
+    if (sf >= 0) close(sf);
+    OK(preserved_len == (ssize_t)(sizeof sentinel_text - 1) &&
+       !memcmp(preserved, sentinel_text, sizeof sentinel_text - 1),
+       "file outside the worker's filesystem grants remains unchanged");
+    hermes_test_cleanup(root, h, token, sentinel);
     int network_ok = hermes_network_profile_rejected() == 0;
-    return ok && network_ok ? 0 : 1;
+    return ok && preserved_len == (ssize_t)(sizeof sentinel_text - 1) &&
+           !memcmp(preserved, sentinel_text, sizeof sentinel_text - 1) && network_ok ? 0 : 1;
 }
 
 int main(int argc, char **argv) {

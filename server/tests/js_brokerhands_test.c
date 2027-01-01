@@ -78,13 +78,13 @@ static int eval_throws(JSContext *c, const char *source) {
 
 static void test_registration(void) {
     JSRuntime *rt;
-    JSContext *c = context_for(1, "hermes", &rt);
+    JSContext *c = context_for(1, "hermes-agent", &rt);
     check(eval_bool(c, "typeof lord.broker.hermesHands === 'function'"),
           "the Hermes system app receives its narrow Hands bridge");
     JS_FreeContext(c);
     JS_FreeRuntime(rt);
 
-    c = context_for(0, "hermes", &rt);
+    c = context_for(0, "hermes-agent", &rt);
     check(eval_bool(c, "typeof lord.broker.hermesHands === 'undefined'"),
           "a home-installed Hermes package receives no Hands bridge");
     JS_FreeContext(c);
@@ -99,7 +99,7 @@ static void test_registration(void) {
 
 static void test_windows_and_read(void) {
     JSRuntime *rt;
-    JSContext *c = context_for(1, "hermes", &rt);
+    JSContext *c = context_for(1, "hermes-agent", &rt);
     rpc_calls = 0;
     rpc_transport = 0;
     rpc_status = BST_PENDING;
@@ -132,7 +132,7 @@ static void test_windows_and_read(void) {
 
 static void test_input_validation_and_transport(void) {
     JSRuntime *rt;
-    JSContext *c = context_for(1, "hermes", &rt);
+    JSContext *c = context_for(1, "hermes-agent", &rt);
     rpc_calls = 0;
     check(eval_throws(c, "lord.broker.hermesHands('Hermes', 'write')") && rpc_calls == 0,
           "unsupported operations are rejected before broker RPC");

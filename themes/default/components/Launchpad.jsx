@@ -8,6 +8,8 @@ import { useEffect, useRef, useState } from 'react';
 import { Menu } from './Menu.jsx';
 
 const COLS = 6, CELL = 130, ICON = 72;
+// Keep large app catalogs from building every icon in one shell render; an interrupted React commit makes the desktop flash black.
+const ROW_HEIGHT = 100, ROW_GAP = 26, LIVE_APPS = 42, SIGHT_STEP = 260;
 const chunk = (l) => { const out = []; for (let i = 0; i < l.length; i += COLS) out.push(l.slice(i, i + COLS)); return out; };
 
 // area: the display it covers (the main one; global coordinates)
@@ -26,6 +28,18 @@ export function Launchpad({ t, apps, onOpen, onClose, area = { x: 0, y: 0, w: sc
   const parts = !q && !cat ? launcherSections(list) : null;
   const rows = chunk(parts ? parts.apps : list);
   const droidRows = parts ? chunk(parts.android) : [];
+  const windowed = list.length > LIVE_APPS;
+  const [sight, setSight] = useState({ y: 0, h: Math.max(1, area.h) });
+  const onScroll = (y, h) => {
+    const top = Math.floor(y / SIGHT_STEP) * SIGHT_STEP;
+    setSight((old) => old.y === top && old.h === h ? old : { y: top, h: h || old.h });
+  };
+  const inSight = (top) => top + ROW_HEIGHT >= sight.y - sight.h * 0.25 && top <= sight.y + sight.h * 1.25;
+  const gridRows = [
+    ...rows.map((row, r) => ({ key: `a${r}`, row, top: r * (ROW_HEIGHT + ROW_GAP) })),
+    ...(droidRows.length ? [{ key: 'android', header: true, top: rows.length * (ROW_HEIGHT + ROW_GAP) }] : []),
+    ...droidRows.map((row, r) => ({ key: `d${r}`, row, top: (rows.length + 1 + r) * (ROW_HEIGHT + ROW_GAP) })),
+  ];
   const open = (id) => { onClose(); onOpen(id); };
   useStore(settings, (s) => s.dockPinned);                   // «Keep in Dock» changes immediately
   const [ctx, setCtx] = useState(null);                       // { app, x, y }
@@ -50,24 +64,25 @@ export function Launchpad({ t, apps, onOpen, onClose, area = { x: 0, y: 0, w: sc
           ))}
         </View>
       )}
-      <ScrollView onClick={(e) => e.stopPropagation()} style={{ marginTop: q ? 40 : 14, height: area.h - 190, width: Math.min(COLS * CELL, area.w - 20) }}>
+      <ScrollView onClick={(e) => e.stopPropagation()} onScroll={windowed ? onScroll : undefined}
+        style={{ marginTop: q ? 40 : 14, height: Math.max(1, area.h - 190), width: Math.max(1, Math.min(COLS * CELL, area.w - 20)) }}>
       <View style={{ gap: 26, paddingVertical: 16 }}>
-        {[...rows.map((row, r) => ['a', r, row]), ...(droidRows.length ? [['h', 0, null]] : []), ...droidRows.map((row, r) => ['d', r, row])].map(([part, r, row]) => (part === 'h'
-          ? <Text key="android" style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.75)', textAlign: 'start', paddingHorizontal: 12, marginBottom: -12 }}>{tr('shell.category.Android')}</Text>
-          : (
-          <View key={`${part}${r}`} style={{ flexDirection: 'row' }}>
+        {gridRows.map(({ key, row, top, header }) => (header
+          ? <Text key={key} style={{ fontSize: 15, fontWeight: 700, color: 'rgba(255,255,255,0.75)', textAlign: 'start', paddingHorizontal: 12, marginBottom: -12 }}>{tr('shell.category.Android')}</Text>
+          : !windowed || inSight(top) ? (
+          <View key={key} style={{ height: ROW_HEIGHT, flexDirection: 'row' }}>
             {row.map((a) => (
               <View key={a.id} onClick={(e) => { e.stopPropagation(); if (!dockDragJustEnded()) open(a.id); }}
                 onMouseDown={(e) => { if (!e.button && dockIdOf(a)) beginDockDrag({ id: dockIdOf(a), Icon: a.Icon, x: e.x, y: e.y, source: 'launcher', onStart: onClose }); }}
                 onContextMenu={(e) => { e.stopPropagation(); setCtx({ app: a, x: e.x, y: e.y }); }}
-                style={{ width: CELL, alignItems: 'center', gap: 10 }}>
-                <a.Icon size={ICON} />
+                style={{ width: CELL, height: ROW_HEIGHT, alignItems: 'center', justifyContent: 'flex-start', gap: 10 }}>
+                {a.Icon ? <a.Icon size={ICON} /> : null}
                 {/* a name wider than its cell ends with "…" instead of being cut mid-letter ("Información del sist") */}
                 <Text style={{ fontSize: 13, fontWeight: 500, color: '#fff', whiteSpace: 'nowrap', maxWidth: CELL - 10, overflow: 'hidden', textOverflow: 'ellipsis' }}>{appName(a)}</Text>
               </View>
             ))}
           </View>
-        )))}
+          ) : <View key={key} style={{ height: ROW_HEIGHT }} />))}
         {list.length === 0 && <Text style={{ fontSize: 14, color: 'rgba(255,255,255,0.7)', textAlign: 'center' }}>{tr('shell.launchpad.empty')}</Text>}
       </View>
       </ScrollView>

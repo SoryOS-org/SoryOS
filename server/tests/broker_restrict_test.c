@@ -405,13 +405,13 @@ static void hermes_hands_broker_test(void) {
 
     if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) { check(0, "Hands broker: second socketpair"); app_end = saved_app; srv_end = saved_srv; return; }
     app_end = pair[0]; srv_end = pair[1];
-    brokersrv_add(srv_end, "hermes", 6002);
+    brokersrv_add(srv_end, "hermes-agent", 6002);
     check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_DENIED && hermes_hello_calls == hello0,
           "Hands broker: Hermes without a verified system connection is refused");
 
     if (socketpair(AF_UNIX, SOCK_SEQPACKET | SOCK_CLOEXEC, 0, pair)) { check(0, "Hands broker: third socketpair"); app_end = saved_app; srv_end = saved_srv; return; }
     app_end = pair[0]; srv_end = pair[1];
-    brokersrv_add(srv_end, "hermes", 6003);
+    brokersrv_add(srv_end, "hermes-agent", 6003);
     brokersrv_set_system(srv_end);
     hermes_hello_result = HANDS_E_ASKING;
     check(call(BOP_HERMES_HANDS, windows, sizeof windows - 1) && got_status == BST_PENDING && !strcmp(got, "asking") &&
@@ -422,8 +422,8 @@ static void hermes_hands_broker_test(void) {
           hermes_last_token == 0 && hermes_last_kind == HANDS_K_OTHER && hermes_last_req.call == HANDS_C_WINDOWS,
           "Hands broker: approved request is read-only and uses the Other ceiling");
     check(call(BOP_HERMES_HANDS, read_notes, sizeof read_notes - 1) && got_status == BST_OK && hermes_last_req.call == HANDS_C_READ &&
-          !strcmp(hermes_last_req.window, "notes") && hermes_last_req.filter == 1 && hermes_last_req.depth == 30,
-          "Hands broker: window reads are bounded and interactive-only");
+          !strcmp(hermes_last_req.window, "notes") && hermes_last_req.filter == 0 && hermes_last_req.depth == 30,
+          "Hands broker: window reads match Hands' default full-text tree at a bounded depth");
     check(call(BOP_HERMES_HANDS, other_label, sizeof other_label - 1) && got_status == BST_OK && !strcmp(hermes_last_name, "Hermes Agent"),
           "Hands broker: display label cannot change the connection identity mid-session");
     static const char action[] = "Hermes Agent\0write";
@@ -433,7 +433,7 @@ static void hermes_hands_broker_test(void) {
     int ended = 0;
     for (int i = 0; i < 32; i++) {
         const char *id = brokersrv_conn_app(i);
-        if (id && !strcmp(id, "hermes") && brokersrv_conn_system(i)) { brokerhands_hermes_conn_closed(i); ended++; }
+        if (id && !strcmp(id, "hermes-agent") && brokersrv_conn_system(i)) { brokerhands_hermes_conn_closed(i); ended++; }
     }
     check(ended == 1 && hermes_gone_calls > 0, "Hands broker: its connection-cleanup hook ends the grant");
     app_end = saved_app; srv_end = saved_srv;

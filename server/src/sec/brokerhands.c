@@ -192,7 +192,7 @@ static int hermes_hands_parse(const char *p, size_t len, HermesHandsReq *out) {
         id[window_len] = 0;
         if (!hands_id_ok(id)) return -1;
         parsed.req.call = HANDS_C_READ;
-        parsed.req.filter = 1;   /* interactive controls only */
+        parsed.req.filter = 0;   /* same default tree as Hands read_window: full text, still subject to Hands protections */
         parsed.req.depth = 30;
         snprintf(parsed.req.window, sizeof parsed.req.window, "%s", id);
     } else return -1;
@@ -234,7 +234,7 @@ static int hermes_hello_reply(int rc, char **out, uint32_t *out_len) {
 int brokerhands_hermes_request(int conn, const char *app, int system, const char *payload, size_t len, char **out, uint32_t *out_len) {
     if (out) *out = NULL;
     if (out_len) *out_len = 0;
-    if (!out || !out_len || conn < 0 || !system || !app || strcmp(app, "hermes")) return BST_DENIED;
+    if (!out || !out_len || conn < 0 || !system || !app || strcmp(app, "hermes-agent")) return BST_DENIED;
 
     HermesHandsReq parsed;
     if (hermes_hands_parse(payload, len, &parsed)) return BST_ERROR;

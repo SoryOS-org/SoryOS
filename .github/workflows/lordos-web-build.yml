@@ -7,7 +7,6 @@ on:
         description: Release tag in SoryOS-org/SoryOS for the built lordos-web package
         required: true
         type: string
-        default: soryos-web-0.8.10.6-1
 
 permissions:
   contents: write

@@ -4496,47 +4496,47 @@ static void hermes_broker(void) {
     hands_init(&host);
     hands_motion(HANDS_MODE_MACHINE, 0);
     hands_serve(0, NULL, 0);
-    int st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    int st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_DENIED && out && !strcmp(out, "off"), "Hermes broker: Hands off returns no desktop data");
     free(out); out = NULL; out_len = 0;
 
     hands_serve(1, NULL, 0);
     st = brokerhands_hermes_request(41, "other", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_DENIED && !out && out_len == 0, "Hermes broker: another system app cannot claim this channel");
-    st = brokerhands_hermes_request(41, "hermes", 0, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 0, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_DENIED && !out && out_len == 0, "Hermes broker: a non-system caller is refused");
     static const char unsupported[] = "Hermes Agent\0write";
-    st = brokerhands_hermes_request(41, "hermes", 1, unsupported, sizeof unsupported - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, unsupported, sizeof unsupported - 1, &out, &out_len);
     CHECK(st == BST_ERROR && !out && out_len == 0, "Hermes broker: unsupported actions are rejected before consent");
 
-    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: first request only asks the person");
     free(out); out = NULL; out_len = 0;
     char *status = hands_status_json();
     CHECK(status && strstr(status, "@soryos.hermes") && strstr(status, "Hermes Agent"), "Hermes broker: the pending grant is visible in Hands");
     free(status);
-    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: no data while consent is pending");
     free(out); out = NULL; out_len = 0;
 
     hands_answer(bus, 1);
-    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_OK && out && out_len == strlen(out), "Hermes broker: approved window listing uses the Hands read path");
     free(out); out = NULL; out_len = 0;
-    st = brokerhands_hermes_request(41, "hermes", 1, read_notes, sizeof read_notes - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, read_notes, sizeof read_notes - 1, &out, &out_len);
     CHECK(st == BST_OK && out && strstr(out, "window"), "Hermes broker: approved window reads use the Hands policy (status=%d, out=%s)", st, out ? out : "NULL");
     free(out); out = NULL; out_len = 0;
     static const char bad_read[] = "Hermes Agent\0read\0../etc";
-    st = brokerhands_hermes_request(41, "hermes", 1, bad_read, sizeof bad_read - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, bad_read, sizeof bad_read - 1, &out, &out_len);
     CHECK(st == BST_ERROR && !out, "Hermes broker: malformed window ids are rejected");
     free(out); out = NULL; out_len = 0;
 
     hands_stop("stop");
-    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_PENDING && out && !strcmp(out, "asking"), "Hermes broker: Stop requires a fresh Hands approval (status=%d, out=%s)", st, out ? out : "NULL");
     free(out); out = NULL; out_len = 0;
     hands_answer(bus, 1);
-    st = brokerhands_hermes_request(41, "hermes", 1, windows, sizeof windows - 1, &out, &out_len);
+    st = brokerhands_hermes_request(41, "hermes-agent", 1, windows, sizeof windows - 1, &out, &out_len);
     CHECK(st == BST_OK && out, "Hermes broker: fresh approval restores only the read-only channel (status=%d, out=%s)", st, out ? out : "NULL");
     free(out);
     brokerhands_hermes_conn_closed(41);

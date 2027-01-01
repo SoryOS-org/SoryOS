@@ -93,6 +93,7 @@ function syncPortal(value) {
     const name = settings.get().accent || value.accentName || '';
     const msg = { dark: value.mode !== 'light', accent: /^#[0-9a-f]{6}$/i.test(value.accent) ? value.accent : '#0a84ff',
       accentName: GNOME_ACCENTS[name] || 'blue', buttons: gtkButtonLayout(buttonsPref(), value.gtkButtons),
+      theme: runningTheme().id,
       buttonStyle: gtkButtonStyle(value.gtkButtonStyle) };
     setAndroidLook(msg.dark, msg.accent);   // Android follows the same mode and accent (androidsys.js)
     const json = JSON.stringify(msg);

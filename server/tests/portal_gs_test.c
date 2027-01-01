@@ -323,6 +323,19 @@ int main(void) {
     CHECK(fd >= 0 && dbus_open(&app, fd, 2000) == 0);
     add_match();
 
+    /* SoryOS's own theme id is public to native apps through the same Settings portal as mode/accent. */
+    {
+        char one[128], all[128];
+        const char *ns = "org.lordos.appearance";
+        CHECK(settings_key(ns, "theme", ns, one, sizeof one, all, sizeof all) == 1);
+        CHECK(!strcmp(one, "s:default") && !strcmp(all, "s:default"));
+        const double rgb[3] = { 0.04, 0.52, 1.0 };
+        portal_set(1, rgb, "blue", "close,minimize,maximize:", "round", "workspaces");
+        CHECK(settings_key(ns, "theme", ns, one, sizeof one, all, sizeof all) == 1);
+        CHECK(!strcmp(one, "s:workspaces") && !strcmp(all, "s:workspaces"));
+        portal_set(1, rgb, "blue", "close,minimize,maximize:", "round", "default");
+    }
+
     /* GTK's input-method module goes through the Settings portal, not the environment (GitHub #150) */
     {
         const char *gi = "org.gnome.desktop.interface";
@@ -366,11 +379,11 @@ int main(void) {
         snprintf(kf, sizeof kf, "%s/.config/glib-2.0/settings/keyfile", home);
         /* an app's own key, saved before: kept. The keyfile is written on bgsave's worker (QA ws174: 120–480 ms on
          * the interface's thread under disk IO), so the test waits for it */
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL);
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL, "default");
         bgsave_flush(NULL);
         FILE *f = fopen(kf, "a");
         if (f) { fputs("[org/gnome/gedit/preferences/editor]\nwrap-mode='word'\n", f); fclose(f); }
-        portal_set(1, rgb, "purple", "close,minimize,maximize:", "flat");
+        portal_set(1, rgb, "purple", "close,minimize,maximize:", "flat", "classic");
         bgsave_flush(NULL);
         f = fopen(kf, "r");
         char text[4096] = "";
@@ -408,7 +421,7 @@ int main(void) {
         const char *lflat = sys_flat("Flat") ? "Flat" : sys_theme("LordOS") ? "LordOS" : "Adwaita";
         const char *dround = sys_theme("LordOS-dark") ? "LordOS-dark" : "Adwaita-dark";
         const char *gt, *bl, *fo, *ic;
-        portal_set(1, rgb, "purple", ":minimize,maximize,close", "flat");
+        portal_set(1, rgb, "purple", ":minimize,maximize,close", "flat", "workspaces");
         portal_gtk_values(&gt, &bl, &fo, &ic);
         CHECK(!strcmp(gt, dflat) && !strcmp(bl, ":minimize,maximize,close"));
         bgsave_flush(NULL);
@@ -417,13 +430,13 @@ int main(void) {
         if (f) { text[fread(text, 1, sizeof text - 1, f)] = 0; fclose(f); }
         snprintf(line, sizeof line, "\ngtk-theme='%s'\n", dflat);
         CHECK(strstr(text, line) != NULL);
-        portal_set(1, rgb, "purple", ":minimize,maximize,close", "../../x");
+        portal_set(1, rgb, "purple", ":minimize,maximize,close", "../../x", "luna");
         portal_gtk_values(&gt, &bl, &fo, &ic);
         CHECK(!strcmp(gt, dround));
-        portal_set(1, rgb, "purple", ":minimize,maximize,close", NULL);
+        portal_set(1, rgb, "purple", ":minimize,maximize,close", NULL, "luna");
         portal_gtk_values(&gt, &bl, &fo, &ic);
         CHECK(!strcmp(gt, dround));
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat");
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat", "default");
         portal_gtk_values(&gt, &bl, &fo, &ic);
         CHECK(!strcmp(gt, lflat));
         bgsave_flush(NULL);
@@ -439,7 +452,7 @@ int main(void) {
         struct stat cst;
         if (!stat(GTK4_CSS_FLAT, &cst)) CHECK(strstr(text, "@import url(\"file://" GTK4_CSS_FLAT "\");") != NULL);
         else CHECK(!strstr(text, "@import"));
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL);          /* round */
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL, "default"); /* round */
         bgsave_flush(NULL);
         f = fopen(css, "r");
         text[0] = 0;
@@ -447,7 +460,7 @@ int main(void) {
         CHECK(!strncmp(text, GTK4_CSS_MARK, strlen(GTK4_CSS_MARK)) && !strstr(text, GTK4_CSS_FLAT));
         f = fopen(css, "w");
         if (f) { fputs("/* mine */\nwindow { background: red; }\n", f); fclose(f); }
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat");
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat", "default");
         bgsave_flush(NULL);
         f = fopen(css, "r");
         text[0] = 0;
@@ -462,7 +475,7 @@ int main(void) {
         if (f) { fputs("/* dotfiles */\n", f); fclose(f); }
         unlink(css);
         CHECK(!symlink(target, css));
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL);          /* round */
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL, "default"); /* round */
         bgsave_flush(NULL);
         CHECK(!lstat(css, &lst) && S_ISLNK(lst.st_mode));
         ssize_t ln = readlink(css, lk, sizeof lk - 1);
@@ -477,25 +490,25 @@ int main(void) {
             f = fopen(css, "w");
             if (f) { fputs("/* mine, private */\n", f); fclose(f); }
             chmod(css, 0);
-            portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat");
+            portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat", "default");
             bgsave_flush(NULL);
             CHECK(!stat(css, &lst) && lst.st_size == (off_t)strlen("/* mine, private */\n") && (lst.st_mode & 0777) == 0);
             chmod(css, 0600);
             unlink(css);
         } else {
-            portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat");
+            portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat", "default");
             bgsave_flush(NULL);
         }
         f = fopen(css, "w");                        /* 2 MB, starting with the mark: more than bgsave reads */
         if (f) { fputs(GTK4_CSS_MARK "\n", f); for (int i = 0; i < 2 << 10; i++) fprintf(f, "/* %01020d */\n", i); fclose(f); }
         off_t big = !stat(css, &lst) ? lst.st_size : 0;
         CHECK(big > (1 << 20));
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL);          /* round */
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", NULL, "default"); /* round */
         bgsave_flush(NULL);
         CHECK(!stat(css, &lst) && lst.st_size == big);
         unlink(css);
         /* and a missing one is created again, with no temporary file left beside it */
-        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat");
+        portal_set(0, rgb, "purple", "close,minimize,maximize:", "flat", "default");
         bgsave_flush(NULL);
         f = fopen(css, "r");
         text[0] = 0;

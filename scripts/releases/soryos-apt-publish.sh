@@ -34,7 +34,7 @@ Hermes Agent is intentionally excluded; it has its own release script.
 Options:
   --build-run ID     Alias for --packages-run
   --packages-run ID   Reuse an existing successful packages-build.yml run
-  --release-tag TAG   Use a new immutable soryos-local-* APT release tag
+  --release-tag TAG   Use a new immutable SoryOS soryos-local-* tag
   --resume-release TAG Skip builds and republish Pages/Worker for an existing release
   --mirror-tag TAG    LordOS mirror release used by Pages (default: latest)
   --timeout SECONDS   Timeout for each GitHub Actions run (default: 5400)
@@ -62,8 +62,8 @@ while (($#)); do
 done
 
 [[ "$timeout_seconds" =~ ^[1-9][0-9]*$ ]] || die "--timeout doit être un entier positif"
-[[ -z "$release_tag" || "$release_tag" =~ ^soryos-local-[A-Za-z0-9._-]+$ ]] || die "tag APT invalide"
-[[ -z "$resume_release" || "$resume_release" =~ ^soryos-local-[A-Za-z0-9._-]+$ ]] || die "tag de reprise invalide"
+[[ -z "$release_tag" || "$release_tag" =~ ^soryos-local-[0-9]+(\.[0-9]+)+-[0-9]+$ ]] || die "tag APT invalide (attendu soryos-local-VERSION-N)"
+[[ -z "$resume_release" || "$resume_release" =~ ^soryos-local-[0-9]+(\.[0-9]+)+-[0-9]+$ ]] || die "tag de reprise invalide"
 [[ -z "$resume_release" || ( -z "$packages_run" && -z "$release_tag" ) ]] \
   || die "--resume-release est incompatible avec --build-run, --packages-run et --release-tag"
 [[ -z "$mirror_tag" || "$mirror_tag" =~ ^apt-mirror-[A-Za-z0-9._-]+$ ]] || die "tag miroir invalide"
@@ -144,22 +144,56 @@ dispatch_workflow() {
 
 wait_for_run() {
   local repo="$1" run_id="$2" label="$3" started now elapsed snapshot status conclusion url
+  local jobs jobs_tsv job_name job_status job_conclusion step_number step_name step_status step_conclusion
+  local job_state step_state job_key step_key
+  declare -A shown_jobs=() shown_steps=()
   started="$(date +%s)"
+  printf '\nSuivi détaillé du CI : %s (run #%s)\n' "$label" "$run_id"
+  printf 'Jobs et étapes seront affichés dès que GitHub Actions signale leur changement d’état.\n'
   while :; do
     snapshot="$(gh_read_retry run view "$run_id" --repo "$repo" --json status,conclusion,url)"
     status="$(jq -r '.status' <<< "$snapshot")"
     conclusion="$(jq -r '.conclusion // ""' <<< "$snapshot")"
     url="$(jq -r '.url // ""' <<< "$snapshot")"
+    jobs="$(gh_read_retry api "repos/$repo/actions/runs/$run_id/jobs?per_page=100")"
+    jobs_tsv="$(jq -r '
+      .jobs[] as $job |
+      if (($job.steps // []) | length) > 0 then
+        $job.steps[] | [$job.name, $job.status, ($job.conclusion // ""),
+          (.number | tostring), .name, .status, (.conclusion // "")] | @tsv
+      else
+        [$job.name, $job.status, ($job.conclusion // ""), "", "", "", ""] | @tsv
+      end
+    ' <<< "$jobs")"
+    while IFS=$'\t' read -r job_name job_status job_conclusion step_number step_name step_status step_conclusion; do
+      [[ -n "$job_name" ]] || continue
+      job_state="$job_status:$job_conclusion"
+      if [[ "${shown_jobs[$job_name]:-}" != "$job_state" ]]; then
+        shown_jobs[$job_name]="$job_state"
+        printf '\n  [%s] job — %s' "$job_status" "$job_name"
+        [[ -z "$job_conclusion" ]] || printf ' (%s)' "$job_conclusion"
+        printf '\n'
+      fi
+      [[ -n "$step_number" && ( "$step_status" == in_progress || "$step_status" == completed ) ]] || continue
+      step_key="$job_name#$step_number"
+      step_state="$step_status:$step_conclusion"
+      if [[ "${shown_steps[$step_key]:-}" != "$step_state" ]]; then
+        shown_steps[$step_key]="$step_state"
+        printf '    [%s] %s' "$step_status" "$step_name"
+        [[ -z "$step_conclusion" ]] || printf ' (%s)' "$step_conclusion"
+        printf '\n'
+      fi
+    done <<< "$jobs_tsv"
     if [[ "$status" == completed ]]; then
       [[ "$conclusion" == success ]] || die "$label en échec: $url"
-      printf '%s terminé: %s\n' "$label" "$url"
+      printf '%s terminé avec succès : %s\n' "$label" "$url"
       return
     fi
     now="$(date +%s)"
     elapsed=$((now - started))
     ((elapsed <= timeout_seconds)) || die "timeout de ${timeout_seconds}s pour $label (run #$run_id)"
-    printf '\r%s · %s · run #%s · %ss' "$label" "$status" "$run_id" "$elapsed"
-    sleep 5
+    printf '  CI en cours · %s · run #%s · %ss\n' "$status" "$run_id" "$elapsed"
+    sleep 3
   done
 }
 
@@ -185,6 +219,34 @@ validate_package_set() {
     for key in "${!seen[@]}"; do [[ "$key" == "$package:"* ]] && found=1; done
     ((found)) || die "paquet requis absent: $package"
   done
+}
+
+validate_current_soryos_checkout() {
+  local local_head remote_head dirty
+  dirty="$(git status --porcelain)"
+  [[ -z "$dirty" ]] || die "le checkout SoryOS contient des changements locaux; le build GitHub ne peut pas les inclure"
+  local_head="$(git rev-parse HEAD)"
+  remote_head="$(gh_read_retry api "repos/$SORYOS_REPO/commits/main" --jq '.sha')"
+  [[ "$local_head" == "$remote_head" ]] \
+    || die "le checkout local ($local_head) n'est pas le main GitHub actuel ($remote_head); pousser/synchroniser avant le build"
+}
+
+validate_packages_run() {
+  local run_id="$1" run workflow_id workflow_path remote_head
+  run="$(gh_read_retry api "repos/$SORYOS_REPO/actions/runs/$run_id")"
+  [[ "$(jq -r '.status' <<< "$run")" == completed \
+     && "$(jq -r '.conclusion' <<< "$run")" == success ]] \
+    || die "le run SoryOS $run_id n'est pas terminé avec succès"
+  [[ "$(jq -r '.event' <<< "$run")" == workflow_dispatch \
+     && "$(jq -r '.head_branch' <<< "$run")" == main ]] \
+    || die "le run SoryOS $run_id doit être un workflow_dispatch sur main"
+  workflow_id="$(jq -r '.workflow_id' <<< "$run")"
+  workflow_path="$(gh_read_retry api "repos/$SORYOS_REPO/actions/workflows/$workflow_id" --jq '.path')"
+  [[ "$workflow_path" == ".github/workflows/$PACKAGES_WORKFLOW" ]] \
+    || die "le run $run_id ne vient pas de $PACKAGES_WORKFLOW"
+  remote_head="$(gh_read_retry api "repos/$SORYOS_REPO/commits/main" --jq '.sha')"
+  [[ "$(jq -r '.head_sha' <<< "$run")" == "$remote_head" ]] \
+    || die "le run SoryOS $run_id est obsolète; il faut reconstruire le main actuel ($remote_head)"
 }
 
 verify_public_index() {
@@ -230,6 +292,7 @@ main() {
   selected_mirror="${mirror_tag:-$(latest_mirror_tag)}"
   [[ "$selected_mirror" =~ ^apt-mirror-[A-Za-z0-9._-]+$ ]] || die "aucun release apt-mirror publié"
   apt_tag="${resume_release:-${release_tag:-$(next_release_tag "$version")}}"
+  [[ -n "$resume_release" ]] || validate_current_soryos_checkout
   gh_read_retry api user >/dev/null
   gh_read_retry workflow view "$PACKAGES_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
   gh_read_retry workflow view "$WEB_WORKFLOW" --repo "$SORYOS_REPO" >/dev/null
@@ -306,16 +369,18 @@ main() {
   else
     if [[ -n "$packages_run" ]]; then
       wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
+      validate_packages_run "$packages_run"
     else
-      packages_run="$(dispatch_workflow "$SORYOS_REPO" "$PACKAGES_WORKFLOW" -f package_scope=all -f include_hermes=false)"
+      packages_run="$(dispatch_workflow "$SORYOS_REPO" "$PACKAGES_WORKFLOW" -f package_scope=all)"
       wait_for_run "$SORYOS_REPO" "$packages_run" "Build des six paquets cœur"
+      validate_packages_run "$packages_run"
     fi
     local package_attempt
     package_attempt="$(gh_read_retry api "repos/$SORYOS_REPO/actions/runs/$packages_run" --jq '.run_attempt')"
     package_source_tag="soryos-pkgs-${packages_run}-${package_attempt}"
     gh_read_retry release download "$package_source_tag" --repo "$SORYOS_REPO" --pattern '*.deb' --dir "$tmp_dir/packages" --skip-existing
 
-    web_source_tag="soryos-web-${version}-$(date -u +%Y%m%d%H%M%S)"
+    web_source_tag="soryos-web-${version}-${packages_run}-${package_attempt}"
     local web_build_run
     web_build_run="$(dispatch_workflow "$SORYOS_REPO" "$WEB_WORKFLOW" -f "release_tag=$web_source_tag")"
     wait_for_run "$SORYOS_REPO" "$web_build_run" "Build lordos-web"

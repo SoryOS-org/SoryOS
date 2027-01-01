@@ -48,7 +48,7 @@ const AppTile = memo(function AppTile({ t, a, selected, onPick, onMenu }) {
     <View onClick={(e) => onPick(a, e)} onContextMenu={(e) => onMenu(a, e)} onMouseEnter={() => setHover(true)} onMouseLeave={() => setHover(false)}
       style={{ width: 98, height: 86, alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 12, paddingHorizontal: 4,
         backgroundColor: selected ? t.accent : hover ? t.hover : 'transparent' }}>
-      <a.Icon size={36} />
+      {a.Icon ? <a.Icon size={36} /> : null}
       <Text style={{ fontSize: 11.5, color: selected ? t.onAccent : t.text, textAlign: 'center', numberOfLines: 2, maxWidth: 90 }}>{a.name}</Text>
     </View>
   );

@@ -54,7 +54,7 @@ int  brokersrv_conn_system(int conn);
 /* Hands: an AI agent's input owns the input now (hands_agent_owns_input; the request it set off is refused when it
  * changes a security decision) */
 int  brokersrv_hands_owns(void);
-/* BOP_HERMES_HANDS: one server-owned Hands client for the verified Hermes system app. The app label is display-only;
+/* BOP_HERMES_HANDS: one server-owned Hands client for the verified hermes-agent system app. The app label is display-only;
  * payload parsing admits only windows/read, and all observations go through Hands' normal consent and policy. */
 #define BROKERHANDS_HERMES_BUS "@soryos.hermes"
 int  brokerhands_hermes_request(int conn, const char *app, int system, const char *payload, size_t len, char **out, uint32_t *out_len);

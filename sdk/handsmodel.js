@@ -532,21 +532,26 @@ export function blackoutNodes(roots, kept) {
 // a window's app id ('files#2' → 'files'); a Linux window's is its own id
 export const appOfWindow = (w) => String((w && (w.app || w.id)) || '').split('#')[0];
 export const allowed = (allow, app) => !Array.isArray(allow) || !allow.length || allow.includes(app);
+// A Linux surface is hosted as the generic `linux` window by the shell. The installed launcher id is resolved separately
+// from shell-owned metadata; callers must not treat the guest client's app_id as a verified identity.
+export const allowedWindow = (allow, w, launcherId = '') =>
+  !Array.isArray(allow) || !allow.length || allowed(allow, appOfWindow(w)) ||
+  (typeof launcherId === 'string' && !!launcherId && allow.includes(launcherId));
 
-// The app a window is NAMED by to the agent (windows_context, the desktop's events), never what a rule keys on. An
-// isolated LordOS app (lord-server --app mail: Mail, Calendar, a package's own app) brings its own surface, so the
-// window manager knows its window as "linux#N" and appOfWindow says "linux" (ws216 QA, bug O); it is named by its real
-// app id here, its kind is 'package', and its window id stays "linux#N" (refs, close_window, a screenshot's target and
-// the surface's own records are keyed by it). Any other Linux or X11 app's window is named exactly as before. The
-// allowlist, the person-only apps, the terminal and typed-text rules (codeWindowKind) keep reading appOfWindow and the
-// window's args; so under an allowlist (allow non-empty) the name stays the word the allowlist matched, "linux".
+// The app a window is NAMED by to the agent (windows_context, the desktop's events), distinct from the authorization key.
+// An isolated LordOS app (lord-server --app mail) brings its own surface, so its window id is "linux#N"; it is named by
+// its server-known app id and its kind is 'package'. Linux/Flatpak/web app windows are named by their typed launcher id
+// when an allowlist is active, matching the same key Settings saved. The window id itself never changes.
 const APP_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$/;
 export const isolatedAppOf = (w) => {
   const a = w && w.args;
   const id = a && a.surface && typeof a.own === 'string' ? a.own : '';   // lord-server's word (sdk/wayland.js), never the app_id
   return APP_ID.test(id) ? id : '';
 };
-export const shownApp = (w, allow) => ((Array.isArray(allow) && allow.length) ? '' : isolatedAppOf(w)) || appOfWindow(w);
+export const shownApp = (w, allow, launcherId = '') =>
+  (Array.isArray(allow) && allow.length)
+    ? (typeof launcherId === 'string' && allow.includes(launcherId) ? launcherId : appOfWindow(w))
+    : isolatedAppOf(w) || appOfWindow(w);
 // 'linux' a Linux or X11 app's surface, 'package' an isolated LordOS app's or a native window of a package's app, else 'native'
 export const windowKind = (w, isPackage) => {
   const a = w && w.args;
@@ -569,11 +574,13 @@ export const runningIsolated = (list, appId) => {
 export const unframedWindow = (w, shown) => (w && !w.minimized && shown ? 'app-settling' : 'not-found');
 
 // windows_context's list: id, app, title, display, focused, minimized, kind, frame
-export function windowsList(list, { focusedId, displayOf, titleOf, allow, kindOf } = {}) {
-  return (list || []).filter((w) => w && allowed(allow, appOfWindow(w))).map((w) => {
+export function windowsList(list, { focusedId, displayOf, titleOf, allow, kindOf, allowWindow, launcherIdOf } = {}) {
+  const isAllowed = allowWindow || ((w) => allowed(allow, appOfWindow(w)));
+  const launcherId = launcherIdOf || (() => '');
+  return (list || []).filter((w) => w && isAllowed(w)).map((w) => {
     const f = w.frame || w;
     return {
-      id: w.id, app: shownApp(w, allow), title: clean(titleOf ? titleOf(w) : w.title || ''), display: displayOf ? displayOf(w) : null,
+      id: w.id, app: shownApp(w, allow, launcherId(w)), title: clean(titleOf ? titleOf(w) : w.title || ''), display: displayOf ? displayOf(w) : null,
       focused: w.id === focusedId, minimized: !!w.minimized, kind: kindOf ? kindOf(w) : 'native',
       x: Math.round(f.x || 0), y: Math.round(f.y || 0), w: Math.round(f.w || 0), h: Math.round(f.h || 0),
     };

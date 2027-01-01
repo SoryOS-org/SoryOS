@@ -61,6 +61,7 @@ static int fm_up;                           /* org.freedesktop.FileManager1 is o
 static int dark = 1;
 static double acc[3] = { 0.04, 0.52, 1.0 };
 static char acc_name[16] = "blue", buttons[64] = "close,minimize,maximize:", gtk_theme[64] = "Adwaita-dark";
+static char lordos_theme[64] = "default";
 static char font_ui[64] = "Sans 10", font_mono[64] = "Monospace 10";   /* fonts_pick() */
 
 /* How LordOS draws its own text (ui/text.c: Inter at 12-13 px, stb_truetype's grayscale coverage, no subpixel
@@ -108,10 +109,11 @@ static const Key keys[] = {
     { "org.gnome.settings-daemon.plugins.xsettings", "antialiasing", V_S },
     { "org.gnome.settings-daemon.plugins.xsettings", "hinting", V_S },
     { "org.gnome.settings-daemon.plugins.xsettings", "rgba-order", V_S },
+    { "org.lordos.appearance", "theme", V_S },
 };
 #define NKEYS (sizeof keys / sizeof keys[0])
 enum { K_FONT = 8, K_DOCFONT = 9, K_MONOFONT = 10 };     /* their indexes, for SettingChanged */
-_Static_assert(NKEYS == 19, "str_of() names keys[] by index");
+_Static_assert(NKEYS == 20, "str_of() names keys[] by index");
 static int fonts_pick(void);
 
 static const char *str_of(int i) {
@@ -127,6 +129,7 @@ static const char *str_of(int i) {
     case 12: case 17: return FONT_HINT;
     case 13: case 18: return FONT_RGBA;
     case 15: return ICON_THEME;
+    case 19: return lordos_theme;
     }
     return "";
 }
@@ -2939,17 +2942,22 @@ void portal_gtk_values(const char **theme, const char **button_layout, const cha
     *icons = ICON_THEME;
 }
 
-void portal_set(int is_dark, const double rgb[3], const char *accent_name, const char *button_layout, const char *button_style) {
+void portal_set(int is_dark, const double rgb[3], const char *accent_name, const char *button_layout, const char *button_style,
+                const char *theme_id) {
     int old_dark = dark;
     double old[3] = { acc[0], acc[1], acc[2] };
-    char old_name[16], old_buttons[64], old_theme[64];
+    char old_name[16], old_buttons[64], old_theme[64], old_lordos_theme[64];
     snprintf(old_name, sizeof old_name, "%s", acc_name);
     snprintf(old_buttons, sizeof old_buttons, "%s", buttons);
     snprintf(old_theme, sizeof old_theme, "%s", gtk_theme);
+    snprintf(old_lordos_theme, sizeof old_lordos_theme, "%s", lordos_theme);
     dark = !!is_dark;
     for (int i = 0; i < 3; i++) acc[i] = rgb[i] < 0 ? 0 : rgb[i] > 1 ? 1 : rgb[i];
     if (accent_name) snprintf(acc_name, sizeof acc_name, "%s", accent_name);
     if (button_layout) snprintf(buttons, sizeof buttons, "%s", button_layout);
+    if (theme_id && theme_id[0] && strlen(theme_id) < sizeof lordos_theme &&
+        strspn(theme_id, "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789._-") == strlen(theme_id))
+        snprintf(lordos_theme, sizeof lordos_theme, "%s", theme_id);
     /* GTK 3: our own theme for the style's button look if installed (assets/gtk), else LordOS(-dark), else Adwaita;
      * button_style only selects one of gtktheme.h's fixed names */
     snprintf(gtk_theme, sizeof gtk_theme, "%s", gtk_theme_pick(dark, gtk_button_style(button_style), theme_installed));
@@ -2958,6 +2966,7 @@ void portal_set(int is_dark, const double rgb[3], const char *accent_name, const
     if (strcmp(old_name, acc_name)) changed(4);
     if (strcmp(old_theme, gtk_theme)) changed(5);
     if (strcmp(old_buttons, buttons)) changed(6);
+    if (strcmp(old_lordos_theme, lordos_theme)) changed(19);
     int fonts = fonts_pick();
     if (fonts) { changed(K_FONT); changed(K_DOCFONT); changed(K_MONOFONT); }
     if (up) dbus_flush(&conn);

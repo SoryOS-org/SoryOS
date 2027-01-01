@@ -87,8 +87,9 @@ int portal_note_target_ok(const char *s, size_t n);
  * trusted (exported for build/portal-open-test) */
 int portal_pidfd_is(int pidfd, unsigned pid);
 /* From JS (lord.portal.set): mode, accent (0..1), GNOME accent name, GTK button order and the look of the style's
- * window buttons ("round" or "flat", gtktheme.h; anything else or NULL is round). */
-void portal_set(int dark, const double rgb[3], const char *accent_name, const char *button_layout, const char *button_style);
+ * window buttons ("round" or "flat", gtktheme.h; anything else or NULL is round), plus the active theme id. */
+void portal_set(int dark, const double rgb[3], const char *accent_name, const char *button_layout, const char *button_style,
+                const char *theme_id);
 /* What portal_set gave GTK (the GTK 3 theme, the title bar buttons, the interface font, the icon theme), for the
  * X window manager's XSETTINGS (wl/xwm.c): GTK 3 on X11 reads only those. Static strings of portal.c. */
 void portal_gtk_values(const char **theme, const char **button_layout, const char **font, const char **icons);
