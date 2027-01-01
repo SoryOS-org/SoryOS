@@ -1,6 +1,5 @@
 // Settings → Artificial intelligence (0.8.9.6.2): a store around Alma (docs/AI.md). At the top Alma with the chain of
-// its pieces (Ear → Brain → Voice → Eyes → Hands, each ✓ when installed; the Hands when they are turned on) and a link
-// to Alma's app; then a
+// its pieces (Ear → Brain → Voice → Eyes → Hands, each ✓ when installed; the Hands when they are turned on); then a
 // search with the filters All, Installed and one per capability (each with its count); "What Alma can do": the
 // functions of the one brain with their level (✨ Writing, Sentinela and Hands work today and open their own pages; the
 // others are "coming soon"); the capabilities as cards (Brain, Ear, Voice, Vision, Image; Vision counts its reading
@@ -28,7 +27,7 @@ import {
   takeName, errorText, fs, LLM_MODELS, packagesForModel, sentinelaEngine, sentinelaPrefs, setSentinelaPrefs, refreshSentinelaEngine, installLlm, setBrainBackend, setBrainThreads, Slider,
   removeLlm, almaReady, translateWithAlma, ENGINE_PACKAGE, writingChoice, writingEnabled, setWritingOn,
   upscaleModels, enhanceImage, openFileWithApps, dictationModels,
-  handsStatus, almaHandsModel, wm,
+  handsStatus, almaHandsModel,
   LLM_CLOUD_PROVIDERS, refreshCloudCatalog, SecretField, storeSecret, keyring,
 } from '@lordos/sdk';
 import { useEffect, useRef, useState } from 'react';
@@ -300,7 +299,6 @@ function AlmaHero({ st, width }) {
         </View>
         <Text style={{ fontSize: typeScale.caption, color: t.textDim, textAlign: 'start' }}>{tr('settings.aiStore.alma.ready', { ready: st.ready, total: st.total })}</Text>
         <View style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', gap: spacing.s, marginTop: 2 }}>
-          <Button primary small label={tr('settings.aiStore.alma.talk')} onClick={() => wm.open('alma')} />
           {!handState.on || !handState.alma?.use || !model ? (
             <Text style={{ flex: 1, minWidth: 200, fontSize: typeScale.caption, color: t.textDim, lineHeight: 1.35, textAlign: 'start' }}>
               {!model ? tr('hands.settings.almaNeedsModel') : tr('hands.settings.almaUseHint')}
