@@ -84,7 +84,7 @@ gh_read_retry() {
   local attempt error_file output_file error_text
   error_file="$tmp_dir/gh-read-error.log"
   output_file="$tmp_dir/gh-read-output.log"
-  for attempt in 1 2 3 4 5; do
+  for attempt in 1 2 3 4 5 6 7 8; do
     if gh "$@" >"$output_file" 2>"$error_file"; then
       cat "$output_file"
       rm -f "$error_file" "$output_file"
@@ -92,12 +92,12 @@ gh_read_retry() {
     fi
     error_text="$(cat "$error_file")"
     if ! grep -Eqi 'TLS handshake timeout|context deadline exceeded|connection reset|error connecting to api\.github\.com|temporary failure|could not resolve|network is unreachable|dial tcp|unexpected EOF|timed out|HTTP 429|HTTP 50[234]|rate limit' <<< "$error_text" \
-      || ((attempt == 5)); then
+      || ((attempt == 8)); then
       printf '%s\n' "$error_text" >&2
       rm -f "$error_file" "$output_file"
       return 1
     fi
-    printf 'GitHub API temporairement indisponible; nouvel essai (%s/5).\n' "$attempt" >&2
+    printf 'GitHub API temporairement indisponible; nouvel essai (%s/8).\n' "$attempt" >&2
     sleep $((attempt * 2))
   done
 }
@@ -236,10 +236,10 @@ wait_for_run() {
     jobs_tsv="$(jq -r '
       .jobs[] as $job |
       if (($job.steps // []) | length) > 0 then
-        $job.steps[] | [$job.name, $job.status, ($job.conclusion // ""),
-          (.number | tostring), .name, .status, (.conclusion // "")] | @tsv
+        $job.steps[] | [$job.name, $job.status, ($job.conclusion // "-"),
+          (.number | tostring), .name, .status, (.conclusion // "-")] | @tsv
       else
-        [$job.name, $job.status, ($job.conclusion // ""), "", "", "", ""] | @tsv
+        [$job.name, $job.status, ($job.conclusion // "-"), "-", "-", "-", "-"] | @tsv
       end
     ' <<< "$jobs")"
     while IFS=$'\t' read -r job_name job_status job_conclusion step_number step_name step_status step_conclusion; do
@@ -248,16 +248,16 @@ wait_for_run() {
       if [[ "${shown_jobs[$job_name]:-}" != "$job_state" ]]; then
         shown_jobs[$job_name]="$job_state"
         printf '\n  [%s] job — %s' "$job_status" "$job_name"
-        [[ -z "$job_conclusion" ]] || printf ' (%s)' "$job_conclusion"
+        [[ "$job_conclusion" == "-" ]] || printf ' (%s)' "$job_conclusion"
         printf '\n'
       fi
-      [[ -n "$step_number" && ( "$step_status" == in_progress || "$step_status" == completed ) ]] || continue
+      [[ "$step_number" != "-" && ( "$step_status" == in_progress || "$step_status" == completed ) ]] || continue
       step_key="$job_name#$step_number"
       step_state="$step_status:$step_conclusion"
       if [[ "${shown_steps[$step_key]:-}" != "$step_state" ]]; then
         shown_steps[$step_key]="$step_state"
         printf '    [%s] %s' "$step_status" "$step_name"
-        [[ -z "$step_conclusion" ]] || printf ' (%s)' "$step_conclusion"
+        [[ "$step_conclusion" == "-" ]] || printf ' (%s)' "$step_conclusion"
         printf '\n'
       fi
     done <<< "$jobs_tsv"
